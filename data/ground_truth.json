@@ -1,0 +1,191 @@
+{
+  "normal.pcap": {
+    "packets": 9472,
+    "attacks": []
+  },
+  "arp_spoof.pcap": {
+    "packets": 3880,
+    "attacks": [
+      {
+        "attack": "arp_spoof",
+        "layer": "L2 Data Link",
+        "attacker_ip": "192.168.1.66",
+        "attacker_mac": "de:ad:be:ef:00:66",
+        "target": "192.168.1.1",
+        "start": 1793610015.0,
+        "end": 1793610045.0,
+        "description": "de:ad:be:ef:00:66 claims to be the router 192.168.1.1 (told to 192.168.1.20)",
+        "real_mac": "02:00:00:00:00:01",
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:45+00:00"
+      },
+      {
+        "attack": "arp_spoof",
+        "layer": "L2 Data Link",
+        "attacker_ip": "192.168.1.66",
+        "attacker_mac": "de:ad:be:ef:00:66",
+        "target": "192.168.1.20",
+        "start": 1793610015.001,
+        "end": 1793610045.001,
+        "description": "de:ad:be:ef:00:66 claims to be the victim 192.168.1.20 (told to the router)",
+        "real_mac": "02:00:00:00:00:20",
+        "start_iso": "2026-11-02T09:00:15.001000+00:00",
+        "end_iso": "2026-11-02T09:00:45.001000+00:00"
+      }
+    ]
+  },
+  "port_scan.pcap": {
+    "packets": 5857,
+    "attacks": [
+      {
+        "attack": "port_scan",
+        "layer": "L3/L4 Network/Transport",
+        "attacker_ip": "192.168.1.70",
+        "attacker_mac": "de:ad:be:ef:00:70",
+        "target": "192.168.1.10",
+        "start": 1793610015.0,
+        "end": 1793610020.000114,
+        "description": "SYN scan of ports 1-1000 on 192.168.1.10",
+        "ports_scanned": 1000,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:20.000114+00:00"
+      }
+    ]
+  },
+  "syn_flood.pcap": {
+    "packets": 6868,
+    "attacks": [
+      {
+        "attack": "syn_flood",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.80",
+        "attacker_mac": "de:ad:be:ef:00:80",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610019.999995,
+        "description": "1500 half-open connections to 192.168.1.10:80 in 5 s",
+        "syn_count": 1500,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:19.999995+00:00"
+      }
+    ]
+  },
+  "brute_force.pcap": {
+    "packets": 4502,
+    "attacks": [
+      {
+        "attack": "brute_force",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.90",
+        "attacker_mac": "de:ad:be:ef:00:90",
+        "target": "192.168.1.10:22",
+        "start": 1793610015.0,
+        "end": 1793610073.1,
+        "description": "30 SSH login attempts in 60 s",
+        "service": "ssh",
+        "attempts": 30,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:01:13.100000+00:00"
+      },
+      {
+        "attack": "brute_force",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.91",
+        "attacker_mac": "de:ad:be:ef:00:91",
+        "target": "192.168.1.10:80",
+        "start": 1793610025.0,
+        "end": 1793610073.1,
+        "description": "25 failed web logins (POST /login -> 401) in 50 s",
+        "service": "http-login",
+        "attempts": 25,
+        "start_iso": "2026-11-02T09:00:25+00:00",
+        "end_iso": "2026-11-02T09:01:13.100000+00:00"
+      }
+    ]
+  },
+  "mixed.pcap": {
+    "packets": 15135,
+    "attacks": [
+      {
+        "attack": "arp_spoof",
+        "layer": "L2 Data Link",
+        "attacker_ip": "192.168.1.66",
+        "attacker_mac": "de:ad:be:ef:00:66",
+        "target": "192.168.1.1",
+        "start": 1793610040.0,
+        "end": 1793610070.0,
+        "description": "de:ad:be:ef:00:66 claims to be the router 192.168.1.1 (told to 192.168.1.20)",
+        "real_mac": "02:00:00:00:00:01",
+        "start_iso": "2026-11-02T09:00:40+00:00",
+        "end_iso": "2026-11-02T09:01:10+00:00"
+      },
+      {
+        "attack": "arp_spoof",
+        "layer": "L2 Data Link",
+        "attacker_ip": "192.168.1.66",
+        "attacker_mac": "de:ad:be:ef:00:66",
+        "target": "192.168.1.20",
+        "start": 1793610040.001,
+        "end": 1793610070.001,
+        "description": "de:ad:be:ef:00:66 claims to be the victim 192.168.1.20 (told to the router)",
+        "real_mac": "02:00:00:00:00:20",
+        "start_iso": "2026-11-02T09:00:40.001000+00:00",
+        "end_iso": "2026-11-02T09:01:10.001000+00:00"
+      },
+      {
+        "attack": "port_scan",
+        "layer": "L3/L4 Network/Transport",
+        "attacker_ip": "192.168.1.70",
+        "attacker_mac": "de:ad:be:ef:00:70",
+        "target": "192.168.1.10",
+        "start": 1793610100.0,
+        "end": 1793610105.000114,
+        "description": "SYN scan of ports 1-1000 on 192.168.1.10",
+        "ports_scanned": 1000,
+        "start_iso": "2026-11-02T09:01:40+00:00",
+        "end_iso": "2026-11-02T09:01:45.000114+00:00"
+      },
+      {
+        "attack": "syn_flood",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.80",
+        "attacker_mac": "de:ad:be:ef:00:80",
+        "target": "192.168.1.10:80",
+        "start": 1793610150.0,
+        "end": 1793610154.999995,
+        "description": "1500 half-open connections to 192.168.1.10:80 in 5 s",
+        "syn_count": 1500,
+        "start_iso": "2026-11-02T09:02:30+00:00",
+        "end_iso": "2026-11-02T09:02:34.999995+00:00"
+      },
+      {
+        "attack": "brute_force",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.90",
+        "attacker_mac": "de:ad:be:ef:00:90",
+        "target": "192.168.1.10:22",
+        "start": 1793610200.0,
+        "end": 1793610258.1,
+        "description": "30 SSH login attempts in 60 s",
+        "service": "ssh",
+        "attempts": 30,
+        "start_iso": "2026-11-02T09:03:20+00:00",
+        "end_iso": "2026-11-02T09:04:18.100000+00:00"
+      },
+      {
+        "attack": "brute_force",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.91",
+        "attacker_mac": "de:ad:be:ef:00:91",
+        "target": "192.168.1.10:80",
+        "start": 1793610210.0,
+        "end": 1793610258.1,
+        "description": "25 failed web logins (POST /login -> 401) in 50 s",
+        "service": "http-login",
+        "attempts": 25,
+        "start_iso": "2026-11-02T09:03:30+00:00",
+        "end_iso": "2026-11-02T09:04:18.100000+00:00"
+      }
+    ]
+  }
+}

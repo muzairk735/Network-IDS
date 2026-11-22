@@ -23,3 +23,6 @@ Thumbs.db
 
 # Local Claude settings
 .claude/settings.local.json
+
+# Generated PCAPs (~7 MB). Rebuild them exactly with:  python -m pcapgen
+data/pcaps/*.pcap

@@ -45,7 +45,8 @@ All commands below assume you are in the project folder with the virtual environ
 (`source .venv/bin/activate`).
 
 ### 1. (Re)create the synthetic test recordings
-The repository already contains them in `data/pcaps/`, but you can rebuild them at any time:
+**Do this once after installing** (the PCAP files are not stored in git because they are
+generated; the generator is deterministic, so everyone gets byte-identical files):
 ```bash
 python -m pcapgen
 ```
