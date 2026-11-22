@@ -61,6 +61,7 @@ class SynFloodDetector(Detector):
         return [self.make_alert(
             packet, severity="high" if count >= self.high_half_open else "medium",
             source_ip=attacker, target=target_text, count=count,
+            source_mac=packet.src_mac if packet.src_ip == attacker else None,
             rule=f"syn_flood.half_open: more than {self.max_half_open} half-open "
                  f"connections within {self.window_seconds}s",
             explanation=f"{count} half-open TCP connections to {target_text} in the last "

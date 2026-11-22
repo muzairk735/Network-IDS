@@ -130,12 +130,14 @@ def read_pcap(path):
             yield extract_info(packet)
 
 
-def capture_live(interface: str, on_packet, bpf_filter: str | None = None):
+def capture_live(interface: str | None, on_packet, offline=None):
     """Capture packets from a network interface and call on_packet(PacketInfo)
     for each one, until the user presses Ctrl+C.
 
     Needs administrator rights (run with sudo).
+    `offline` (a PCAP path) makes Scapy replay a file through exactly the same
+    code path instead; the tests use this because they can't run sudo.
     """
     from scapy.sendrecv import sniff   # imported here: only needed in live mode
-    sniff(iface=interface, filter=bpf_filter, store=False,
+    sniff(iface=None if offline else interface, offline=offline, store=False,
           prn=lambda packet: on_packet(extract_info(packet)))
