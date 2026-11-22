@@ -1,0 +1,4 @@
+# LayerGuard dependencies (install with: pip install -r requirements.txt)
+scapy==2.8.0     # reading, capturing and generating network packets
+PyYAML==6.0.4    # reading the rules file config/rules.yaml
+pytest==9.2.0    # running the automated tests

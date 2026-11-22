@@ -1,0 +1,78 @@
+# LayerGuard detection rules
+# ---------------------------------------------------------------------------
+# Every number the detectors use lives in this file. Change a value here, run
+# LayerGuard again, and the behaviour changes. No code edits are needed.
+#
+# A "window" is a sliding time window: we only look at the last N seconds
+# of traffic. Anything older is forgotten.
+# All times are in seconds and are taken from the packet timestamps, so a
+# PCAP file gives the same result every time it is analysed.
+# ---------------------------------------------------------------------------
+
+# --- 1. ARP spoofing (Layer 2, Data Link) ----------------------------------
+# Rule: one IP address is claimed by more than `max_macs_per_ip` different
+# MAC addresses within `window_seconds`.
+arp_spoof:
+  enabled: true
+  window_seconds: 300        # remember who claimed an IP for 5 minutes
+  max_macs_per_ip: 1         # a normal IP has exactly one MAC
+  severity: high             # impersonating a device enables man-in-the-middle
+  # Optional: IP -> MAC pairs you KNOW are correct (e.g. your router).
+  # Anyone else claiming these IPs is flagged immediately.
+  # Example:  "192.168.1.1": "02:00:00:00:00:01"
+  trusted_bindings: {}
+
+# --- 2. Port scan (Layer 3/4, Network/Transport) ---------------------------
+# Rule: one source sends connection-opening TCP packets (no ACK flag) to more
+# than `max_distinct_ports` different ports on one target within
+# `window_seconds`.
+port_scan:
+  enabled: true
+  window_seconds: 10
+  max_distinct_ports: 15
+  high_severity_ports: 100   # this many ports or more = "high" severity
+
+# --- 3. SYN flood (Layer 4, Transport) -------------------------------------
+# Rule: more than `max_half_open` half-open connections (SYN sent, handshake
+# never finished) to one target IP:port within `window_seconds`.
+syn_flood:
+  enabled: true
+  window_seconds: 5
+  max_half_open: 100
+  high_severity_half_open: 500
+
+# --- 4. Brute-force login (Layer 7, Application) ---------------------------
+# Rule (per service): one source makes more than `max_attempts` login
+# attempts to the same server+service within `window_seconds`.
+#   ssh  : SSH is encrypted, so every new TCP connection to port 22 counts as
+#          one login attempt.
+#   http : HTTP is readable, so we count FAILED logins: a POST to one of the
+#          login_paths that the server answers with a failure status code.
+brute_force:
+  enabled: true
+  severity: high
+  services:
+    - name: ssh
+      kind: ssh
+      port: 22
+      window_seconds: 60
+      max_attempts: 10
+    - name: http-login
+      kind: http
+      port: 80
+      login_paths: ["/login", "/wp-login.php", "/admin/login"]
+      failure_status_codes: [401, 403]
+      window_seconds: 60
+      max_attempts: 10
+
+# --- Alert handling ---------------------------------------------------------
+alerts:
+  # After an alert fires, identical alerts (same attack, same attacker, same
+  # target) are counted silently for this many seconds instead of printed
+  # again. This stops "alert spam".
+  repeat_suppress_seconds: 60
+
+# --- Memory housekeeping ----------------------------------------------------
+tracker:
+  # How often (in packet-time seconds) old entries are deleted from memory.
+  cleanup_interval_seconds: 30

@@ -1,0 +1,25 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Alert databases (generated every run, may contain captured addresses)
+*.db
+*.sqlite
+*.sqlite3
+
+# Live captures you record yourself (may contain real traffic / personal data)
+data/captures/
+
+# Editor / OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Claude settings
+.claude/settings.local.json
