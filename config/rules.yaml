@@ -50,7 +50,7 @@ syn_flood:
 #          login_paths that the server answers with a failure status code.
 brute_force:
   enabled: true
-  severity: high
+  high_severity_attempts: 30   # this many attempts in the window or more = "high"
   services:
     - name: ssh
       kind: ssh
