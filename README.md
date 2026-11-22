@@ -78,10 +78,14 @@ Press **Ctrl+C** to stop. Use a separate database file for live runs, because a 
 by `sudo` belongs to the root user (fix with `sudo chown $USER data/live_alerts.db`).
 
 ### 4. Look at saved alerts
+With Python (works without installing anything else):
+```bash
+python -c "from layerguard.storage import load_alerts; [print(r['time_iso'], r['attack'], r['severity'], r['explanation']) for r in load_alerts('data/alerts.db')]"
+```
+Or with the `sqlite3` tool (install it once with `sudo apt install sqlite3`):
 ```bash
 sqlite3 data/alerts.db "SELECT time_iso, attack, layer, severity, explanation FROM alerts;"
 ```
-(If `sqlite3` is missing: `sudo apt install sqlite3`.)
 
 ### 5. Run the tests
 ```bash
@@ -94,6 +98,7 @@ pytest -v
 layerguard/          the IDS itself
   __main__.py        command line (python -m layerguard ...)
   config.py          loads config/rules.yaml
+  layers.py          the 4 attack names and their network layers
   packet_reader.py   reads PCAP files / live capture, turns packets into simple records
   tracker.py         sliding time-window counters (the IDS "memory")
   alerts.py          the Alert record + anti-spam (repeat suppression)
@@ -105,7 +110,7 @@ pcapgen/             generator for the synthetic test PCAPs
 config/rules.yaml    every threshold and time window
 data/pcaps/          the generated PCAP files
 data/ground_truth.json  which attacks are in each PCAP (the "answer key")
-tests/               pytest tests
+tests/               pytest tests (pytest.ini points pytest at them)
 docs/explanations/   plain-English explanations
 ```
 
