@@ -12,6 +12,8 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .engine import Sink
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS alerts (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,7 +36,7 @@ CREATE TABLE IF NOT EXISTS alerts (
 """
 
 
-class AlertStore:
+class AlertStore(Sink):
     """An engine "sink" that writes alerts to SQLite."""
 
     def __init__(self, db_path, input_source: str, reset: bool = False):
@@ -45,6 +47,7 @@ class AlertStore:
         self.db.executescript(SCHEMA)
         self.run_id = datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.input_source = input_source
+        self._pending = {}   # alert id -> Alert whose new numbers are not saved yet
 
     def alert_raised(self, alert):
         cursor = self.db.execute(
@@ -58,8 +61,22 @@ class AlertStore:
         alert.id = cursor.lastrowid
         self.db.commit()   # commit right away, so a crash or Ctrl+C loses nothing
 
+    def alert_updated(self, alert):
+        # Don't write to disk on every repeat (a SYN flood repeats ~1400 times);
+        # just remember it. flush() saves all pending updates at once.
+        self._pending[alert.id] = alert
+
+    def flush(self):
+        if self._pending:
+            self._save_numbers(self._pending.values())
+            self._pending.clear()
+
     def finished(self, alerts):
         """Write the final repeat counts / peak values, then close the file."""
+        self._save_numbers(alerts)
+        self.db.close()
+
+    def _save_numbers(self, alerts):
         for alert in alerts:
             self.db.execute(
                 """UPDATE alerts SET repeat_count = ?, last_seen = ?, count = ?,
@@ -67,7 +84,11 @@ class AlertStore:
                 (alert.repeat_count, alert.last_seen, alert.count, alert.severity,
                  alert.explanation, alert.id))
         self.db.commit()
-        self.db.close()
+
+
+def reset_database(db_path):
+    """Delete all saved alerts (used by --reset-db and the demo)."""
+    AlertStore(db_path, input_source="reset", reset=True).db.close()
 
 
 def load_alerts(db_path) -> list[dict]:

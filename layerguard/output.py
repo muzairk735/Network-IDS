@@ -2,12 +2,14 @@
 import sys
 from collections import Counter
 
+from .engine import Sink
+
 # ANSI colour codes (only used when printing to a real terminal)
 COLOURS = {"high": "\033[91m", "medium": "\033[93m", "low": "\033[96m"}
 BOLD, RESET = "\033[1m", "\033[0m"
 
 
-class TerminalPrinter:
+class TerminalPrinter(Sink):
     """An engine "sink" that prints each new alert, and a summary at the end."""
 
     def __init__(self, stream=None):

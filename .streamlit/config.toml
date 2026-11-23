@@ -1,0 +1,17 @@
+# Streamlit settings for the LayerGuard dashboard (read automatically when
+# `streamlit run` is started from the project folder).
+
+[server]
+headless = true          # don't try to open a browser inside WSL
+address = "localhost"    # only this computer can open the dashboard, not the Wi-Fi network
+port = 8501
+
+[browser]
+gatherUsageStats = false # don't send usage statistics to Streamlit's servers
+
+[client]
+toolbarMode = "minimal"  # hide developer menus for a cleaner demo
+
+[theme]
+base = "light"
+primaryColor = "#2a78d6"

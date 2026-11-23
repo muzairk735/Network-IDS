@@ -74,6 +74,10 @@ class AlertThrottle:
         self._latest[alert.key] = alert
         return True
 
+    def previous(self, alert: Alert) -> Alert | None:
+        """The earlier, reported alert that `alert` is a repeat of."""
+        return self._latest.get(alert.key)
+
     def cleanup(self, now: float):
         for key in list(self._latest):
             if now - self._latest[key].timestamp >= self.suppress_seconds:

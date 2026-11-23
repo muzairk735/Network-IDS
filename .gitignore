@@ -26,3 +26,6 @@ Thumbs.db
 
 # Generated PCAPs (~7 MB). Rebuild them exactly with:  python -m pcapgen
 data/pcaps/*.pcap
+
+# Dashboard log written by the demo
+data/*.log
