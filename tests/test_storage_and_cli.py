@@ -41,3 +41,21 @@ def test_live_capture_code_path(generated, config):
     capture_live(None, engine.process, offline=str(pcap_dir / "port_scan.pcap"))
     engine.finish()
     assert [a.attack for a in engine.alerts] == ["port_scan"]
+
+
+def test_cli_replay(generated, tmp_path):
+    """--replay goes through the same engine; a huge speed makes the waits tiny."""
+    pcap_dir, _ = generated
+    db = tmp_path / "alerts.db"
+    assert main(["--replay", str(pcap_dir / "port_scan.pcap"), "--speed", "1000000",
+                 "--db", str(db)]) == 0
+    rows = load_alerts(db)
+    assert [(r["attack"], r["source_ip"], r["count"]) for r in rows] == [
+        ("port_scan", "192.168.1.70", 1000)]
+    assert rows[0]["input_source"] == "replay:port_scan.pcap @1e+06x"
+
+
+def test_cli_rejects_bad_speed(generated, capsys):
+    pcap_dir, _ = generated
+    assert main(["--replay", str(pcap_dir / "port_scan.pcap"), "--speed", "0"]) == 2
+    assert "--speed" in capsys.readouterr().err
