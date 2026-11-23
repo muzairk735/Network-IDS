@@ -25,39 +25,88 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))   # lets Streamlit find the layerguard/ and dashboard/ packages
 from dashboard import queries as q  # noqa: E402
+from layerguard.config import load_config  # noqa: E402
 from layerguard.paths import DB_PATH, in_project, short  # noqa: E402
 
 # One colour per layer, used the same way in every chart (taken from a palette
 # that is checked for colour-blind readers). Layer names are always written
 # next to the colour too, so colour is never the only clue.
 LAYER_COLOURS = {
-    "L2 Data Link": "#2a78d6",              # blue
-    "L3/L4 Network/Transport": "#eb6834",   # orange
-    "L4 Transport": "#1baf7a",              # aqua
-    "L7 Application": "#eda100",            # yellow
+    "L2 Data Link": "#2a78d6",      # blue
+    "L3 Network": "#eb6834",        # orange
+    "L4 Transport": "#1baf7a",      # aqua
+    "L7 Application": "#eda100",    # yellow
 }
 SEVERITY_LABELS = {"high": "🔴 High", "medium": "🟠 Medium", "low": "🟡 Low"}
 INK, MUTED, GRID = "#0b0b0b", "#898781", "#e1e0d9"
 
+# Plain-language text for the info panel: (what the attack is, rule as text).
+# The rule text is filled in from config/rules.yaml, so it always shows the
+# thresholds that are really in use. (The dashboard only READS the rules file to
+# explain it; all detection happens in LayerGuard's engine.)
 ATTACK_INFO = {
-    "arp_spoof": ("L2 Data Link",
-                  "Devices find each other on the local network with ARP (\"who has "
+    "arp_spoof": ("Devices find each other on the local network with ARP (\"who has "
                   "192.168.1.1?\"). Nobody checks the answers, so an attacker can claim to be "
                   "the router and secretly sit in the middle of the traffic.",
-                  "One IP address claimed by more than one MAC address."),
-    "port_scan": ("L3/L4 Network/Transport",
-                  "Before attacking, an attacker knocks on many \"doors\" (ports) of a "
+                  lambda c: "One IP address claimed by more than "
+                            f"{c['arp_spoof']['max_macs_per_ip']} MAC address."),
+    "mac_flood": ("A switch remembers which device (MAC address) is behind each of its "
+                  "ports. Flooding it with thousands of fake MACs fills that memory, and "
+                  "many switches then send everyone's traffic everywhere.",
+                  lambda c: f"More than {c['mac_flood']['max_new_macs']} different source "
+                            f"MACs in {c['mac_flood']['window_seconds']} s."),
+    "arp_scan": ("Asking ARP \"who has this IP?\" for every address of the network quickly "
+                 "lists all devices that are switched on, even firewalled ones.",
+                 lambda c: f"One device asks for more than {c['arp_scan']['max_distinct_ips']} "
+                           f"different IPs in {c['arp_scan']['window_seconds']} s."),
+    "ping_sweep": ("Pinging every address of a network one after the other shows which "
+                   "computers are alive: the first step before attacking them.",
+                   lambda c: f"One source pings more than "
+                             f"{c['ping_sweep']['max_distinct_hosts']} different hosts in "
+                             f"{c['ping_sweep']['window_seconds']} s."),
+    "icmp_flood": ("Sending pings as fast as possible: the victim must answer each one, "
+                   "which eats its bandwidth and time.",
+                   lambda c: f"More than {c['icmp_flood']['max_echo_requests']} pings to one "
+                             f"target in {c['icmp_flood']['window_seconds']} s."),
+    "smurf": ("Pings to the \"everyone\" (broadcast) address with the victim's address "
+              "forged as sender: every host replies to the victim at once.",
+              lambda c: f"More than {c['smurf']['max_broadcast_pings']} pings to a broadcast "
+                        f"address in {c['smurf']['window_seconds']} s."),
+    "port_scan": ("Before attacking, an attacker knocks on many \"doors\" (ports) of a "
                   "computer to find which services are running.",
-                  "One source tries more than 15 different ports on one target in 10 s."),
-    "syn_flood": ("L4 Transport",
-                  "Every TCP connection starts with a 3-step handshake. A SYN flood starts "
+                  lambda c: f"One source tries more than {c['port_scan']['max_distinct_ports']} "
+                            f"different ports on one target in "
+                            f"{c['port_scan']['window_seconds']} s."),
+    "syn_flood": ("Every TCP connection starts with a 3-step handshake. A SYN flood starts "
                   "thousands of handshakes and never finishes them, so the server runs out "
-                  "of room for real users.",
-                  "More than 100 unfinished (half-open) handshakes to one service in 5 s."),
-    "brute_force": ("L7 Application",
-                    "A program guesses passwords over and over against a login service such "
+                  "of room. A distributed flood spreads this over many senders.",
+                  lambda c: f"More than {c['syn_flood']['max_half_open']} unfinished "
+                            f"handshakes to one service in {c['syn_flood']['window_seconds']} s "
+                            f"(distributed: from {c['syn_flood']['distributed_min_sources']}+ "
+                            f"sources)."),
+    "stealth_scan": ("A port scan using TCP flag combinations that normal programs never "
+                     "send (NULL, FIN, Xmas), hoping simple filters won't notice.",
+                     lambda c: f"More than {c['stealth_scan']['max_odd_packets']} NULL/FIN/Xmas "
+                               f"packets to one target in "
+                               f"{c['stealth_scan']['window_seconds']} s."),
+    "brute_force": ("A program guesses passwords over and over against a login service such "
                     "as SSH or a website's login page.",
-                    "More than 10 SSH connections, or 10 failed web logins, in 60 s."),
+                    lambda c: "More than "
+                              f"{c['brute_force']['services'][0]['max_attempts']} SSH "
+                              "connections, or failed web logins, in "
+                              f"{c['brute_force']['services'][0]['window_seconds']} s."),
+    "dns_tunnel": ("Hiding data inside the names of DNS look-ups, to sneak it past firewalls "
+                   "(almost every network lets DNS through).",
+                   lambda c: f"More than {c['dns_tunnel']['max_suspicious_queries']} very "
+                             f"long/random names, or more than {c['dns_tunnel']['max_queries']} "
+                             f"queries, "
+                             f"from one source in {c['dns_tunnel']['window_seconds']} s."),
+    "web_attack": ("Typing database commands (SQL injection) or JavaScript (XSS) into a "
+                   "web address or form, to steal data or attack other visitors.",
+                   lambda c: "A web request containing a known attack pattern, e.g. "
+                             + ", ".join(f"\"{p}\"" for p in
+                                         c["web_attack"]["patterns"]["sql_injection"][:2]
+                                         + c["web_attack"]["patterns"]["xss"][:1]) + "."),
 }
 
 
@@ -138,39 +187,51 @@ def selected_run(settings):
 # --------------------------------------------------------------------------
 # Charts
 # --------------------------------------------------------------------------
-STACK_TOP_DOWN = list(reversed(q.LAYER_ORDER))   # L7 at the top, like a network stack
 LAYER_SCALE = alt.Scale(domain=q.LAYER_ORDER, range=[LAYER_COLOURS[l] for l in q.LAYER_ORDER])
 
 
 def layer_chart(alerts):
-    data = pd.DataFrame(q.counts_by_layer(alerts))
-    data["label"] = data["layer"] + "  ·  " + data["attack"]
-    label_order = [data.set_index("layer").loc[l, "label"] for l in STACK_TOP_DOWN]
+    """One bar per attack (12), coloured by layer, Application at the top."""
+    data = pd.DataFrame(q.counts_by_attack(alerts))
+    data["label"] = data["layer"].str.split(" ").str[0] + "  ·  " + data["attack"]
+    label_order = list(reversed(data["label"]))          # L7 attacks at the top
     y = alt.Y("label:N", sort=label_order, title=None,
               axis=alt.Axis(labelLimit=320, labelFontSize=13, labelColor=INK, ticks=False,
                             domain=False, labelPadding=10))
-    bars = alt.Chart(data).mark_bar(cornerRadiusEnd=4, height=30).encode(
+    bars = alt.Chart(data).mark_bar(cornerRadiusEnd=4, height=18).encode(
         x=alt.X("alerts:Q", title="Alerts", axis=alt.Axis(tickMinStep=1, format="d",
                                                           gridColor=GRID, labelColor=MUTED,
                                                           titleColor=MUTED)),
         y=y,
+        # no legend: every label starts with its layer (L2/L3/L4/L7), and the
+        # coloured layer names above the tiles act as the colour key
         color=alt.Color("layer:N", scale=LAYER_SCALE, legend=None),
         tooltip=[alt.Tooltip("layer:N", title="Layer"), alt.Tooltip("attack:N", title="Attack"),
                  alt.Tooltip("alerts:Q", title="Alerts")])
     labels = alt.Chart(data).mark_text(align="left", dx=6, fontSize=13, color=INK).encode(
         x="alerts:Q", y=y, text="alerts:Q")
-    return (bars + labels).properties(height=230)
+    return (bars + labels).properties(height=alt.Step(30))   # 30 px per attack row
+
+
+def row_label(attack: str) -> str:
+    """"L4 · SYN flood": the layer number and the attack name."""
+    return f"{q.LAYER_OF[attack].split(' ')[0]} · {q.ATTACK_TITLES[attack]}"
+
+
+ROWS_TOP_DOWN = [row_label(a) for a in reversed(q.ATTACK_ORDER)]
 
 
 def timeline_chart(alerts):
     rows = [{"Layer": a["layer"], "Attack": q.ATTACK_TITLES[a["attack"]],
+             "Row": row_label(a["attack"]),
              "Start": local_time(a["timestamp"]),
              "End": local_time(a["last_seen"] or a["timestamp"]),
              "Source": a["attacker"], "Target": a["target"],
              "Severity": SEVERITY_LABELS.get(a["severity"], a["severity"]),
              "Repeats": a["repeat_count"], "What happened": a["explanation"]} for a in alerts]
     data = pd.DataFrame(rows)
-    y = alt.Y("Layer:N", sort=STACK_TOP_DOWN, scale=alt.Scale(domain=STACK_TOP_DOWN), title=None,
+    # one row per attack (all 12, even without alerts), Application at the top
+    y = alt.Y("Row:N", sort=ROWS_TOP_DOWN, scale=alt.Scale(domain=ROWS_TOP_DOWN), title=None,
               axis=alt.Axis(labelFontSize=12, labelColor=INK, ticks=False, domain=False,
                             labelLimit=220, labelPadding=8))
     x = alt.X("Start:T", title=f"Time ({TZ_NAME})",
@@ -184,7 +245,7 @@ def timeline_chart(alerts):
         x=x, x2="End:T", y=y, color=colour, tooltip=tooltip)
     dots = alt.Chart(data).mark_circle(size=140, opacity=1, stroke="white", strokeWidth=2).encode(
         x=x, y=y, color=colour, tooltip=tooltip)
-    return (spans + dots).properties(height=220)
+    return (spans + dots).properties(height=360)
 
 
 # --------------------------------------------------------------------------
@@ -199,7 +260,7 @@ def keep_together(text: str) -> str:
 
 
 def short_layer(layer: str) -> str:
-    return layer.split(" ")[0]          # "L3/L4 Network/Transport" -> "L3/L4"
+    return layer.split(" ")[0]          # "L4 Transport" -> "L4"
 
 
 def alerts_table(alerts):
@@ -244,28 +305,40 @@ def summary_tiles(alerts):
     cols = st.columns(5)
     cols[0].metric("Total alerts", s["total"], border=True)
     cols[1].metric("Distinct attackers", s["distinct_attackers"], border=True,
-                   help="Counted by IP address, or by MAC address for ARP attacks.")
+                   help="Counted by IP address, or by MAC address for ARP/Smurf attacks. "
+                        "Attacks with forged addresses only (MAC flood, distributed "
+                        "SYN flood) have no known attacker.")
     for col, sev in zip(cols[2:], q.SEVERITY_ORDER):
         col.metric(SEVERITY_LABELS[sev], s["per_severity"][sev], border=True)
-    cols = st.columns(4)
-    for col, attack in zip(cols, q.ATTACK_ORDER):
-        col.metric(q.ATTACK_TITLES[attack], s["per_attack"][attack], border=True,
-                   help=f"Layer: {q.LAYER_OF[attack]}")
+    # one column per layer, with that layer's 3 attacks underneath
+    for col, layer in zip(st.columns(4), q.LAYER_ORDER):
+        with col:
+            st.markdown(layer_badge(layer), unsafe_allow_html=True)
+            for attack in q.attacks_in(layer):
+                st.metric(q.ATTACK_TITLES[attack], s["per_attack"][attack], border=True,
+                          help=f"Layer: {layer}")
+
+
+def layer_badge(layer: str) -> str:
+    """A small coloured square + the layer name. Static text written by us (never
+    database content), so the HTML is safe."""
+    return (f"<span style='display:inline-block;width:10px;height:10px;border-radius:2px;"
+            f"background:{LAYER_COLOURS[layer]};margin-right:6px'></span><b>{layer}</b>")
 
 
 def info_panel():
-    st.subheader("The four attacks, in plain language")
-    cols = st.columns(4)
-    for col, attack in zip(cols, q.ATTACK_ORDER):
-        layer, what, rule = ATTACK_INFO[attack]
-        with col.container(border=True):
-            # Static text written by us (never database content), so HTML is safe here.
-            st.markdown(f"<span style='display:inline-block;width:10px;height:10px;"
-                        f"border-radius:2px;background:{LAYER_COLOURS[layer]};margin-right:6px'>"
-                        f"</span><b>{layer}</b>", unsafe_allow_html=True)
-            st.markdown(f"**{q.ATTACK_TITLES[attack]}**")
-            st.write(what)
-            st.caption(f"Rule: {rule}")
+    st.subheader("The twelve attacks, in plain language")
+    st.caption("Three attacks per network layer. Rules are read from config/rules.yaml.")
+    config = load_config()
+    for col, layer in zip(st.columns(4), q.LAYER_ORDER):
+        with col:
+            st.markdown(layer_badge(layer), unsafe_allow_html=True)
+            for attack in q.attacks_in(layer):
+                what, rule = ATTACK_INFO[attack]
+                with st.container(border=True):
+                    st.markdown(f"**{q.ATTACK_TITLES[attack]}**")
+                    st.write(what)
+                    st.caption(f"Rule: {rule(config)}")
 
 
 def render(settings):
@@ -302,7 +375,7 @@ def render(settings):
 
     st.subheader("Timeline")
     st.caption("Each dot is an alert; the line shows how long the attack kept repeating. "
-               "Hover for details.")
+               "One row per attack, coloured by layer. Hover for details.")
     if alerts:
         st.altair_chart(timeline_chart(alerts), width="stretch")
     else:

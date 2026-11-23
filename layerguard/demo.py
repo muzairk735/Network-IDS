@@ -30,12 +30,13 @@ from .replay import run_replay
 from .storage import AlertStore, DatabaseNotWritable, reset_database
 
 ROOT = Path(__file__).resolve().parent.parent
+MIXED_SECONDS = 420   # length of mixed.pcap (7 minutes, all 12 attacks; see pcapgen)
 
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(prog="./demo.sh", description="LayerGuard live demo.")
-    parser.add_argument("--speed", type=float, default=3.0,
-                        help="replay speed-up (default 3: the 5-minute recording takes ~100 s)")
+    parser.add_argument("--speed", type=float, default=4.0,
+                        help="replay speed-up (default 4: the 7-minute recording takes ~105 s)")
     parser.add_argument("--pcap", default=str(ROOT / "data" / "pcaps" / "mixed.pcap"))
     parser.add_argument("--db", default=str(DB_PATH))
     parser.add_argument("--port", type=int, default=8501)
@@ -134,7 +135,7 @@ def main(argv=None) -> int:
             print("The dashboard did not answer within 60 s; see", log_path, file=sys.stderr)
             return 1
 
-        replay_seconds = 300 / args.speed if pcap.name == "mixed.pcap" else None
+        replay_seconds = MIXED_SECONDS / args.speed if pcap.name == "mixed.pcap" else None
         banner([
             "LayerGuard demo is running.",
             "",

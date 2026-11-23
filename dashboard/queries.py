@@ -11,17 +11,31 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-from layerguard.layers import ARP_SPOOF, BRUTE_FORCE, LAYER_OF, PORT_SCAN, SYN_FLOOD
+from layerguard import layers as L
+from layerguard.layers import ALL_ATTACKS, LAYER_OF, LAYERS
 
-# Display order, bottom of the network stack first (L2 -> L7)
-ATTACK_ORDER = [ARP_SPOOF, PORT_SCAN, SYN_FLOOD, BRUTE_FORCE]
-LAYER_ORDER = [LAYER_OF[a] for a in ATTACK_ORDER]
+# Display order, bottom of the network stack first (L2 -> L7), 3 attacks per layer
+ATTACK_ORDER = ALL_ATTACKS
+LAYER_ORDER = LAYERS
 ATTACK_TITLES = {
-    ARP_SPOOF: "ARP spoofing",
-    PORT_SCAN: "Port scan",
-    SYN_FLOOD: "SYN flood",
-    BRUTE_FORCE: "Brute-force login",
+    L.ARP_SPOOF: "ARP spoofing",
+    L.MAC_FLOOD: "MAC flooding",
+    L.ARP_SCAN: "ARP scan",
+    L.PING_SWEEP: "Ping sweep",
+    L.ICMP_FLOOD: "ICMP flood",
+    L.SMURF: "Smurf attack",
+    L.PORT_SCAN: "Port scan",
+    L.SYN_FLOOD: "SYN flood",
+    L.STEALTH_SCAN: "Stealth scan",
+    L.BRUTE_FORCE: "Brute-force login",
+    L.DNS_TUNNEL: "DNS tunneling",
+    L.WEB_ATTACK: "Web attack",
 }
+
+
+def attacks_in(layer: str) -> list[str]:
+    """The 3 attacks of one layer, in display order."""
+    return [a for a in ATTACK_ORDER if LAYER_OF[a] == layer]
 SEVERITY_ORDER = ["high", "medium", "low"]
 UNKNOWN_SOURCE = "unknown (spoofed?)"
 
@@ -102,9 +116,14 @@ def summarize(alerts: list[dict]) -> dict:
 def counts_by_layer(alerts: list[dict]) -> list[dict]:
     """One row per network layer (all 4, even if zero), in stack order L2 -> L7."""
     per_layer = Counter(a["layer"] for a in alerts)
+    return [{"layer": layer, "alerts": per_layer.get(layer, 0)} for layer in LAYER_ORDER]
+
+
+def counts_by_attack(alerts: list[dict]) -> list[dict]:
+    """One row per attack (all 12, even if zero), grouped by layer, L2 first."""
+    per_attack = Counter(a["attack"] for a in alerts)
     return [{"layer": LAYER_OF[attack], "attack": ATTACK_TITLES[attack],
-             "alerts": per_layer.get(LAYER_OF[attack], 0)}
-            for attack in ATTACK_ORDER]
+             "alerts": per_attack.get(attack, 0)} for attack in ATTACK_ORDER]
 
 
 def top_attackers(alerts: list[dict], limit: int = 10) -> list[dict]:
