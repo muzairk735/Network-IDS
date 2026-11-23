@@ -21,8 +21,9 @@ and every alert says which layer it belongs to.
 4. **Brute-force login** (Application layer, L7): many repeated login attempts to the same
    service in a short time (e.g. SSH port 22, or an HTTP login page returning failures).
 
-Later phases (not yet): web dashboard, comparison with Suricata, written report.
-Code should be designed so these plug in easily (alerts live in SQLite; detectors are modular).
+Status: Phase 1 (detector, synthetic PCAPs, tests) and Phase 2 (Streamlit dashboard, replay
+mode, one-command demo, loopback live demo docs) are done. Later phases: comparison with
+Suricata, written report. Alerts live in SQLite; detectors are modular; outputs are "sinks".
 
 ## The user
 The user is a beginner. Explain everything in plain, simple English and define technical terms
@@ -35,8 +36,11 @@ the first time they are used.
   source to one target within 10 seconds"). **All thresholds and windows live in
   `config/rules.yaml`**, never hard-coded.
 - **Language: Python 3.** Scapy (packets), PyYAML (config), SQLite via built-in `sqlite3`
-  (alerts), pytest (tests). Avoid other libraries unless truly needed; if one is added, tell the
-  user and explain why.
+  (alerts), pytest (tests), Streamlit (dashboard, added in Phase 2 at the user's request; it
+  brings pandas and Altair). Avoid other libraries unless truly needed; if one is added, tell
+  the user and explain why.
+- **The dashboard only reads** the SQLite database (read-only, via `dashboard/queries.py`).
+  Never put detection logic in the dashboard.
 - **Simple, readable code** that students can explain in a viva. Clear comments, small files,
   clear names. No clever tricks.
 - **NEVER invent results.** Every number, "it works" claim, or test outcome must come from
@@ -51,11 +55,24 @@ the first time they are used.
 - If a test fails, fix the real cause (tune the rule or the generator honestly) and explain the
   change. Never weaken a test just to make it pass.
 
+## Environment facts (checked in Phase 2)
+- WSL uses **mirrored networking**: `localhost` is shared with Windows, so the dashboard
+  (bound to localhost:8501) opens at http://localhost:8501 in the Windows browser.
+  WSL cannot connect to Windows's own localhost services. `eth0` may carry real network
+  traffic: use `lo` for live demos.
+- Python 3.14 in `.venv`. No Node.js, nmap or sqlite3 CLI installed. The dashboard shows times
+  in WSL's local time zone.
+- Dashboard screenshots: headless Windows Chrome driven from Windows Python (stdlib only),
+  with a throwaway profile in the Windows temp folder.
+
 ## Quick commands
 ```bash
 source .venv/bin/activate
-python scripts/generate_pcaps.py            # (re)create synthetic PCAPs + ground truth
+python -m pcapgen                           # (re)create synthetic PCAPs + ground truth
 python -m layerguard --pcap data/pcaps/mixed.pcap
-sudo .venv/bin/python -m layerguard --live eth0   # user runs this, not Claude
+python -m layerguard --replay data/pcaps/mixed.pcap --speed 3
+./demo.sh                                   # dashboard + replay, http://localhost:8501
+streamlit run dashboard/app.py -- --db data/alerts.db
+sudo .venv/bin/python -m layerguard --live lo --db data/live_alerts.db   # user runs this, not Claude
 pytest -v
 ```

@@ -61,11 +61,22 @@ ATTACK_INFO = {
 
 
 def default_db_path() -> str:
-    """The database given after `--` on the command line, else data/alerts.db."""
+    """The database given after `--` on the command line, else data/alerts.db.
+
+    Shown relative to the project folder when possible (e.g. "data/alerts.db"), which is
+    shorter and doesn't reveal your home folder name in screenshots.
+    """
     parser = argparse.ArgumentParser()
-    parser.add_argument("--db", default=str(ROOT / "data" / "alerts.db"))
+    parser.add_argument("--db", default="data/alerts.db")
     args, _ = parser.parse_known_args(sys.argv[1:])
-    return args.db
+    path = Path(args.db).resolve()
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+
+
+def resolve_db(path_text: str) -> Path:
+    """Relative paths are taken from the project folder, wherever Streamlit was started."""
+    path = Path(path_text).expanduser()
+    return path if path.is_absolute() else ROOT / path
 
 
 def local_time(ts: float) -> datetime:
@@ -81,8 +92,10 @@ TZ_NAME = datetime.now().astimezone().strftime("%Z")
 # --------------------------------------------------------------------------
 def sidebar() -> dict:
     st.sidebar.header("Data")
-    db_path = st.sidebar.text_input("Alert database", value=default_db_path(),
-                                    help="The SQLite file LayerGuard writes alerts into.")
+    db_text = st.sidebar.text_input("Alert database", value=default_db_path(),
+                                    help="The SQLite file LayerGuard writes alerts into "
+                                         "(relative to the project folder).")
+    db_path = resolve_db(db_text)
     runs = q.list_runs(db_path)
     choices = ["Latest run", "All runs"] + [r["run_id"] for r in runs]
     labels = {r["run_id"]: f"{r['run_id'][:19].replace('T', ' ')} UTC · {r['input_source']} "
@@ -105,7 +118,7 @@ def sidebar() -> dict:
     st.sidebar.header("Refresh")
     auto = st.sidebar.toggle("Auto-refresh", value=True)
     every = st.sidebar.select_slider("Every (seconds)", [2, 3, 5, 10], value=3, disabled=not auto)
-    return {"db_path": db_path, "runs": runs, "run_choice": run_choice, "layers": layers,
+    return {"db_path": db_path, "db_text": db_text, "runs": runs, "run_choice": run_choice, "layers": layers,
             "attacks": attacks, "severities": severities, "source": source.strip(),
             "auto": auto, "every": every}
 
@@ -261,7 +274,7 @@ def render(settings):
                            attacks=settings["attacks"], severities=settings["severities"],
                            source=settings["source"])
     refresh = f"auto-refresh every {settings['every']} s" if settings["auto"] else "auto-refresh off"
-    st.caption(f"Showing **{run_text}** from `{settings['db_path']}` · "
+    st.caption(f"Showing **{run_text}** from `{settings['db_text']}` · "
                f"updated {datetime.now():%H:%M:%S} {TZ_NAME} · {refresh}")
     if "replay:" in run_text and "@1x" not in run_text:
         st.caption("⏩ Sped-up replay: alert times follow the recording's own clock, "
