@@ -12,18 +12,30 @@ It does **not** block anything; it only alerts.
 "Layer-aware" means every detector is organised by the network layer the attack abuses,
 and every alert says which layer it belongs to.
 
-## The 4 attacks LayerGuard detects (exactly these)
-1. **ARP spoofing** (Data Link layer, L2): a device lies about which MAC address owns an IP
-   (e.g. pretends to be the router).
-2. **Port scan** (Network/Transport layer, L3/L4): one source tries many different ports on a
-   target in a short time.
-3. **SYN flood** (Transport layer, L4): a flood of TCP SYN packets whose handshakes are never completed.
-4. **Brute-force login** (Application layer, L7): many repeated login attempts to the same
-   service in a short time (e.g. SSH port 22, or an HTTP login page returning failures).
+## The 12 attacks LayerGuard detects (exactly these: 3 per layer)
+Layer names (layerguard/layers.py): "L2 Data Link", "L3 Network", "L4 Transport", "L7 Application".
 
-Status: Phase 1 (detector, synthetic PCAPs, tests) and Phase 2 (Streamlit dashboard, replay
-mode, one-command demo, loopback live demo docs) are done. Later phases: comparison with
-Suricata, written report. Alerts live in SQLite; detectors are modular; outputs are "sinks".
+| Layer | Attack (config section) | Rule in one line |
+|---|---|---|
+| L2 | ARP spoofing (`arp_spoof`) | one IP claimed by >1 MAC in 300 s (first-seen MAC = owner) |
+| L2 | MAC flooding (`mac_flood`) | >50 different source MACs in 10 s (attacker unknown) |
+| L2 | ARP scan (`arp_scan`) | one MAC asks ARP for >20 different IPs in 10 s |
+| L3 | Ping sweep (`ping_sweep`) | one source pings >10 different hosts in 10 s |
+| L3 | ICMP flood (`icmp_flood`) | >50 pings to one target in 5 s |
+| L3 | Smurf (`smurf`) | >2 pings to a broadcast IP (from `local_networks`) with the same forged sender in 10 s; attacker = MAC |
+| L4 | Port scan (`port_scan`) | >15 distinct ports (non-ACK TCP) from one source to one target in 10 s |
+| L4 | SYN flood (`syn_flood`) | >100 half-open to one IP:port in 5 s; `syn_flood.distributed` if >=10 sources and none sent half |
+| L4 | Stealth scan (`stealth_scan`) | >5 NULL / FIN-only / Xmas (FPU) packets to one target in 10 s; reports the types |
+| L7 | Brute-force login (`brute_force`) | >10 SSH connections, or failed HTTP logins (ports 80, 8080), in 60 s |
+| L7 | DNS tunneling (`dns_tunnel`) | >5 suspicious names (name>100, label>40, or label>=30 chars with entropy>4.3) or >100 queries, per source in 60 s |
+| L7 | Web attack (`web_attack`) | HTTP request (ports 80/8080) containing a pattern from rules.yaml (SQLi/XSS), after URL-decoding + lower-casing |
+
+A stealth scan of >15 ports also (correctly) raises a port scan alert.
+
+Status: Phase 1 (detector, synthetic PCAPs, tests), Phase 2 (Streamlit dashboard, replay
+mode, one-command demo) and Phase 2.5 (12 attacks, DB fix, scripted loopback live demo
+`livedemo/`) are done. Later phases: comparison with Suricata, written report.
+Alerts live in SQLite; detectors are modular; outputs are "sinks".
 
 **One alert database:** `data/alerts.db` inside the project (`layerguard/paths.py: DB_PATH`).
 Every mode (pcap, replay, live), `./demo.sh` and the dashboard use it; relative `--db` paths
@@ -65,20 +77,29 @@ the first time they are used.
   (bound to localhost:8501) opens at http://localhost:8501 in the Windows browser.
   WSL cannot connect to Windows's own localhost services. `eth0` may carry real network
   traffic: use `lo` for live demos.
-- Python 3.14 in `.venv`. No Node.js, nmap or sqlite3 CLI installed. The dashboard shows times
-  in WSL's local time zone.
-- Dashboard screenshots: headless Windows Chrome driven from Windows Python (stdlib only),
-  with a throwaway profile in the Windows temp folder.
+- Python 3.14 in `.venv`. nmap is installed (by the user); no Node.js or sqlite3 CLI. The dashboard
+  shows times in WSL's local time zone.
+- systemd-resolved listens on **127.0.0.53 / 127.0.0.54** and forwards DNS to the internet:
+  never send demo DNS there (livedemo/safety.py refuses them). 127.0.0.1:53 is free.
+- Live SYN flood on lo only works against a listener with a FULL accept queue (Linux then drops
+  SYNs silently; otherwise RSTs clear the half-open entries). livedemo's BusyServer does this.
+- Scapy's default sniff socket (L2ListenSocket) also returns lo's duplicate "outgoing" copies;
+  LayerGuard uses L2Socket on lo to skip them (verified from Scapy source, not yet live).
+- Dashboard screenshots: headless Windows Chrome driven from Windows Python (stdlib only, via
+  the DevTools protocol; plain `--screenshot` catches only the loading skeleton), with a
+  throwaway profile in the Windows temp folder.
 
 ## Quick commands
 ```bash
 source .venv/bin/activate
 python -m pcapgen                           # (re)create synthetic PCAPs + ground truth
 python -m layerguard --pcap data/pcaps/mixed.pcap
-python -m layerguard --replay data/pcaps/mixed.pcap --speed 3
-./demo.sh                                   # dashboard + replay, http://localhost:8501
-streamlit run dashboard/app.py -- --db data/alerts.db
+python -m layerguard --replay data/pcaps/mixed.pcap --speed 4
+./demo.sh                                   # dashboard + replay of mixed.pcap (7 min @4x), :8501
+streamlit run dashboard/app.py              # reads data/alerts.db
 sudo .venv/bin/python -m layerguard --live lo                            # user runs this, not Claude
+sudo .venv/bin/python -m livedemo          # scripted live attacks on 127.x (user runs this)
+.venv/bin/python -m livedemo --dry-run      # rehearsal without sudo (no raw packets)
 ./stop_demo.sh                              # stop leftover dashboards/replays/live runs, free port 8501
 pytest -v
 ```

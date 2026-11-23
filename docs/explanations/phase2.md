@@ -177,6 +177,11 @@ the dashboard's health check answered `ok` and the page returned HTTP status 200
 
 ## 6. Optional live-capture demo (loopback only)
 
+> **Updated in Phase 2.5:** there is now a scripted live demo with 9 attacks
+> (`sudo .venv/bin/python -m livedemo`), and every mode uses the one database
+> `data/alerts.db`. See [phase2_5.md](phase2_5.md) and the README. The text below
+> describes the original Phase 2 port-scan-only version.
+
 The replay demo is the **main** demo: it is safe, repeatable and shows all four attacks.
 The live demo is a bonus that proves LayerGuard also works on real packets. To stay within
 the safety rules, it scans **only this machine** (127.0.0.1) and captures only on the
@@ -256,26 +261,58 @@ not yet been seen in a real capture. Please tell me what you actually get.
 
 ---
 
-## 7. A 2–3 minute demo script
+## 7. Demo script (updated in Phase 2.5: replay demo + live demo)
 
-**Before the audience arrives:** run `./demo.sh`, open `http://localhost:8501` in the browser,
-and make the window full-screen. Don't press Enter yet. (If the 15 s wait runs out, just Ctrl+C
-and start `./demo.sh` again, or use `./demo.sh --wait 600` to wait up to 10 minutes for Enter.)
+There are now two demos. **Part A (replay)** is the main one: safe, repeatable, all 12
+attacks, about 2 minutes. **Part B (live)** is a bonus of about 3 minutes that shows
+LayerGuard catching real packets; use it if you have time and have rehearsed it once.
+
+### Part A: replay demo (`./demo.sh`, about 2 minutes)
+
+**Before the audience arrives:** run `./stop_demo.sh` (clears leftovers), then `./demo.sh`,
+open `http://localhost:8501` in the browser, and make the window full-screen. Don't press
+Enter yet. (`./demo.sh --wait 600` waits up to 10 minutes for Enter.)
+
+The replay plays `mixed.pcap` (7 minutes of office traffic) at 4× speed. Times below are
+seconds after you press Enter (attack start in the recording ÷ 4).
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Show the empty dashboard. Scroll to **"The four attacks, in plain language"**. | "LayerGuard is a rule-based intrusion detection system. It watches traffic and raises alerts; it never blocks anything. Each detector watches one network layer: ARP spoofing at the Data Link layer, port scans at Network/Transport, SYN floods at Transport, and password brute-forcing at the Application layer." |
-| 0:20 | Scroll back up. Press **Enter** in the terminal. | "We're now replaying a five-minute recording of a small office network at three times speed. It's synthetic traffic, so it's safe and repeatable, and it contains all four attacks hidden in normal browsing." |
-| ~0:35 | First alerts appear (about 13 s after Enter): the **L2 Data Link** bar. | "ARP spoofing: a device with MAC `de:ad:be:ef:00:66` claims to be the router. Our rule is simple: one IP address should never belong to two MAC addresses." |
-| ~0:55 | **L3/L4** bar (≈33 s). Point at the alerts table row. | "A port scan: 192.168.1.70 tried 1000 different ports in 5 seconds. The rule is 'more than 15 ports in 10 seconds'." |
-| ~1:10 | **L4** bar (≈50 s). Point at the *Repeats* column. | "A SYN flood: 1,400+ half-open connections. Notice 'Repeats': we group identical alerts so the operator gets one alert, not 1,400." |
-| ~1:30 | **L7** bar (≈73–77 s). | "Brute-force logins: one attacker on SSH, another on the web login page, failing over and over." |
-| ~1:45 | Replay done. Point at the **summary tiles** and the **layer chart**. | "Six alerts, five attackers, and every layer of the stack was hit. Every number here is read straight from the database the detector writes; the dashboard itself doesn't decide anything." |
-| ~2:00 | In the sidebar, choose **Network layer → L7 Application**. Then clear it. | "Filters let an analyst focus on one layer, or one attacker." |
-| ~2:20 | (Optional) mention testing. | "We also replay a recording of only normal traffic, full of tricky but harmless patterns: it produces zero alerts. All thresholds live in one YAML file, so the rules are easy to tune and explain." |
+| 0:00 | Show the empty dashboard. Scroll to **"The twelve attacks, in plain language"**. | "LayerGuard is a rule-based intrusion detection system. It watches traffic and raises alerts; it never blocks anything. It knows 12 attacks, three for each layer of the network stack." |
+| 0:00 | Scroll back up. Press **Enter** in the terminal. | "We replay a recording of a small office network. It's synthetic, so it's safe and repeatable, and the 12 attacks are hidden in normal browsing, one after the other, from the bottom layer up." |
+| ~0:05–0:20 | **L2 Data Link** tiles fill up: ARP spoofing, MAC flooding (≈15 s), ARP scan (≈20 s). | "Layer 2: someone claims to be the router; then thousands of fake MAC addresses try to overflow the switch; then one device asks 'who has this IP?' for the whole network." |
+| ~0:25–0:40 | **L3 Network**: ping sweep (≈25 s), ICMP flood (≈30 s), Smurf (≈35 s). | "Layer 3: pings to 254 addresses to find live machines, a ping flood, and a Smurf attack: pings to the broadcast address with the victim's address forged, so everyone replies to the victim." |
+| ~0:41–0:57 | **L4 Transport**: port scan (≈41 s), SYN flood (≈46 s), distributed SYN flood (≈51 s), stealth scan (≈56 s). Point at the *Repeats* column. | "A port scan, then two SYN floods. The second comes from 60 forged senders; each one alone looks harmless, only the total gives it away, so the source says 'unknown'. Then a stealth scan with impossible TCP flags. Notice 'Repeats': 1,400 SYNs are one alert, not 1,400." |
+| ~1:08–1:40 | **L7 Application**: brute force (≈68 s), DNS tunneling (≈81 s), web attack (≈99 s). Open the newest table row. | "Password guessing on SSH and a web login; data hidden in DNS names; and finally SQL injection and XSS. The web rule is different: it reads the request and reports which pattern matched." |
+| ~1:45 | Replay done. Point at the **tiles**, the **layer chart** and the **timeline**. | "Sixteen alerts, all 12 attack types, every layer hit. Every number is read from the database the detector writes; the dashboard decides nothing." |
+| ~2:00 | Sidebar: **Network layer → L3 Network**, then clear it. | "Filters let an analyst focus on one layer or one attacker." |
+| (optional) | Mention testing. | "A recording of only normal traffic, full of look-alikes (pings, long cloud DNS names, the word 'select' in web searches), produces zero alerts." |
+
+### Part B: live demo on loopback (about 3 minutes, needs sudo)
+
+**Before:** open three terminals in `~/Network-IDS`; rehearse once with
+`.venv/bin/python -m livedemo --dry-run --pause 0`.
+
+```bash
+# Terminal 1
+source .venv/bin/activate && streamlit run dashboard/app.py
+# Terminal 2
+sudo .venv/bin/python -m layerguard --live lo --reset-db
+# Terminal 3 (start it when the audience is watching)
+sudo .venv/bin/python -m livedemo
+```
+
+| Do | Say |
+|---|---|
+| Show terminal 3's first screen. | "Now real packets. The attacker script only ever targets this laptop: every 127.x address is 'me', and the script refuses anything else. Four attacks need a real local network, so they're only in the replay." |
+| Before each attack, read the script's "What it is" line aloud; press Enter. | (the script prints what to say) |
+| After each attack, point at terminal 2, then at the dashboard. | "Here is the alert in the detector … and a few seconds later on the dashboard, on the right layer." |
+| At the distributed SYN flood | "These SYNs carry 40 different forged sender addresses; LayerGuard can't name an attacker, it says 'distributed'." |
+| At the end: Ctrl+C in terminal 2. | "LayerGuard prints a summary and saves the final numbers." |
 
 If someone asks about weaknesses: slow or distributed attacks can stay under the thresholds,
-and encrypted (HTTPS) logins can't be inspected (see Phase 1, section 7).
+encrypted traffic (HTTPS, SSH) can't be read, and content patterns can be disguised (see
+[phase2_5.md](phase2_5.md), section 8).
 
 ---
 
