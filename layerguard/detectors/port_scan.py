@@ -1,4 +1,4 @@
-"""Port scan detector (Layer 3/4, Network/Transport).
+"""Port scan detector (Layer 4, Transport).
 
 Background: a "port" is a numbered door on a computer; each service listens
 on its own port (SSH 22, web 80/443, ...). Before attacking, an attacker

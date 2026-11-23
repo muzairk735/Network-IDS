@@ -1,6 +1,7 @@
 """The command line runs end to end and stores alerts in SQLite."""
 from layerguard.__main__ import main
 from layerguard.engine import Engine
+from layerguard.layers import ALL_ATTACKS
 from layerguard.packet_reader import capture_live
 from layerguard.storage import load_alerts
 
@@ -11,7 +12,7 @@ def test_cli_analyses_pcap_and_saves_alerts(generated, tmp_path, capsys):
     assert main(["--pcap", str(pcap_dir / "mixed.pcap"), "--db", str(db)]) == 0
     rows = load_alerts(db)
     assert len(rows) == len(ground_truth["mixed.pcap"]["attacks"])
-    assert {r["attack"] for r in rows} == {"arp_spoof", "port_scan", "syn_flood", "brute_force"}
+    assert {r["attack"] for r in rows} == set(ALL_ATTACKS)          # all 12
     scan = next(r for r in rows if r["attack"] == "port_scan")
     assert scan["count"] == 1000 and scan["repeat_count"] > 0     # final peak values saved
     assert scan["input_source"] == "pcap:mixed.pcap"

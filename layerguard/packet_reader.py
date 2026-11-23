@@ -10,12 +10,15 @@ detectors never have to know anything about Scapy.
 """
 from dataclasses import dataclass
 
+from scapy.layers.dns import DNS
 from scapy.layers.inet import ICMP, IP, TCP, UDP
 from scapy.layers.l2 import ARP, Ether
 from scapy.packet import Raw
 from scapy.utils import PcapReader
 
 ARP_REQUEST, ARP_REPLY = 1, 2
+ICMP_ECHO_REPLY, ICMP_ECHO_REQUEST = 0, 8   # "pong" and "ping"
+MAX_HTTP_TEXT = 4096   # how much of an HTTP request we keep for content matching
 
 
 @dataclass
@@ -38,6 +41,11 @@ class PacketInfo:
     http_method: str | None = None  # e.g. "POST"
     http_path: str | None = None    # e.g. "/login"
     http_status: int | None = None  # e.g. 401 (only in responses)
+    http_request: str | None = None  # the whole request text (first 4 KB), only for requests
+    # Layer 3: ICMP message type (8 = echo request "ping", 0 = echo reply)
+    icmp_type: int | None = None
+    # Layer 7: the name asked for in a DNS query, e.g. "www.example.test" (queries only)
+    dns_query: str | None = None
 
     # Convenience checks on the TCP flags (letters: S=SYN A=ACK F=FIN R=RST P=PSH U=URG)
     @property
@@ -110,14 +118,39 @@ def extract_info(packet) -> PacketInfo:
         info.src_port, info.dst_port = int(tcp.sport), int(tcp.dport)
         info.tcp_flags = str(tcp.flags)
         if Raw in packet:
-            info.http_method, info.http_path, info.http_status = \
-                parse_http_first_line(bytes(packet[Raw].load))
+            payload = bytes(packet[Raw].load)
+            info.http_method, info.http_path, info.http_status = parse_http_first_line(payload)
+            if info.http_method:
+                # latin-1 turns every byte into some character, so this never fails
+                info.http_request = payload[:MAX_HTTP_TEXT].decode("latin-1")
     elif UDP in packet:
         info.protocol = "UDP"
         info.src_port, info.dst_port = int(packet[UDP].sport), int(packet[UDP].dport)
+        info.dns_query = dns_query_name(packet)
     elif ICMP in packet:
         info.protocol = "ICMP"
+        info.icmp_type = int(packet[ICMP].type)
     return info
+
+
+def dns_query_name(packet) -> str | None:
+    """The name a DNS *query* asks for ("www.example.test"), or None.
+
+    Scapy recognises DNS on UDP port 53. Answers (qr=1) are ignored: we only
+    care about what a computer asks.
+    """
+    if DNS not in packet:
+        return None
+    dns = packet[DNS]
+    try:
+        if dns.qr != 0 or not dns.qd:
+            return None
+        name = dns.qd[0].qname
+    except (AttributeError, IndexError, TypeError):
+        return None                       # a broken / unusual DNS packet
+    if isinstance(name, bytes):
+        name = name.decode("latin-1")
+    return name.rstrip(".").lower() or None
 
 
 def read_pcap(path):

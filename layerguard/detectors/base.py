@@ -4,8 +4,19 @@ A detector receives packets one at a time through `process()` and returns a
 list of Alerts (usually empty). `cleanup()` is called regularly so that it
 can forget old information.
 """
+import ipaddress
+
 from ..alerts import Alert
 from ..layers import LAYER_OF
+
+
+def network_24(ip: str) -> str:
+    """The /24 network an IP belongs to, as text: "192.168.1.57" -> "192.168.1.0/24".
+
+    Used as the "target" of sweeps and scans that hit a whole network. (We assume
+    the common home/office size of 256 addresses; see the docs' limitations.)
+    """
+    return str(ipaddress.ip_network(f"{ip}/24", strict=False))
 
 
 class Detector:

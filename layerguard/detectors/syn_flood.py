@@ -14,6 +14,16 @@ Rule: more than `max_half_open` half-open connections to one target
 when the client's ACK arrives or when either side sends RST (hang up).
 Busy-but-healthy servers get many SYNs too, but their handshakes complete
 within milliseconds, so they never pile up.
+
+Single source or distributed? The count is per TARGET, adding up the SYNs of
+all senders. Then we look at who sent them:
+  * one source sent at least half      -> single-source flood, attacker named
+  * at least `distributed_min_sources` different sources and none sent half
+                                       -> DISTRIBUTED flood (many machines, or
+                                          many forged addresses). Each sender
+                                          alone may look harmless; only the
+                                          total gives them away. No attacker
+                                          can be named.
 """
 from ..layers import SYN_FLOOD
 from ..tracker import HalfOpenTracker
@@ -28,6 +38,7 @@ class SynFloodDetector(Detector):
         self.window_seconds = settings["window_seconds"]
         self.max_half_open = settings["max_half_open"]
         self.high_half_open = settings["high_severity_half_open"]
+        self.min_sources = settings["distributed_min_sources"]
         self.half_open = HalfOpenTracker(self.window_seconds)
 
     def process(self, packet):
@@ -55,15 +66,23 @@ class SynFloodDetector(Detector):
         sources = self.half_open.sources(target)
         top_ip, top_count = sources.most_common(1)[0]
         attacker = top_ip if top_count * 2 >= count else None
-        origin = (f"{top_count} of them from {top_ip}" if attacker
-                  else f"from {len(sources)} different source IPs, possibly spoofed")
         target_text = f"{target[0]}:{target[1]}"
+        if attacker is None and len(sources) >= self.min_sources:
+            rule = (f"syn_flood.distributed: more than {self.max_half_open} half-open "
+                    f"connections from at least {self.min_sources} sources within "
+                    f"{self.window_seconds}s")
+            origin = (f"a DISTRIBUTED flood from {len(sources)} different source IPs, "
+                      f"none sending more than {top_count}")
+        else:
+            rule = (f"syn_flood.half_open: more than {self.max_half_open} half-open "
+                    f"connections within {self.window_seconds}s")
+            origin = (f"{top_count} of them from {top_ip}" if attacker
+                      else f"from {len(sources)} different source IPs, possibly spoofed")
         return [self.make_alert(
             packet, severity="high" if count >= self.high_half_open else "medium",
             source_ip=attacker, target=target_text, count=count,
             source_mac=packet.src_mac if packet.src_ip == attacker else None,
-            rule=f"syn_flood.half_open: more than {self.max_half_open} half-open "
-                 f"connections within {self.window_seconds}s",
+            rule=rule,
             explanation=f"{count} half-open TCP connections to {target_text} in the last "
                         f"{self.window_seconds} s ({origin}); the handshakes were never "
                         f"completed.")]

@@ -1,15 +1,26 @@
 # LayerGuard detection rules
 # ---------------------------------------------------------------------------
-# Every number the detectors use lives in this file. Change a value here, run
-# LayerGuard again, and the behaviour changes. No code edits are needed.
+# Every number and every text pattern the detectors use lives in this file.
+# Change a value here, run LayerGuard again, and the behaviour changes. No code
+# edits are needed.
 #
 # A "window" is a sliding time window: we only look at the last N seconds
 # of traffic. Anything older is forgotten.
 # All times are in seconds and are taken from the packet timestamps, so a
 # PCAP file gives the same result every time it is analysed.
+#
+# 12 attacks, 3 per network layer:
+#   L2 Data Link   : arp_spoof, mac_flood, arp_scan
+#   L3 Network     : ping_sweep, icmp_flood, smurf
+#   L4 Transport   : port_scan, syn_flood, stealth_scan
+#   L7 Application : brute_force, dns_tunnel, web_attack
 # ---------------------------------------------------------------------------
 
-# --- 1. ARP spoofing (Layer 2, Data Link) ----------------------------------
+# ===========================================================================
+# L2 DATA LINK
+# ===========================================================================
+
+# --- ARP spoofing ----------------------------------------------------------
 # Rule: one IP address is claimed by more than `max_macs_per_ip` different
 # MAC addresses within `window_seconds`.
 arp_spoof:
@@ -22,7 +33,65 @@ arp_spoof:
   # Example:  "192.168.1.1": "02:00:00:00:00:01"
   trusted_bindings: {}
 
-# --- 2. Port scan (Layer 3/4, Network/Transport) ---------------------------
+# --- MAC flooding ----------------------------------------------------------
+# Rule: more than `max_new_macs` different source MAC addresses appear on the
+# network within `window_seconds`. A home/office LAN has a few dozen devices;
+# a flooding tool invents thousands of fake MACs per second.
+mac_flood:
+  enabled: true
+  window_seconds: 10
+  max_new_macs: 50
+  severity: high             # a full switch table turns the switch into a "hub"
+
+# --- ARP scan --------------------------------------------------------------
+# Rule: one device sends ARP requests ("who has this IP?") for more than
+# `max_distinct_ips` different IP addresses within `window_seconds`.
+arp_scan:
+  enabled: true
+  window_seconds: 10
+  max_distinct_ips: 20
+  high_severity_ips: 100     # this many addresses or more = "high"
+
+# ===========================================================================
+# L3 NETWORK
+# ===========================================================================
+
+# --- Ping sweep ------------------------------------------------------------
+# Rule: one source sends ICMP echo requests (pings) to more than
+# `max_distinct_hosts` different hosts within `window_seconds`.
+ping_sweep:
+  enabled: true
+  window_seconds: 10
+  max_distinct_hosts: 10
+  high_severity_hosts: 100
+
+# --- ICMP flood ------------------------------------------------------------
+# Rule: one target receives more than `max_echo_requests` pings within
+# `window_seconds`. The normal "ping" command sends 1 per second.
+icmp_flood:
+  enabled: true
+  window_seconds: 5
+  max_echo_requests: 50      # = more than 10 pings per second on average
+  high_severity_echo_requests: 500
+
+# --- Smurf attack ----------------------------------------------------------
+# Rule: more than `max_broadcast_pings` pings sent to a BROADCAST address
+# ("everyone on this network") within `window_seconds`, all claiming to come
+# from the same IP (the victim, who then gets all the replies).
+# Broadcast addresses: 255.255.255.255 and the last address of every network
+# in `local_networks` (set these to YOUR networks when capturing live).
+smurf:
+  enabled: true
+  window_seconds: 10
+  max_broadcast_pings: 2
+  local_networks: ["192.168.1.0/24"]   # the LAN of the synthetic recordings
+  severity: high
+
+# ===========================================================================
+# L4 TRANSPORT
+# ===========================================================================
+
+# --- Port scan -------------------------------------------------------------
 # Rule: one source sends connection-opening TCP packets (no ACK flag) to more
 # than `max_distinct_ports` different ports on one target within
 # `window_seconds`.
@@ -32,16 +101,38 @@ port_scan:
   max_distinct_ports: 15
   high_severity_ports: 100   # this many ports or more = "high" severity
 
-# --- 3. SYN flood (Layer 4, Transport) -------------------------------------
+# --- SYN flood (single source AND distributed) -----------------------------
 # Rule: more than `max_half_open` half-open connections (SYN sent, handshake
 # never finished) to one target IP:port within `window_seconds`.
+# The count is per TARGET, so it adds up SYNs from all sources together.
+#   - one source sent at least half of them     -> single-source flood (named)
+#   - at least `distributed_min_sources` sources and none sent half
+#                                               -> DISTRIBUTED flood
 syn_flood:
   enabled: true
   window_seconds: 5
   max_half_open: 100
   high_severity_half_open: 500
+  distributed_min_sources: 10
 
-# --- 4. Brute-force login (Layer 7, Application) ---------------------------
+# --- Stealth scan ----------------------------------------------------------
+# Rule: one source sends more than `max_odd_packets` TCP packets with flag
+# combinations that normal TCP never uses, to one target within
+# `window_seconds`:
+#   NULL scan: no flags at all
+#   FIN scan : only FIN (a real "goodbye" always carries ACK too)
+#   Xmas scan: FIN + PSH + URG ("lit up like a Christmas tree")
+stealth_scan:
+  enabled: true
+  window_seconds: 10
+  max_odd_packets: 5
+  high_severity_packets: 50
+
+# ===========================================================================
+# L7 APPLICATION
+# ===========================================================================
+
+# --- Brute-force login -----------------------------------------------------
 # Rule (per service): one source makes more than `max_attempts` login
 # attempts to the same server+service within `window_seconds`.
 #   ssh  : SSH is encrypted, so every new TCP connection to port 22 counts as
@@ -64,6 +155,68 @@ brute_force:
       failure_status_codes: [401, 403]
       window_seconds: 60
       max_attempts: 10
+    - name: http-login-8080      # same rule for a web server on port 8080
+      kind: http                 # (the live demo's tiny login server uses it)
+      port: 8080
+      login_paths: ["/login", "/wp-login.php", "/admin/login"]
+      failure_status_codes: [401, 403]
+      window_seconds: 60
+      max_attempts: 10
+
+# --- DNS tunneling ---------------------------------------------------------
+# Hiding data inside DNS names: "<secret data>.tunnel.example.test".
+# A query name is SUSPICIOUS if any of these is true:
+#   - the whole name is longer than `max_name_length` characters
+#   - one label (the part between two dots) is longer than `max_label_length`
+#   - a label of at least `entropy_min_label_length` characters has a
+#     randomness score (Shannon entropy, bits per character) above
+#     `max_label_entropy`. This is a fixed formula with a fixed threshold,
+#     not machine learning; see docs/explanations/phase2_5.md for the numbers.
+# Rule 1: more than `max_suspicious_queries` suspicious queries from one
+#         source within `window_seconds`.
+# Rule 2: more than `max_queries` DNS queries of any kind from one source
+#         within `window_seconds` (tunnels have to send a LOT of queries).
+dns_tunnel:
+  enabled: true
+  dns_port: 53
+  window_seconds: 60
+  max_name_length: 100
+  max_label_length: 40       # the DNS maximum is 63; normal labels are short
+  entropy_min_label_length: 30
+  max_label_entropy: 4.3
+  max_suspicious_queries: 5
+  max_queries: 100
+  high_severity_queries: 100 # this many suspicious queries or more = "high"
+
+# --- Web attack (content matching) ------------------------------------------
+# Unlike the counting rules above, this rule looks INSIDE the packet: an HTTP
+# request to one of `http_ports` whose text contains one of the `patterns`.
+# Before comparing, the request is URL-decoded ("%27" -> "'", "+" -> " "),
+# lower-cased, and runs of spaces are squeezed into one space.
+# Patterns are written in lower case. Every match is reported with its pattern.
+web_attack:
+  enabled: true
+  http_ports: [80, 8080]
+  window_seconds: 60         # matches from one source within this time are grouped
+  high_severity_requests: 5  # this many malicious requests or more = "high"
+  patterns:
+    sql_injection:           # tricks that change a database query
+      - "' or 1=1"
+      - "' or '1'='1"
+      - "union select"
+      - "'--"
+      - "' --"
+      - "'; drop table"
+      - "sleep("
+    xss:                     # cross-site scripting: injecting JavaScript into a page
+      - "<script"
+      - "javascript:"
+      - "onerror="
+      - "onload="
+
+# ===========================================================================
+# General settings
+# ===========================================================================
 
 # --- Alert handling ---------------------------------------------------------
 alerts:

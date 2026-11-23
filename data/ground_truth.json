@@ -1,16 +1,17 @@
 {
   "normal.pcap": {
-    "packets": 9472,
+    "packets": 9648,
     "attacks": []
   },
   "arp_spoof.pcap": {
-    "packets": 3880,
+    "packets": 4008,
     "attacks": [
       {
         "attack": "arp_spoof",
         "layer": "L2 Data Link",
-        "attacker_ip": "192.168.1.66",
+        "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
+        "attacker_seen_as": "mac",
         "target": "192.168.1.1",
         "start": 1793610015.0,
         "end": 1793610045.0,
@@ -22,8 +23,9 @@
       {
         "attack": "arp_spoof",
         "layer": "L2 Data Link",
-        "attacker_ip": "192.168.1.66",
+        "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
+        "attacker_seen_as": "mac",
         "target": "192.168.1.20",
         "start": 1793610015.001,
         "end": 1793610045.001,
@@ -34,14 +36,110 @@
       }
     ]
   },
+  "mac_flood.pcap": {
+    "packets": 6228,
+    "attacks": [
+      {
+        "attack": "mac_flood",
+        "layer": "L2 Data Link",
+        "attacker_ip": null,
+        "attacker_mac": null,
+        "attacker_seen_as": "unknown",
+        "target": "switch MAC table",
+        "start": 1793610015.0,
+        "end": 1793610025.000229,
+        "description": "2000 frames with random source MACs in 10 s",
+        "frames": 2000,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:25.000229+00:00"
+      }
+    ]
+  },
+  "arp_scan.pcap": {
+    "packets": 4221,
+    "attacks": [
+      {
+        "attack": "arp_scan",
+        "layer": "L2 Data Link",
+        "attacker_ip": "192.168.1.68",
+        "attacker_mac": "de:ad:be:ef:00:68",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.0/24",
+        "start": 1793610015.0,
+        "end": 1793610017.539998,
+        "description": "ARP requests for all 254 addresses of 192.168.1.0/24 in 2.5 s",
+        "addresses": 254,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:17.539998+00:00"
+      }
+    ]
+  },
+  "ping_sweep.pcap": {
+    "packets": 4159,
+    "attacks": [
+      {
+        "attack": "ping_sweep",
+        "layer": "L3 Network",
+        "attacker_ip": "192.168.1.71",
+        "attacker_mac": "de:ad:be:ef:00:71",
+        "attacker_seen_as": "ip",
+        "target": "10.10.0.0/24",
+        "start": 1793610015.0,
+        "end": 1793610020.079995,
+        "description": "pings to all 254 addresses of 10.10.0.0/24 in about 5 s",
+        "hosts": 254,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:20.079995+00:00"
+      }
+    ]
+  },
+  "icmp_flood.pcap": {
+    "packets": 6426,
+    "attacks": [
+      {
+        "attack": "icmp_flood",
+        "layer": "L3 Network",
+        "attacker_ip": "192.168.1.72",
+        "attacker_mac": "de:ad:be:ef:00:72",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610015.0,
+        "end": 1793610020.000114,
+        "description": "1000 pings to 192.168.1.10 in 5 s",
+        "pings": 1000,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:20.000114+00:00"
+      }
+    ]
+  },
+  "smurf.pcap": {
+    "packets": 4184,
+    "attacks": [
+      {
+        "attack": "smurf",
+        "layer": "L3 Network",
+        "attacker_ip": null,
+        "attacker_mac": "de:ad:be:ef:00:73",
+        "attacker_seen_as": "mac",
+        "target": "192.168.1.21",
+        "start": 1793610015.0,
+        "end": 1793610025.0,
+        "description": "20 broadcast pings to 192.168.1.255 forged to come from 192.168.1.21; 6 hosts reply to the victim",
+        "broadcast_pings": 20,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:25+00:00"
+      }
+    ]
+  },
   "port_scan.pcap": {
-    "packets": 5857,
+    "packets": 5987,
     "attacks": [
       {
         "attack": "port_scan",
-        "layer": "L3/L4 Network/Transport",
+        "layer": "L4 Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10",
         "start": 1793610015.0,
         "end": 1793610020.000114,
@@ -53,13 +151,14 @@
     ]
   },
   "syn_flood.pcap": {
-    "packets": 6868,
+    "packets": 6994,
     "attacks": [
       {
         "attack": "syn_flood",
         "layer": "L4 Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10:80",
         "start": 1793610015.0,
         "end": 1793610019.999995,
@@ -70,14 +169,68 @@
       }
     ]
   },
+  "syn_flood_distributed.pcap": {
+    "packets": 7062,
+    "attacks": [
+      {
+        "attack": "syn_flood",
+        "layer": "L4 Transport",
+        "attacker_ip": null,
+        "attacker_mac": null,
+        "attacker_seen_as": "unknown",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610019.999995,
+        "description": "distributed SYN flood: 1500 half-open connections to 192.168.1.10:80 from 60 forged sources (25 each) in 5 s",
+        "syn_count": 1500,
+        "sources": 60,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:19.999995+00:00"
+      }
+    ]
+  },
+  "stealth_scan.pcap": {
+    "packets": 4399,
+    "attacks": [
+      {
+        "attack": "stealth_scan",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.75",
+        "attacker_mac": "de:ad:be:ef:00:75",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610015.0,
+        "end": 1793610019.499996,
+        "description": "NULL, FIN and Xmas scans of ports 1-30 on 192.168.1.10",
+        "probes": 90,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:19.499996+00:00"
+      },
+      {
+        "attack": "port_scan",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.75",
+        "attacker_mac": "de:ad:be:ef:00:75",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610015.0,
+        "end": 1793610019.499996,
+        "description": "(the same stealth scan, seen by the port scan rule: 30 ports)",
+        "ports_scanned": 30,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:19.499996+00:00"
+      }
+    ]
+  },
   "brute_force.pcap": {
-    "packets": 4502,
+    "packets": 4630,
     "attacks": [
       {
         "attack": "brute_force",
         "layer": "L7 Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10:22",
         "start": 1793610015.0,
         "end": 1793610073.1,
@@ -92,6 +245,7 @@
         "layer": "L7 Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10:80",
         "start": 1793610025.0,
         "end": 1793610073.1,
@@ -103,88 +257,273 @@
       }
     ]
   },
+  "dns_tunnel.pcap": {
+    "packets": 4632,
+    "attacks": [
+      {
+        "attack": "dns_tunnel",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.92",
+        "attacker_mac": "de:ad:be:ef:00:92",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.1",
+        "start": 1793610015.0,
+        "end": 1793610075.000014,
+        "description": "150 DNS queries with ~85-character random names under tunnel.example.test in 60 s",
+        "queries": 150,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:01:15.000014+00:00"
+      }
+    ]
+  },
+  "web_attack.pcap": {
+    "packets": 4220,
+    "attacks": [
+      {
+        "attack": "web_attack",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.93",
+        "attacker_mac": "de:ad:be:ef:00:93",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610030.019953,
+        "description": "6 HTTP requests with SQL injection and XSS patterns",
+        "requests": 6,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:30.019953+00:00"
+      }
+    ]
+  },
   "mixed.pcap": {
-    "packets": 15135,
+    "packets": 26270,
     "attacks": [
       {
         "attack": "arp_spoof",
         "layer": "L2 Data Link",
-        "attacker_ip": "192.168.1.66",
+        "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
+        "attacker_seen_as": "mac",
         "target": "192.168.1.1",
-        "start": 1793610040.0,
-        "end": 1793610070.0,
+        "start": 1793610020.0,
+        "end": 1793610050.0,
         "description": "de:ad:be:ef:00:66 claims to be the router 192.168.1.1 (told to 192.168.1.20)",
         "real_mac": "02:00:00:00:00:01",
-        "start_iso": "2026-11-02T09:00:40+00:00",
-        "end_iso": "2026-11-02T09:01:10+00:00"
+        "start_iso": "2026-11-02T09:00:20+00:00",
+        "end_iso": "2026-11-02T09:00:50+00:00"
       },
       {
         "attack": "arp_spoof",
         "layer": "L2 Data Link",
-        "attacker_ip": "192.168.1.66",
+        "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
+        "attacker_seen_as": "mac",
         "target": "192.168.1.20",
-        "start": 1793610040.001,
-        "end": 1793610070.001,
+        "start": 1793610020.001,
+        "end": 1793610050.001,
         "description": "de:ad:be:ef:00:66 claims to be the victim 192.168.1.20 (told to the router)",
         "real_mac": "02:00:00:00:00:20",
-        "start_iso": "2026-11-02T09:00:40.001000+00:00",
-        "end_iso": "2026-11-02T09:01:10.001000+00:00"
+        "start_iso": "2026-11-02T09:00:20.001000+00:00",
+        "end_iso": "2026-11-02T09:00:50.001000+00:00"
+      },
+      {
+        "attack": "mac_flood",
+        "layer": "L2 Data Link",
+        "attacker_ip": null,
+        "attacker_mac": null,
+        "attacker_seen_as": "unknown",
+        "target": "switch MAC table",
+        "start": 1793610060.0,
+        "end": 1793610070.000229,
+        "description": "2000 frames with random source MACs in 10 s",
+        "frames": 2000,
+        "start_iso": "2026-11-02T09:01:00+00:00",
+        "end_iso": "2026-11-02T09:01:10.000229+00:00"
+      },
+      {
+        "attack": "arp_scan",
+        "layer": "L2 Data Link",
+        "attacker_ip": "192.168.1.68",
+        "attacker_mac": "de:ad:be:ef:00:68",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.0/24",
+        "start": 1793610080.0,
+        "end": 1793610082.539998,
+        "description": "ARP requests for all 254 addresses of 192.168.1.0/24 in 2.5 s",
+        "addresses": 254,
+        "start_iso": "2026-11-02T09:01:20+00:00",
+        "end_iso": "2026-11-02T09:01:22.539998+00:00"
+      },
+      {
+        "attack": "ping_sweep",
+        "layer": "L3 Network",
+        "attacker_ip": "192.168.1.71",
+        "attacker_mac": "de:ad:be:ef:00:71",
+        "attacker_seen_as": "ip",
+        "target": "10.10.0.0/24",
+        "start": 1793610100.0,
+        "end": 1793610105.079995,
+        "description": "pings to all 254 addresses of 10.10.0.0/24 in about 5 s",
+        "hosts": 254,
+        "start_iso": "2026-11-02T09:01:40+00:00",
+        "end_iso": "2026-11-02T09:01:45.079995+00:00"
+      },
+      {
+        "attack": "icmp_flood",
+        "layer": "L3 Network",
+        "attacker_ip": "192.168.1.72",
+        "attacker_mac": "de:ad:be:ef:00:72",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610120.0,
+        "end": 1793610125.000114,
+        "description": "1000 pings to 192.168.1.10 in 5 s",
+        "pings": 1000,
+        "start_iso": "2026-11-02T09:02:00+00:00",
+        "end_iso": "2026-11-02T09:02:05.000114+00:00"
+      },
+      {
+        "attack": "smurf",
+        "layer": "L3 Network",
+        "attacker_ip": null,
+        "attacker_mac": "de:ad:be:ef:00:73",
+        "attacker_seen_as": "mac",
+        "target": "192.168.1.21",
+        "start": 1793610140.0,
+        "end": 1793610150.0,
+        "description": "20 broadcast pings to 192.168.1.255 forged to come from 192.168.1.21; 6 hosts reply to the victim",
+        "broadcast_pings": 20,
+        "start_iso": "2026-11-02T09:02:20+00:00",
+        "end_iso": "2026-11-02T09:02:30+00:00"
       },
       {
         "attack": "port_scan",
-        "layer": "L3/L4 Network/Transport",
+        "layer": "L4 Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10",
-        "start": 1793610100.0,
-        "end": 1793610105.000114,
+        "start": 1793610165.0,
+        "end": 1793610170.000114,
         "description": "SYN scan of ports 1-1000 on 192.168.1.10",
         "ports_scanned": 1000,
-        "start_iso": "2026-11-02T09:01:40+00:00",
-        "end_iso": "2026-11-02T09:01:45.000114+00:00"
+        "start_iso": "2026-11-02T09:02:45+00:00",
+        "end_iso": "2026-11-02T09:02:50.000114+00:00"
       },
       {
         "attack": "syn_flood",
         "layer": "L4 Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10:80",
-        "start": 1793610150.0,
-        "end": 1793610154.999995,
+        "start": 1793610185.0,
+        "end": 1793610189.999995,
         "description": "1500 half-open connections to 192.168.1.10:80 in 5 s",
         "syn_count": 1500,
-        "start_iso": "2026-11-02T09:02:30+00:00",
-        "end_iso": "2026-11-02T09:02:34.999995+00:00"
+        "start_iso": "2026-11-02T09:03:05+00:00",
+        "end_iso": "2026-11-02T09:03:09.999995+00:00"
+      },
+      {
+        "attack": "syn_flood",
+        "layer": "L4 Transport",
+        "attacker_ip": null,
+        "attacker_mac": null,
+        "attacker_seen_as": "unknown",
+        "target": "192.168.1.10:80",
+        "start": 1793610205.0,
+        "end": 1793610209.999995,
+        "description": "distributed SYN flood: 1500 half-open connections to 192.168.1.10:80 from 60 forged sources (25 each) in 5 s",
+        "syn_count": 1500,
+        "sources": 60,
+        "start_iso": "2026-11-02T09:03:25+00:00",
+        "end_iso": "2026-11-02T09:03:29.999995+00:00"
+      },
+      {
+        "attack": "stealth_scan",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.75",
+        "attacker_mac": "de:ad:be:ef:00:75",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610225.0,
+        "end": 1793610229.499996,
+        "description": "NULL, FIN and Xmas scans of ports 1-30 on 192.168.1.10",
+        "probes": 90,
+        "start_iso": "2026-11-02T09:03:45+00:00",
+        "end_iso": "2026-11-02T09:03:49.499996+00:00"
+      },
+      {
+        "attack": "port_scan",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.75",
+        "attacker_mac": "de:ad:be:ef:00:75",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610225.0,
+        "end": 1793610229.499996,
+        "description": "(the same stealth scan, seen by the port scan rule: 30 ports)",
+        "ports_scanned": 30,
+        "start_iso": "2026-11-02T09:03:45+00:00",
+        "end_iso": "2026-11-02T09:03:49.499996+00:00"
       },
       {
         "attack": "brute_force",
         "layer": "L7 Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10:22",
-        "start": 1793610200.0,
-        "end": 1793610258.1,
+        "start": 1793610250.0,
+        "end": 1793610308.1,
         "description": "30 SSH login attempts in 60 s",
         "service": "ssh",
         "attempts": 30,
-        "start_iso": "2026-11-02T09:03:20+00:00",
-        "end_iso": "2026-11-02T09:04:18.100000+00:00"
+        "start_iso": "2026-11-02T09:04:10+00:00",
+        "end_iso": "2026-11-02T09:05:08.100000+00:00"
       },
       {
         "attack": "brute_force",
         "layer": "L7 Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
+        "attacker_seen_as": "ip",
         "target": "192.168.1.10:80",
-        "start": 1793610210.0,
-        "end": 1793610258.1,
+        "start": 1793610260.0,
+        "end": 1793610308.1,
         "description": "25 failed web logins (POST /login -> 401) in 50 s",
         "service": "http-login",
         "attempts": 25,
-        "start_iso": "2026-11-02T09:03:30+00:00",
-        "end_iso": "2026-11-02T09:04:18.100000+00:00"
+        "start_iso": "2026-11-02T09:04:20+00:00",
+        "end_iso": "2026-11-02T09:05:08.100000+00:00"
+      },
+      {
+        "attack": "dns_tunnel",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.92",
+        "attacker_mac": "de:ad:be:ef:00:92",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.1",
+        "start": 1793610325.0,
+        "end": 1793610385.000014,
+        "description": "150 DNS queries with ~85-character random names under tunnel.example.test in 60 s",
+        "queries": 150,
+        "start_iso": "2026-11-02T09:05:25+00:00",
+        "end_iso": "2026-11-02T09:06:25.000014+00:00"
+      },
+      {
+        "attack": "web_attack",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.93",
+        "attacker_mac": "de:ad:be:ef:00:93",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10:80",
+        "start": 1793610395.0,
+        "end": 1793610410.012237,
+        "description": "6 HTTP requests with SQL injection and XSS patterns",
+        "requests": 6,
+        "start_iso": "2026-11-02T09:06:35+00:00",
+        "end_iso": "2026-11-02T09:06:50.012237+00:00"
       }
     ]
   }

@@ -9,10 +9,13 @@ def matches(alert, truth: dict) -> bool:
     """
     if alert.attack != truth["attack"] or alert.target != truth["target"]:
         return False
-    if truth["attack"] == "arp_spoof":
-        right_attacker = alert.source_mac == truth["attacker_mac"]   # ARP lives at layer 2: MAC
-    else:
+    seen_as = truth["attacker_seen_as"]
+    if seen_as == "mac":          # ARP spoofing, Smurf: only the attacker's MAC is genuine
+        right_attacker = alert.source_mac == truth["attacker_mac"]
+    elif seen_as == "ip":
         right_attacker = alert.source_ip == truth["attacker_ip"]
+    else:                         # every packet forged: the alert must NOT name anyone
+        right_attacker = alert.source_ip is None and alert.source_mac is None
     on_time = truth["start"] <= alert.timestamp <= truth["end"]
     return right_attacker and on_time
 

@@ -2,6 +2,7 @@
 import pytest
 
 from layerguard.engine import Engine
+from layerguard.layers import ALL_ATTACKS
 from layerguard.packet_reader import PacketInfo, read_pcap
 from layerguard.replay import replay_packets
 
@@ -26,7 +27,7 @@ def comparable(alert, shift=0):
 
 
 def test_replay_gives_the_same_alerts_as_pcap_analysis(generated, config, analyse):
-    pcap_dir, _ = generated
+    pcap_dir, ground_truth = generated
     fake = FakeClock()
     now = 2_000_000_000.4                     # a fixed "now" so the shift is known
     replayed = Engine(config).run(replay_packets(read_pcap(pcap_dir / "mixed.pcap"), speed=3,
@@ -35,10 +36,11 @@ def test_replay_gives_the_same_alerts_as_pcap_analysis(generated, config, analys
     first_time = next(read_pcap(pcap_dir / "mixed.pcap")).timestamp
     shift = round(now - first_time)
     normal = analyse("mixed.pcap")
-    assert len(replayed) == len(normal) == 6
+    assert len(replayed) == len(normal) == len(ground_truth["mixed.pcap"]["attacks"]) == 16
     assert [comparable(a, shift) for a in replayed] == [comparable(a) for a in normal]
-    # the 300-second recording took 100 (fake) seconds at 3x speed
-    assert fake.t == pytest.approx(300 / 3, abs=1)
+    assert {a.attack for a in replayed} == set(ALL_ATTACKS)       # all 12 in the replay too
+    # the 420-second recording took 140 (fake) seconds at 3x speed
+    assert fake.t == pytest.approx(420 / 3, abs=1)
 
 
 def test_replay_waits_between_packets():

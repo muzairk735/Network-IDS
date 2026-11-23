@@ -4,7 +4,22 @@ import pytest
 from layerguard.layers import ALL_ATTACKS, LAYER_OF
 from helpers import describe, matches
 
-ATTACK_FILES = ["arp_spoof.pcap", "port_scan.pcap", "syn_flood.pcap", "brute_force.pcap"]
+# one recording per attack (plus the distributed SYN flood), by layer
+ATTACK_FILES = [
+    "arp_spoof.pcap", "mac_flood.pcap", "arp_scan.pcap",                     # L2
+    "ping_sweep.pcap", "icmp_flood.pcap", "smurf.pcap",                      # L3
+    "port_scan.pcap", "syn_flood.pcap", "syn_flood_distributed.pcap",        # L4
+    "stealth_scan.pcap",
+    "brute_force.pcap", "dns_tunnel.pcap", "web_attack.pcap",                # L7
+]
+# Attacks where every packet carries a forged address, so no attacker can be named
+UNNAMEABLE = {"mac_flood", "syn_flood"}
+
+
+def test_every_attack_has_its_own_recording(generated):
+    _, ground_truth = generated
+    covered = {t["attack"] for f in ATTACK_FILES for t in ground_truth[f]["attacks"]}
+    assert covered == set(ALL_ATTACKS) and len(ALL_ATTACKS) == 12
 
 
 def test_normal_traffic_raises_no_alerts(analyse):
@@ -31,12 +46,13 @@ def test_attack_pcap_raises_no_wrong_alerts(analyse, generated, pcap):
         assert any(matches(alert, t) for t in truths), f"unexpected alert:\n{describe([alert])}"
 
 
-def test_mixed_pcap_triggers_all_four_attacks(analyse, generated):
+def test_mixed_pcap_triggers_all_twelve_attacks(analyse, generated):
     _, ground_truth = generated
     truths = ground_truth["mixed.pcap"]["attacks"]
     alerts = analyse("mixed.pcap")
-    assert {t["attack"] for t in truths} == set(ALL_ATTACKS)        # the file has all 4
-    assert {a.attack for a in alerts} == set(ALL_ATTACKS)           # and we found all 4
+    assert len(set(ALL_ATTACKS)) == 12
+    assert {t["attack"] for t in truths} == set(ALL_ATTACKS)        # the file has all 12
+    assert {a.attack for a in alerts} == set(ALL_ATTACKS)           # and we found all 12
     for truth in truths:
         assert any(matches(a, truth) for a in alerts), f"missed in mixed: {truth['description']}"
     for alert in alerts:
@@ -48,7 +64,7 @@ def test_alerts_carry_the_right_layer_and_fields(analyse):
         assert alert.layer == LAYER_OF[alert.attack]
         assert alert.severity in ("low", "medium", "high")
         assert alert.rule and alert.explanation and alert.target
-        assert alert.source_ip or alert.source_mac
+        assert alert.source_ip or alert.source_mac or alert.attack in UNNAMEABLE
 
 
 def test_no_alert_spam(analyse, generated):
@@ -58,3 +74,5 @@ def test_no_alert_spam(analyse, generated):
     assert len(alerts) == len(ground_truth["mixed.pcap"]["attacks"]), describe(alerts)
     flood = next(a for a in alerts if a.attack == "syn_flood")
     assert flood.repeat_count > 1000      # 1500 SYNs were grouped into one alert
+    for attack in ("mac_flood", "icmp_flood", "dns_tunnel", "web_attack"):
+        assert sum(a.attack == attack for a in alerts) == 1, attack

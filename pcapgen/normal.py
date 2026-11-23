@@ -12,7 +12,18 @@ badly tuned rule might mistake for an attack:
                                                 (trap for the brute-force rule)
   * new devices sending "ARP probes" with sender IP 0.0.0.0, plus normal
     gratuitous ARP announcements               (trap for the ARP spoof rule)
+
+Phase 2.5 added look-alikes for the eight new rules (section 9):
+  * a few ordinary pings, an admin pinging 3 machines   (ping sweep, ICMP flood)
+  * a rebooted laptop asking ARP for 6 neighbours        (ARP scan)
+  * long but legitimate cloud/CDN DNS names, plus 3 very long "reputation
+    check" lookups that ARE suspicious by length         (DNS tunneling)
+  * web requests containing harmless words like "select", "union", "drop",
+    "script", "--" and apostrophes                       (web attack)
+  * every TCP connection ends normally with FIN+ACK      (stealth/FIN scan)
 """
+from urllib.parse import quote_plus
+
 from scapy.layers.inet import TCP
 
 from . import hosts
@@ -31,6 +42,40 @@ def http_login_post(user: str, attempt: str) -> bytes:
     return (f"POST /login HTTP/1.1\r\nHost: server.lan\r\n"
             f"Content-Type: application/x-www-form-urlencoded\r\n"
             f"Content-Length: {len(body)}\r\n\r\n{body}").encode()
+
+
+def http_post(path: str, body: str) -> bytes:
+    return (f"POST {path} HTTP/1.1\r\nHost: server.lan\r\n"
+            f"Content-Type: application/x-www-form-urlencoded\r\n"
+            f"Content-Length: {len(body)}\r\n\r\n{body}").encode()
+
+
+# Long names that real cloud services and CDNs use. Long, but every label stays
+# short and mostly non-random, so none of them is suspicious on its own.
+CDN_NAMES = [
+    "e3b0c44298fc1c14.cdn.cloudprovider.example.test",
+    "my-load-balancer-1234567890.us-west-2.elb.cloudprovider.example.test",
+    "selector1-contoso-com._domainkey.contoso.onmicrosoft.example.test",
+    "r4---sn-q4fl6n7s.videocdn.example.test",
+    "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6.lambda-url.us-east-1.on.example.test",
+    "ec2-203-0-113-25.eu-west-1.compute.cloudprovider.example.test",
+]
+# Some antivirus products look up file fingerprints over DNS. These names ARE
+# suspicious by length (a 48-character label), but a PC sends only a handful.
+AV_LOOKUP = "{}.0.4e.3.avqs.antivirus-vendor.example.test"
+
+# Harmless web requests that contain words from the attack patterns.
+HARMLESS_WEB = [
+    ("GET", "/products?category=select-models&sort=price", ""),
+    ("GET", "/search?q=" + quote_plus("union station opening hours"), ""),
+    ("GET", "/docs/javascript-tutorial.html", ""),
+    ("GET", "/blog/2026--year-in-review", ""),
+    ("GET", "/search?q=" + quote_plus("don't or won't"), ""),
+    ("GET", "/recipes?q=" + quote_plus("O'Brien's 1=1 bread -- easy"), ""),
+    ("POST", "/contact", "message=" + quote_plus(
+        "Please select a time to drop off my parcel -- I'm free 1-3pm. "
+        "My script for the play is attached; or call me.")),
+]
 
 
 HTTP_401 = b"HTTP/1.1 401 Unauthorized\r\nContent-Length: 13\r\n\r\nLogin failed\n"
@@ -134,3 +179,39 @@ def add_normal_traffic(tr, start: float, duration: float):
     sport = tr.ephemeral_port()
     for retry_delay in (0, 1, 3):
         tr.syn_only(CLIENTS[4], hosts.DEAD_SERVER, sport, 443, t + 2 + retry_delay)
+
+    # 9. Look-alikes for the Phase 2.5 rules ------------------------------------
+    # 9a. ordinary pings: a user checks a website (4 pings, 1 per second) and an
+    #     admin checks three machines (2 pings each). Far from a sweep or flood.
+    tr.ping(CLIENTS[2], hosts.WEBSITES[0][1], start + duration * 0.4)
+    t = start + duration * 0.45
+    for host in (SERVER, ROUTER, hosts.NEW_DEVICES[0]):
+        tr.ping(CLIENTS[1], host, t, count=2)
+        t += 2.5
+
+    # 9b. a laptop that just rebooted asks ARP for the 6 devices it talks to
+    rebooted = CLIENTS[4]
+    t = start + duration * 0.65
+    for k, other in enumerate([ROUTER, SERVER] + CLIENTS[:3] + [hosts.NEW_DEVICES[1]]):
+        tr.arp_request_reply(rebooted, other, t + 0.05 * k)
+
+    # 9c. long but legitimate DNS names, looked up now and then by every client
+    for i, client in enumerate(CLIENTS):
+        t = start + 5 + 7 * i
+        while t < end - 1:
+            tr.dns_lookup(client, ROUTER, rng.choice(CDN_NAMES), "10.10.0.50", t)
+            t += rng.uniform(30, 60)
+    #     ... and 3 antivirus look-ups within a minute (suspicious, but only 3)
+    t = start + duration * 0.3
+    for _ in range(3):
+        fingerprint = rng.randbytes(24).hex()             # 48 characters
+        tr.dns_lookup(CLIENTS[0], ROUTER, AV_LOOKUP.format(fingerprint), "127.0.0.2", t)
+        t += 15
+
+    # 9d. web requests to the local server containing harmless "attack words"
+    t = start + duration * 0.42
+    for k, (method, path, body) in enumerate(HARMLESS_WEB):
+        client = CLIENTS[k % len(CLIENTS)]
+        request = (http_get(path, "server.lan") if method == "GET"
+                   else http_post(path, body))
+        t = tr.tcp_session(client, SERVER, 80, t, [(request, HTTP_OK)]) + rng.uniform(1, 3)

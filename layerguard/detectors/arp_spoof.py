@@ -26,6 +26,12 @@ class ArpSpoofDetector(Detector):
         self.severity = settings["severity"]
         self.trusted = {ip: mac.lower() for ip, mac in (settings.get("trusted_bindings") or {}).items()}
         self.claims = SlidingWindow(self.window_seconds)   # key: IP, value: MAC claiming it
+        # The first MAC ever seen claiming each IP: assumed to be its genuine owner.
+        # Kept separately (not just "the oldest claim still in the window"),
+        # otherwise, once the owner's old claims age out of the window, the
+        # attacker's claim would look like the oldest one and the real owner
+        # would be accused instead. Forgotten only when the IP goes quiet.
+        self.first_owner = {}
 
     def process(self, packet):
         if packet.protocol != "ARP" or not packet.arp_src_ip:
@@ -36,6 +42,7 @@ class ArpSpoofDetector(Detector):
         if ip == "0.0.0.0":
             return []
         self.claims.add(ip, packet.timestamp, mac)
+        self.first_owner.setdefault(ip, mac)
 
         trusted_mac = self.trusted.get(ip)
         if trusted_mac and mac != trusted_mac:
@@ -52,7 +59,7 @@ class ArpSpoofDetector(Detector):
         # other MAC claiming this IP is a suspect. We only alert on packets
         # sent BY a suspect: when the genuine owner speaks again after the
         # attack, that honest packet must not raise a new alert.
-        original = trusted_mac or macs[0]
+        original = trusted_mac or self.first_owner[ip]
         if mac == original:
             return []
         suspect = mac
@@ -66,3 +73,5 @@ class ArpSpoofDetector(Detector):
 
     def cleanup(self, now):
         self.claims.cleanup(now)
+        for ip in [ip for ip in self.first_owner if self.claims.count(ip, now) == 0]:
+            del self.first_owner[ip]
