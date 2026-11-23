@@ -2,7 +2,7 @@
 
 Start it from the project folder:
     streamlit run dashboard/app.py
-    streamlit run dashboard/app.py -- --db data/live_alerts.db     (another database)
+    streamlit run dashboard/app.py -- --db other.db     (another database, for experiments)
 Then open http://localhost:8501 in a browser.
 
 How it works: Streamlit runs this script top to bottom and turns every
@@ -25,6 +25,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))   # lets Streamlit find the layerguard/ and dashboard/ packages
 from dashboard import queries as q  # noqa: E402
+from layerguard.paths import DB_PATH, in_project, short  # noqa: E402
 
 # One colour per layer, used the same way in every chart (taken from a palette
 # that is checked for colour-blind readers). Layer names are always written
@@ -61,22 +62,21 @@ ATTACK_INFO = {
 
 
 def default_db_path() -> str:
-    """The database given after `--` on the command line, else data/alerts.db.
+    """The database given after `--` on the command line, else LayerGuard's one
+    fixed database (data/alerts.db inside the project, see layerguard/paths.py).
 
     Shown relative to the project folder when possible (e.g. "data/alerts.db"), which is
     shorter and doesn't reveal your home folder name in screenshots.
     """
     parser = argparse.ArgumentParser()
-    parser.add_argument("--db", default="data/alerts.db")
+    parser.add_argument("--db", default=str(DB_PATH))
     args, _ = parser.parse_known_args(sys.argv[1:])
-    path = Path(args.db).resolve()
-    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+    return short(in_project(args.db))
 
 
 def resolve_db(path_text: str) -> Path:
     """Relative paths are taken from the project folder, wherever Streamlit was started."""
-    path = Path(path_text).expanduser()
-    return path if path.is_absolute() else ROOT / path
+    return in_project(path_text)
 
 
 def local_time(ts: float) -> datetime:

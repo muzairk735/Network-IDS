@@ -25,8 +25,9 @@ from pathlib import Path
 from .config import load_config
 from .engine import Engine
 from .output import TerminalPrinter
+from .paths import DB_PATH
 from .replay import run_replay
-from .storage import AlertStore, reset_database
+from .storage import AlertStore, DatabaseNotWritable, reset_database
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -36,7 +37,7 @@ def parse_args(argv=None):
     parser.add_argument("--speed", type=float, default=3.0,
                         help="replay speed-up (default 3: the 5-minute recording takes ~100 s)")
     parser.add_argument("--pcap", default=str(ROOT / "data" / "pcaps" / "mixed.pcap"))
-    parser.add_argument("--db", default=str(ROOT / "data" / "alerts.db"))
+    parser.add_argument("--db", default=str(DB_PATH))
     parser.add_argument("--port", type=int, default=8501)
     parser.add_argument("--wait", type=float, default=15,
                         help="seconds to wait before the replay starts (Enter skips the wait)")
@@ -99,8 +100,8 @@ def main(argv=None) -> int:
 
     if port_in_use(args.port):
         print(f"Port {args.port} is already in use: probably a dashboard is still running.\n"
-              f"Stop it (Ctrl+C in its terminal), or see who uses the port with:\n"
-              f"  ss -ltnp | grep {args.port}\n"
+              f"Stop everything left over from earlier demos with:\n"
+              f"  ./stop_demo.sh\n"
               f"or run the demo on another port:  ./demo.sh --port 8502", file=sys.stderr)
         return 1
 
@@ -111,7 +112,11 @@ def main(argv=None) -> int:
         build_all(ROOT / "data")
 
     print(f"[1/3] Clearing old alerts in {args.db}")
-    reset_database(args.db)
+    try:
+        reset_database(args.db)
+    except DatabaseNotWritable as error:
+        print(error, file=sys.stderr)
+        return 1
 
     log_path = ROOT / "data" / "dashboard.log"
     print(f"[2/3] Starting the dashboard (log: {log_path})")

@@ -75,6 +75,7 @@ traffic containing all 4 attacks) at 3× speed, so it takes about 100 seconds. T
 tells you when to open **http://localhost:8501**. The replay starts after 15 seconds,
 or immediately if you press **Enter**. Alerts appear in the terminal and on the dashboard.
 When the replay ends, the dashboard keeps running until you press **Ctrl+C**.
+Closed the terminal without Ctrl+C? Run `./stop_demo.sh` to stop whatever is left over.
 
 ```bash
 ./demo.sh --speed 5      # faster replay (60 s)
@@ -86,8 +87,8 @@ When the replay ends, the dashboard keeps running until you press **Ctrl+C**.
 ## 3. Run the dashboard on its own
 
 ```bash
-streamlit run dashboard/app.py                                  # reads data/alerts.db
-streamlit run dashboard/app.py -- --db data/live_alerts.db      # reads another database
+streamlit run dashboard/app.py                     # reads data/alerts.db (every mode writes there)
+streamlit run dashboard/app.py -- --db other.db    # another database (experiments only)
 ```
 Open **http://localhost:8501** in your Windows browser. The dashboard refreshes itself every
 3 seconds, so you can leave it open while you analyse, replay or capture in another
@@ -104,7 +105,8 @@ Alerts are printed in the terminal and saved to the SQLite database `data/alerts
 Useful options:
 ```bash
 python -m layerguard --pcap data/pcaps/normal.pcap --reset-db   # empty the database first
-python -m layerguard --pcap data/pcaps/mixed.pcap --db my.db    # use a different database file
+python -m layerguard --pcap data/pcaps/mixed.pcap --db my.db    # another database (experiments only;
+                                                                 # the dashboard reads data/alerts.db)
 python -m layerguard --pcap data/pcaps/mixed.pcap --config config/rules.yaml
 python -m layerguard --help
 ```
@@ -121,12 +123,13 @@ demo, watch only the **loopback** interface `lo` (the computer talking to itself
 your own machine. You need three terminals, all in the project folder:
 
 ```bash
-# Terminal 1: dashboard for the live database
+# Terminal 1: the dashboard (it reads data/alerts.db, the ONE alert database)
 source .venv/bin/activate
-streamlit run dashboard/app.py -- --db data/live_alerts.db
+streamlit run dashboard/app.py
 
-# Terminal 2: LayerGuard capturing on loopback (asks for your password)
-sudo .venv/bin/python -m layerguard --live lo --db data/live_alerts.db --reset-db
+# Terminal 2: LayerGuard capturing on loopback (asks for your password).
+# It saves to the same data/alerts.db and prints the full path when it starts.
+sudo .venv/bin/python -m layerguard --live lo --reset-db
 
 # Terminal 3: scan YOUR OWN machine (127.0.0.1 never leaves this computer)
 sudo apt install -y nmap                # once
@@ -134,7 +137,8 @@ nmap -sT -p 1-1000 127.0.0.1
 # no nmap? this does a similar (smaller) scan with plain bash:
 for p in $(seq 1 100); do (exec 3<>/dev/tcp/127.0.0.1/$p) 2>/dev/null; done
 ```
-A **port scan** alert from `127.0.0.1` should appear in terminal 2 and on the dashboard.
+A **port scan** alert from `127.0.0.1` should appear in terminal 2 and, within a few
+seconds, on the dashboard (sidebar "Analysis run" = *Latest run*, which shows `live:lo`).
 Press Ctrl+C in terminal 2 to stop. Details, expected output and WSL limitations are in
 [docs/explanations/phase2.md](docs/explanations/phase2.md#6-optional-live-capture-demo-loopback-only).
 **Never scan machines you don't own.**
@@ -153,7 +157,7 @@ pytest -v
 | Problem | Fix |
 |---|---|
 | `http://localhost:8501` doesn't open in the Windows browser | Check the terminal: the dashboard must be running (look for `Uvicorn server started on localhost:8501`). Make sure you typed `http://`, not `https://`. If WSL was just updated or the laptop resumed from sleep, run `wsl --shutdown` in Windows PowerShell, reopen Ubuntu and try again. |
-| `Port 8501 is already in use` | Another dashboard is still running, maybe in another terminal. Stop it with Ctrl+C there, or find it with `ss -ltnp \| grep 8501`. Or use another port: `./demo.sh --port 8502` (then open `http://localhost:8502`). |
+| `Port 8501 is already in use` | A dashboard from an earlier demo is still running (e.g. you closed its terminal without Ctrl+C). Run `./stop_demo.sh`: it stops every dashboard, replay, demo and live listener and frees port 8501. Or use another port: `./demo.sh --port 8502` (then open `http://localhost:8502`). |
 | `python3 -m venv .venv` fails ("ensurepip is not available") | Install the venv module: `sudo apt install python3-venv`, then retry. |
 | `pip install` is very slow or times out | The dashboard libraries are ~100 MB. On a slow connection, just wait or retry with `pip install --timeout 120 -r requirements.txt`. |
 | `./demo.sh: Permission denied` | Run `chmod +x demo.sh` once, or start it with `bash demo.sh`. |
@@ -161,8 +165,10 @@ pytest -v
 | `PCAP file not found` | Create the test recordings: `python -m pcapgen`. |
 | Live capture: `Permission denied` / `Operation not permitted` | Live capture needs sudo: `sudo .venv/bin/python -m layerguard --live lo ...`. |
 | Live capture: `No module named 'scapy'` | You ran `sudo python ...`, which uses the system Python. Use the venv's Python: `sudo .venv/bin/python ...`. |
-| `attempt to write a readonly database` | That database file was created by a `sudo` run and belongs to root. Use a different `--db` file, or give it back to yourself: `sudo chown $USER data/live_alerts.db`. |
+| `Cannot write to .../alerts.db: the file belongs to another user` | An OLD version of LayerGuard ran with sudo and left a root-owned file. Delete it (the `data/` folder is yours, so no sudo needed): `rm -f data/alerts.db`, or keep it: `sudo chown $USER:$USER data/alerts.db`. New sudo runs give the file back to you automatically. |
+| Live alerts appear in the terminal but **not on the dashboard** | 1) The sidebar's **Alert database** must say `data/alerts.db` (LayerGuard prints the file it saves to when it starts; both must match). 2) **Analysis run** should be *Latest run* (or pick the `live:lo` run). 3) Is it really *your* dashboard? An old one may still hold port 8501 and a new one then silently starts on 8502: run `./stop_demo.sh`, then start the dashboard again. 4) Leave **Auto-refresh** on. |
 | Dashboard shows old alerts, or none | Check the sidebar: the **Alert database** path and the **Analysis run** ("Latest run" shows only the newest run). `./demo.sh` empties `data/alerts.db` at the start. |
+| A demo terminal was closed without Ctrl+C | Run `./stop_demo.sh` to stop everything that is left over. |
 | A capture on `eth0` shows strange or real traffic | On this laptop WSL uses *mirrored* networking, so `eth0` can show real traffic from your network. Use `lo` for demos. |
 
 ---
@@ -180,6 +186,7 @@ layerguard/            the IDS itself
   alerts.py            the Alert record + anti-spam (repeat grouping)
   engine.py            sends every packet through every detector; outputs ("sinks")
   storage.py           saves alerts in SQLite
+  paths.py             the ONE alert database: data/alerts.db inside the project
   output.py            prints alerts nicely in the terminal
   replay.py            replay mode: play a PCAP at its original pace
   demo.py              the one-command demo (started by ./demo.sh)
@@ -188,6 +195,7 @@ dashboard/
   queries.py           read-only database queries used by the dashboard
 .streamlit/config.toml dashboard settings (localhost only, no usage statistics)
 demo.sh                one-command demo
+stop_demo.sh           stops every leftover dashboard / replay / live process, frees port 8501
 pcapgen/               generator for the synthetic test PCAPs
 config/rules.yaml      every threshold and time window
 data/pcaps/            the generated PCAP files (not in git)

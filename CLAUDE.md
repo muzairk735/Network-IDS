@@ -25,6 +25,11 @@ Status: Phase 1 (detector, synthetic PCAPs, tests) and Phase 2 (Streamlit dashbo
 mode, one-command demo, loopback live demo docs) are done. Later phases: comparison with
 Suricata, written report. Alerts live in SQLite; detectors are modular; outputs are "sinks".
 
+**One alert database:** `data/alerts.db` inside the project (`layerguard/paths.py: DB_PATH`).
+Every mode (pcap, replay, live), `./demo.sh` and the dashboard use it; relative `--db` paths
+are resolved from the project folder, and a sudo run hands the file back to the real user
+(SUDO_UID). Live capture on `lo` skips Linux's duplicate "outgoing" copy of each packet.
+
 ## The user
 The user is a beginner. Explain everything in plain, simple English and define technical terms
 the first time they are used.
@@ -73,6 +78,7 @@ python -m layerguard --pcap data/pcaps/mixed.pcap
 python -m layerguard --replay data/pcaps/mixed.pcap --speed 3
 ./demo.sh                                   # dashboard + replay, http://localhost:8501
 streamlit run dashboard/app.py -- --db data/alerts.db
-sudo .venv/bin/python -m layerguard --live lo --db data/live_alerts.db   # user runs this, not Claude
+sudo .venv/bin/python -m layerguard --live lo                            # user runs this, not Claude
+./stop_demo.sh                              # stop leftover dashboards/replays/live runs, free port 8501
 pytest -v
 ```

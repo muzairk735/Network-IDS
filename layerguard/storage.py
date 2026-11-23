@@ -1,13 +1,21 @@
 """Saving alerts in a SQLite database.
 
-SQLite is a small database stored in a single file (e.g. data/alerts.db).
-It is built into Python, so nothing extra needs installing. A future web
-dashboard can simply read the same file.
+SQLite is a small database stored in a single file (data/alerts.db, see
+paths.py). It is built into Python, so nothing extra needs installing. The
+dashboard reads the same file.
+
+Running with sudo: live capture must run as "root" (the administrator), and
+a file created by root normally belongs to root, so your normal user could no
+longer change it later (e.g. ./demo.sh could not clear it). To avoid that,
+when LayerGuard runs under sudo it gives the database file (and the data/
+folder) back to the user who typed "sudo". sudo tells us who that is in the
+SUDO_UID / SUDO_GID environment variables.
 
 Every run gets a `run_id` (the time it started) and an `input_source`
 (e.g. "pcap:mixed.pcap" or "live:eth0"), so results of different runs can
 be told apart.
 """
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,15 +44,53 @@ CREATE TABLE IF NOT EXISTS alerts (
 """
 
 
+class DatabaseNotWritable(Exception):
+    """The database file exists but this user may not change it (e.g. it belongs to root)."""
+
+
+def check_writable(db_path):
+    """Stop early, with the exact fix, if we may not write to an existing database."""
+    path = Path(db_path)
+    if path.exists() and not os.access(path, os.W_OK):
+        raise DatabaseNotWritable(
+            f"Cannot write to {path}: the file belongs to another user (probably root, "
+            f"from an old sudo run).\nGive it back to yourself with:\n"
+            f"  sudo chown $USER:$USER {path}\n"
+            f"or delete it (the folder is yours, so no sudo is needed):\n"
+            f"  rm -f {path}")
+
+
+def give_back_to_sudo_user(*paths):
+    """If we run as root via sudo, make these files/folders belong to the real user.
+
+    Does nothing for a normal (non-sudo) run, or for files that don't exist.
+    """
+    if os.geteuid() != 0 or "SUDO_UID" not in os.environ:
+        return
+    uid, gid = int(os.environ["SUDO_UID"]), int(os.environ.get("SUDO_GID", -1))
+    for path in paths:
+        if Path(path).exists():
+            os.chown(path, uid, gid)
+
+
 class AlertStore(Sink):
     """An engine "sink" that writes alerts to SQLite."""
 
     def __init__(self, db_path, input_source: str, reset: bool = False):
-        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        db_path = Path(db_path)
+        check_writable(db_path)
+        new_folder = not db_path.parent.exists()
+        db_path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(db_path))
         if reset:
             self.db.execute("DROP TABLE IF EXISTS alerts")
         self.db.executescript(SCHEMA)
+        # The file exists now: under sudo, hand it back to you (and the folder,
+        # but only if we just created it). The temporary "-journal" helper file
+        # SQLite makes while writing is deleted again after every commit, so it
+        # never stays behind as root.
+        give_back_to_sudo_user(*([db_path.parent] if new_folder else []), db_path)
+        self.path = db_path
         self.run_id = datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.input_source = input_source
         self._pending = {}   # alert id -> Alert whose new numbers are not saved yet

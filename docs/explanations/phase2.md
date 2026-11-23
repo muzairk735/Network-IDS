@@ -190,11 +190,11 @@ loopback interface `lo`.
 ```bash
 # Terminal 1: the dashboard, reading the LIVE database
 source .venv/bin/activate
-streamlit run dashboard/app.py -- --db data/live_alerts.db
+streamlit run dashboard/app.py
 #   then open http://localhost:8501 in the Windows browser
 
 # Terminal 2: LayerGuard capturing on loopback (sudo asks for your Linux password)
-sudo .venv/bin/python -m layerguard --live lo --db data/live_alerts.db --reset-db
+sudo .venv/bin/python -m layerguard --live lo --reset-db
 
 # Terminal 3: install nmap once, then scan YOUR OWN machine
 sudo apt update && sudo apt install -y nmap
@@ -242,9 +242,9 @@ not yet been seen in a real capture. Please tell me what you actually get.
 ### Limitations of live capture on WSL (in plain words)
 - **sudo is required** to capture packets. Use `sudo .venv/bin/python`, not `sudo python`,
   or Python won't find Scapy.
-- **The database file belongs to root** when created with sudo. That's why the live demo uses
-  its own `data/live_alerts.db`. The dashboard can still read it. To write to it later
-  without sudo: `sudo chown $USER data/live_alerts.db`.
+- **Database ownership under sudo** (fixed in Phase 2.5): a file created by a sudo run used
+  to belong to root. LayerGuard now always writes the one database `data/alerts.db` and hands
+  it back to your user after a sudo run. See [phase2_5.md](phase2_5.md).
 - **Don't capture `eth0` for the demo.** With mirrored networking, `eth0` can show real traffic
   from your Wi-Fi/hotspot (privacy), and you'd only be able to "attack" yourself anyway.
 - **Only the port scan is practical live.** ARP spoofing needs other real devices on a LAN; a SYN

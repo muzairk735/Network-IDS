@@ -130,14 +130,51 @@ def read_pcap(path):
             yield extract_info(packet)
 
 
-def capture_live(interface: str | None, on_packet, offline=None):
+def open_capture_socket(interface: str):
+    """Open a socket that receives every packet on `interface` (needs sudo).
+
+    Loopback ("lo") detail: Linux hands each loopback packet to capture
+    programs TWICE, once as "outgoing" and once as "incoming". tcpdump hides
+    the outgoing copy; we do the same, otherwise every packet would be counted
+    twice. Scapy's L2Socket skips outgoing copies; L2ListenSocket keeps them.
+    On other interfaces we keep outgoing packets: they are the only copy of
+    what this computer itself sends.
+    """
+    from scapy.config import conf
+    if interface == "lo":
+        return conf.L2socket(iface=interface)    # skips the duplicate outgoing copies
+    return conf.L2listen(iface=interface)
+
+
+def capture_live(interface: str | None, on_packet, on_idle=None, offline=None):
     """Capture packets from a network interface and call on_packet(PacketInfo)
     for each one, until the user presses Ctrl+C.
 
-    Needs administrator rights (run with sudo).
-    `offline` (a PCAP path) makes Scapy replay a file through exactly the same
-    code path instead; the tests use this because they can't run sudo.
+    Needs administrator rights (run with sudo). The socket is opened first, so
+    a missing permission shows up immediately as a PermissionError.
+
+    We listen in 1-second slices and call `on_idle()` after each slice. The
+    engine uses that to save pending updates to the database even when no
+    packets arrive (otherwise the final numbers of an alert would only be
+    saved when the next packet came along). Packets that arrive between two
+    slices wait in the socket's buffer, so none are lost.
+
+    `offline` (a PCAP path) makes Scapy replay a file through the same
+    packet callback instead; the tests use this because they can't run sudo.
     """
     from scapy.sendrecv import sniff   # imported here: only needed in live mode
-    sniff(iface=None if offline else interface, offline=offline, store=False,
-          prn=lambda packet: on_packet(extract_info(packet)))
+
+    def handle(packet):
+        on_packet(extract_info(packet))
+
+    if offline:
+        sniff(offline=offline, store=False, prn=handle)
+        return
+    sock = open_capture_socket(interface)
+    try:
+        while True:
+            sniff(opened_socket=sock, store=False, prn=handle, timeout=1)
+            if on_idle:
+                on_idle()
+    finally:
+        sock.close()

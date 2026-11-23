@@ -14,8 +14,9 @@ from .config import ConfigError, load_config
 from .engine import Engine
 from .output import TerminalPrinter
 from .packet_reader import capture_live, read_pcap
+from .paths import DB_PATH, in_project, short
 from .replay import run_replay
-from .storage import AlertStore
+from .storage import AlertStore, DatabaseNotWritable
 
 
 def parse_args(argv=None):
@@ -31,8 +32,10 @@ def parse_args(argv=None):
     parser.add_argument("--speed", type=float, default=1.0, metavar="X",
                         help="replay speed-up factor, e.g. 3 = three times faster (default: 1)")
     parser.add_argument("--config", metavar="FILE", help="rules file (default: config/rules.yaml)")
-    parser.add_argument("--db", metavar="FILE", default="data/alerts.db",
-                        help="SQLite database for alerts (default: data/alerts.db)")
+    parser.add_argument("--db", metavar="FILE", default=str(DB_PATH),
+                        help="SQLite database for alerts (default: data/alerts.db inside the "
+                             "project, the file the dashboard reads). Only change it for "
+                             "experiments; relative paths are taken from the project folder.")
     parser.add_argument("--reset-db", action="store_true",
                         help="delete all previously saved alerts before starting")
     return parser.parse_args(argv)
@@ -61,10 +64,16 @@ def main(argv=None) -> int:
         input_source = f"replay:{Path(args.replay).name} @{args.speed:g}x"
     else:
         input_source = f"live:{args.live}"
-    store = AlertStore(args.db, input_source, reset=args.reset_db)
+    db_path = in_project(args.db)
+    try:
+        store = AlertStore(db_path, input_source, reset=args.reset_db)
+    except DatabaseNotWritable as error:
+        print(error, file=sys.stderr)
+        return 1
     engine = Engine(config, sinks=[TerminalPrinter(), store])
     names = ", ".join(f"{d.attack} ({d.layer})" for d in engine.detectors)
     print(f"LayerGuard: detectors on: {names}")
+    print(f"Saving alerts to: {db_path}  (the dashboard reads {short(DB_PATH)})")
 
     if args.pcap:
         print(f"Reading {args.pcap} ...\n")
@@ -74,7 +83,7 @@ def main(argv=None) -> int:
     else:
         print(f"Capturing live on {args.live}. Press Ctrl+C to stop.\n")
         try:
-            capture_live(args.live, engine.process)
+            capture_live(args.live, engine.process, on_idle=engine.idle)
         except PermissionError:
             print("Permission denied: live capture needs administrator rights. Run:\n"
                   f"  sudo .venv/bin/python -m layerguard --live {args.live}", file=sys.stderr)
@@ -87,7 +96,7 @@ def main(argv=None) -> int:
         print("\nStopped.")
         engine.finish()
 
-    print(f"Processed {engine.packet_count} packets. Alerts saved to {args.db}")
+    print(f"Processed {engine.packet_count} packets. Alerts saved to {db_path}")
     return 0
 
 

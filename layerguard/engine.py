@@ -71,6 +71,10 @@ class Engine:
             self.throttle.cleanup(now)
             self._last_cleanup = now
 
+    def idle(self):
+        """Called by live capture about once a second, even when no packets arrive."""
+        self._maybe_flush()
+
     def _maybe_flush(self):
         if time.monotonic() - self._last_flush >= FLUSH_EVERY_SECONDS:
             for sink in self.sinks:
