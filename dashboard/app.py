@@ -198,12 +198,14 @@ def alerts_table(alerts):
              "Target": a["target"],
              "What happened": a["explanation"],
              "Repeats": a["repeat_count"],
-             "Rule that fired": a["rule"]}
+             # "\u200b" is an invisible "you may break the line here" mark, so long
+             # rule names like brute_force.http-login can wrap after the dot
+             "Rule that fired": a["rule"].replace(".", ".\u200b", 1)}
             for a in newest_first]
     # st.table wraps long text, so the plain-English explanation is always fully visible.
     # Give the explanation a minimum width (pandas "Styler", part of pandas).
     styled = pd.DataFrame(rows).style.set_properties(subset=["What happened"],
-                                                    **{"min-width": "300px"})
+                                                    **{"min-width": "260px"})
     st.table(styled, hide_index=True, border="horizontal")
     if len(alerts) > MAX_TABLE_ROWS:
         st.caption(f"Showing the newest {MAX_TABLE_ROWS} of {len(alerts)} alerts. "

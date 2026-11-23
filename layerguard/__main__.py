@@ -14,7 +14,7 @@ from .config import ConfigError, load_config
 from .engine import Engine
 from .output import TerminalPrinter
 from .packet_reader import capture_live, read_pcap
-from .replay import replay_packets
+from .replay import run_replay
 from .storage import AlertStore
 
 
@@ -89,18 +89,6 @@ def main(argv=None) -> int:
 
     print(f"Processed {engine.packet_count} packets. Alerts saved to {args.db}")
     return 0
-
-
-def run_replay(engine, pcap, speed):
-    """Replay a PCAP in "real time"; Ctrl+C stops early but still saves everything."""
-    print(f"Replaying {pcap} at {speed:g}x speed. Timestamps are shifted to \"now\". "
-          f"Press Ctrl+C to stop.\n")
-    try:
-        for packet in replay_packets(read_pcap(pcap), speed):
-            engine.process(packet)
-    except KeyboardInterrupt:
-        print("\nReplay stopped early.")
-    engine.finish()
 
 
 if __name__ == "__main__":

@@ -21,6 +21,8 @@ How it works:
 """
 import time
 
+from .packet_reader import read_pcap
+
 
 def replay_packets(packets, speed: float = 1.0, *, clock=time.monotonic, sleep=time.sleep,
                    now=time.time):
@@ -43,3 +45,15 @@ def replay_packets(packets, speed: float = 1.0, *, clock=time.monotonic, sleep=t
         # (if we are late because the computer is busy, we just continue at once)
         packet.timestamp += shift
         yield packet
+
+
+def run_replay(engine, pcap, speed: float):
+    """Replay a PCAP file through the engine. Ctrl+C stops early but still saves everything."""
+    print(f"Replaying {pcap} at {speed:g}x speed. Timestamps are shifted to \"now\". "
+          f"Press Ctrl+C to stop.\n")
+    try:
+        for packet in replay_packets(read_pcap(pcap), speed):
+            engine.process(packet)
+    except KeyboardInterrupt:
+        print("\nReplay stopped early.")
+    engine.finish()
