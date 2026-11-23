@@ -261,6 +261,9 @@ def render(settings):
     refresh = f"auto-refresh every {settings['every']} s" if settings["auto"] else "auto-refresh off"
     st.caption(f"Showing **{run_text}** from `{settings['db_path']}` · "
                f"updated {datetime.now():%H:%M:%S} {TZ_NAME} · {refresh}")
+    if "replay:" in run_text and "@1x" not in run_text:
+        st.caption("⏩ Sped-up replay: alert times follow the recording's own clock, "
+                   "which runs faster than the real clock.")
 
     summary_tiles(alerts)
     if not alerts:

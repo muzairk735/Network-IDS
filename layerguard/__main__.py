@@ -1,7 +1,9 @@
 """Command line for LayerGuard.
 
-    python -m layerguard --pcap data/pcaps/mixed.pcap      analyse a recording
-    sudo .venv/bin/python -m layerguard --live eth0        watch an interface live
+    python -m layerguard --pcap data/pcaps/mixed.pcap      analyse a recording (fast)
+    python -m layerguard --replay data/pcaps/mixed.pcap --speed 3
+                                                           play a recording in "real time"
+    sudo .venv/bin/python -m layerguard --live lo          watch an interface live
     python -m layerguard --help                            all options
 """
 import argparse
@@ -12,6 +14,7 @@ from .config import ConfigError, load_config
 from .engine import Engine
 from .output import TerminalPrinter
 from .packet_reader import capture_live, read_pcap
+from .replay import replay_packets
 from .storage import AlertStore
 
 
@@ -20,9 +23,13 @@ def parse_args(argv=None):
         prog="python -m layerguard",
         description="LayerGuard: a layer-aware, rule-based network intrusion detection system.")
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--pcap", metavar="FILE", help="analyse a PCAP recording")
+    source.add_argument("--pcap", metavar="FILE", help="analyse a PCAP recording as fast as possible")
+    source.add_argument("--replay", metavar="FILE",
+                        help="play a PCAP back at its original pace (for live dashboard demos)")
     source.add_argument("--live", metavar="INTERFACE",
                         help="capture live from a network interface, e.g. eth0 (needs sudo)")
+    parser.add_argument("--speed", type=float, default=1.0, metavar="X",
+                        help="replay speed-up factor, e.g. 3 = three times faster (default: 1)")
     parser.add_argument("--config", metavar="FILE", help="rules file (default: config/rules.yaml)")
     parser.add_argument("--db", metavar="FILE", default="data/alerts.db",
                         help="SQLite database for alerts (default: data/alerts.db)")
@@ -39,12 +46,21 @@ def main(argv=None) -> int:
         print(f"Config error: {error}", file=sys.stderr)
         return 2
 
-    if args.pcap and not Path(args.pcap).exists():
-        print(f"PCAP file not found: {args.pcap}\n"
+    pcap = args.pcap or args.replay
+    if pcap and not Path(pcap).exists():
+        print(f"PCAP file not found: {pcap}\n"
               f"Tip: create the test recordings with:  python -m pcapgen", file=sys.stderr)
         return 2
+    if args.speed <= 0:
+        print("--speed must be greater than 0", file=sys.stderr)
+        return 2
 
-    input_source = f"pcap:{Path(args.pcap).name}" if args.pcap else f"live:{args.live}"
+    if args.pcap:
+        input_source = f"pcap:{Path(args.pcap).name}"
+    elif args.replay:
+        input_source = f"replay:{Path(args.replay).name} @{args.speed:g}x"
+    else:
+        input_source = f"live:{args.live}"
     store = AlertStore(args.db, input_source, reset=args.reset_db)
     engine = Engine(config, sinks=[TerminalPrinter(), store])
     names = ", ".join(f"{d.attack} ({d.layer})" for d in engine.detectors)
@@ -53,6 +69,8 @@ def main(argv=None) -> int:
     if args.pcap:
         print(f"Reading {args.pcap} ...\n")
         engine.run(read_pcap(args.pcap))
+    elif args.replay:
+        run_replay(engine, args.replay, args.speed)
     else:
         print(f"Capturing live on {args.live}. Press Ctrl+C to stop.\n")
         try:
@@ -71,6 +89,18 @@ def main(argv=None) -> int:
 
     print(f"Processed {engine.packet_count} packets. Alerts saved to {args.db}")
     return 0
+
+
+def run_replay(engine, pcap, speed):
+    """Replay a PCAP in "real time"; Ctrl+C stops early but still saves everything."""
+    print(f"Replaying {pcap} at {speed:g}x speed. Timestamps are shifted to \"now\". "
+          f"Press Ctrl+C to stop.\n")
+    try:
+        for packet in replay_packets(read_pcap(pcap), speed):
+            engine.process(packet)
+    except KeyboardInterrupt:
+        print("\nReplay stopped early.")
+    engine.finish()
 
 
 if __name__ == "__main__":
