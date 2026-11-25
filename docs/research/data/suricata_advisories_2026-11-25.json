@@ -1,0 +1,2620 @@
+{
+ "retrieved": "2026-11-25",
+ "source": "GET https://api.github.com/repos/OISF/suricata/security-advisories (all pages)",
+ "advisories": [
+  {
+   "ghsa_id": "GHSA-g6p6-qx76-rw5c",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:10Z",
+   "summary": "lua: use-after-free via cached packet, flow, file and rule handles",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-g6p6-qx76-rw5c",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5gp9-qvpv-q2qj",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:14Z",
+   "summary": "lua/bytevar: value() returns stale or uninitialized byte variable data",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5gp9-qvpv-q2qj",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-4r9c-xv44-cv3j",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:17Z",
+   "summary": "lua: sandbox max-bytes limit does not bound memory retained across invocations",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-4r9c-xv44-cv3j",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cg7x-rpj3-726r",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:20Z",
+   "summary": "lua: malformed init() table from a rule or output script crashes Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cg7x-rpj3-726r",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-f5fw-cv46-fjpx",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:26:26Z",
+   "summary": "lua: flowint/flowvar register and bytevar map crash outside rule context",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-f5fw-cv46-fjpx",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-g834-qffv-4h52",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:28Z",
+   "summary": "luaxform: unvalidated script return length can cause out-of-bounds read",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-g834-qffv-4h52",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-9cwj-pq39-fhj9",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:32Z",
+   "summary": "lua: log API allows out-of-bounds stack read with JSON engine logging",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-9cwj-pq39-fhj9",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-w7rv-mrpr-c9xg",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:26:34Z",
+   "summary": "detect: flowbits prefilter can cause an out-of-bounds write",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-w7rv-mrpr-c9xg",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-8hhf-m843-q8q2",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-11-16T14:26:37Z",
+   "summary": "ftp: retained preliminary replies can exhaust memory",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-8hhf-m843-q8q2",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-52mr-5g7v-6v3j",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:42Z",
+   "summary": "tls: handshake header split across records disables TLS inspection for the flow",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-52mr-5g7v-6v3j",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-92hv-gc9p-783w",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:45Z",
+   "summary": "datasets: loading from a character device can block or exhaust memory",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-92hv-gc9p-783w",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-hq4m-r4hr-wcpv",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:47Z",
+   "summary": "nfs: zero-count partial NFSv3 WRITE disables app-layer inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-hq4m-r4hr-wcpv",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-8rmh-w77w-5fj9",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-11-16T14:26:50Z",
+   "summary": "http2: brotli decoders across many streams can exhaust memory",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-8rmh-w77w-5fj9",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cw6p-8pjr-qgr3",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-11-16T14:26:52Z",
+   "summary": "sip: quadratic complexity in TCP header processing",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cw6p-8pjr-qgr3",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rj34-g4mf-jw9r",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:26:54Z",
+   "summary": "vlan: stale third VLAN ID on packet reuse can split flows",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rj34-g4mf-jw9r",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-pq9f-8f7w-6x8g",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-11-16T14:26:56Z",
+   "summary": "http2: header inspection buffer can exhaust memory",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-pq9f-8f7w-6x8g",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-mcc8-ww79-gg9j",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:26:58Z",
+   "summary": "nfs: segmented FILE_SYNC WRITE can disable NFS inspection for the flow",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-mcc8-ww79-gg9j",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-fgph-7mhp-x3gf",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:00Z",
+   "summary": "nfs: XDR padding split across TCP segments can stop NFS inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-fgph-7mhp-x3gf",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-8533-frpj-prj8",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:27:05Z",
+   "summary": "nfs: request map eviction during a READ reply can disable NFS inspection for a flow",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-8533-frpj-prj8",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-jq2x-9778-pg6c",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:27:07Z",
+   "summary": "nfs: malformed partial NFSv3 record disables app-layer inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-jq2x-9778-pg6c",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-g479-hvv2-45w7",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:27:09Z",
+   "summary": "defrag: BSD overlap handling can undo an earlier left trim",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-g479-hvv2-45w7",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rh3v-3ff8-9cwx",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:27:11Z",
+   "summary": "defrag: BSD policy fragment overlap handling can lead to detection bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rh3v-3ff8-9cwx",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-r3hp-j746-q2qc",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:18Z",
+   "summary": "pgsql: crafted responses can corrupt EVE JSON logs",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-r3hp-j746-q2qc",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rp9x-qmqg-qcq3",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-11-16T14:27:13Z",
+   "summary": "detect/pcre: repeated TCP stream inspection can cause CPU exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rp9x-qmqg-qcq3",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-2749-6qq4-fmmx",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:20Z",
+   "summary": "rdp: malformed MCS/CS lengths can stall per-flow RDP inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-2749-6qq4-fmmx",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-83v2-4j73-5fv8",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:22Z",
+   "summary": "ftp: overlong control lines can bypass inspection of following lines",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-83v2-4j73-5fv8",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-c7mw-7vrp-cxh2",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:23Z",
+   "summary": "pgsql: inconsistent row field counts can disable response inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-c7mw-7vrp-cxh2",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5rwj-cr58-f77g",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-11-16T14:27:15Z",
+   "summary": "tftp: unbounded transaction retention can cause CPU exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5rwj-cr58-f77g",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-g643-4v67-43w4",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:25Z",
+   "summary": "lua/hashlib: callable garbage collector can cause a use-after-free",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-g643-4v67-43w4",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-7mqh-xj44-f8j5",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:27Z",
+   "summary": "ssh: oversized KEXINIT can desynchronize hassh inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-7mqh-xj44-f8j5",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-pr5g-4m3f-p6m2",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:13:29Z",
+   "summary": "threshold: decision cache can grow without bound and terminate Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-pr5g-4m3f-p6m2",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-hcq7-vc86-78cj",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:13:30Z",
+   "summary": "http: brotli compression bomb can exhaust memory",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-hcq7-vc86-78cj",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-jx67-v38f-gxr3",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:16Z",
+   "summary": "stream: desynchronization and detection bypass due to invalid TCP timestamp handling",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-jx67-v38f-gxr3",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-p4qf-fmff-f7mr",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:18Z",
+   "summary": "tcp: generic detection bypass using TCP urgent support",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-p4qf-fmff-f7mr",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cjp4-cqmq-hp42",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:33Z",
+   "summary": "ldap: TCP gap resynchronization failure can disable per-flow inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cjp4-cqmq-hp42",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-8r7m-7827-hvf7",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:34Z",
+   "summary": "ike: malformed IKEv1 traffic can bypass app-layer error policy",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-8r7m-7827-hvf7",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-4q65-xhr9-rh6g",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:36Z",
+   "summary": "swf: attacker-controlled FileLength truncates decompressed inspection, evading file rules",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-4q65-xhr9-rh6g",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-93vw-3m29-vx6x",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:37Z",
+   "summary": "dnp3: framing errors can stop transaction inspection for a flow",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-93vw-3m29-vx6x",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-3j7x-8qr3-x69c",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:39Z",
+   "summary": "dnp3: link-layer events before the first transaction can be dropped",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-3j7x-8qr3-x69c",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-729c-fcmm-j57w",
+   "cve_id": "CVE-2026-94083",
+   "severity": "critical",
+   "published_at": "2026-09-21T16:47:03Z",
+   "summary": "DoH2: upgrade from HTTP2 to DoH2 can cause a type-confused free",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-729c-fcmm-j57w",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-87c8-5c4g-2q8f",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:13:40Z",
+   "summary": "defrag: fragments can bypass the layer limit and exhaust the worker stack",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-87c8-5c4g-2q8f",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-xj9w-c2rm-3g49",
+   "cve_id": "CVE-2026-94084",
+   "severity": "critical",
+   "published_at": "2026-09-21T16:47:09Z",
+   "summary": "detect/http2: header inspection can trigger a use-after-free",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-xj9w-c2rm-3g49",
+   "ranges": [
+    [
+     ">= 8.0.4, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vvmf-cp7h-jrgc",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:43Z",
+   "summary": "pgsql: post-gap recovery failure can disable request inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-vvmf-cp7h-jrgc",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-m7r9-47m8-gwm4",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:44Z",
+   "summary": "lua: dataset length mismatch can cause an out-of-bounds read",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-m7r9-47m8-gwm4",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5gfg-hq5r-5v4m",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:13:46Z",
+   "summary": "ldap: deeply nested filters can crash Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5gfg-hq5r-5v4m",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-83q3-wv79-j337",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:13:47Z",
+   "summary": "nfs: out-of-order read/write data can cause memory exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-83q3-wv79-j337",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-45hj-mfpx-pmx5",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:13:48Z",
+   "summary": "smb1: out-of-order read/write data can cause memory exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-45hj-mfpx-pmx5",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-xghj-684h-5m74",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:50Z",
+   "summary": "pgsql: unbounded responses can exhaust memory",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-xghj-684h-5m74",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-pp5j-5h96-fr26",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:51Z",
+   "summary": "http2: Host-only requests bypass host inspection and inline policy",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-pp5j-5h96-fr26",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5859-269q-2mx3",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:13:53Z",
+   "summary": "http2: IPv6 authority truncation bypasses normalized host policy",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5859-269q-2mx3",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-wcfh-g7m3-63vr",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:55Z",
+   "summary": "http2: fragmented HEADERS metadata can bypass header inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-wcfh-g7m3-63vr",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-w3qh-q7xc-jqcg",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:56Z",
+   "summary": "doh2: DNS inspection type confusion can cause an out-of-bounds read",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-w3qh-q7xc-jqcg",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-4rpf-xpxp-v2mh",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:13:58Z",
+   "summary": "http1: fragmented gzip header fields can bypass response body inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-4rpf-xpxp-v2mh",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vc86-v5qr-v83x",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:00Z",
+   "summary": "pgsql: CopyIn/CopyOut parsers ignore the length field, allowing parser/server desync and evasion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-vc86-v5qr-v83x",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-jv3x-mf2m-pm4f",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:09Z",
+   "summary": "mqtt: unbounded UNKNOWN property parsing enables memory amplification",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-jv3x-mf2m-pm4f",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5vmw-vx99-g793",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:14:11Z",
+   "summary": "swf: attacker-controlled FileLength drives excessive inspection-buffer allocation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5vmw-vx99-g793",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-7839-m44v-xp2p",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:14:13Z",
+   "summary": "mqtt/pgsql: EVE JSON log injection via crafted traffic",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-7839-m44v-xp2p",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-wr5j-vcfr-6w8p",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:14Z",
+   "summary": "dhcp: single Pad option byte desynchronizes option parsing and bypasses detection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-wr5j-vcfr-6w8p",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-66qr-hg4c-wqg4",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:16Z",
+   "summary": "tls: X.509 SubjectAltName count truncation hides certificate entries from inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-66qr-hg4c-wqg4",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-29j9-8fcg-phg4",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:14:18Z",
+   "summary": "rfb: unbounded server-controlled string lengths inflate EVE records and drop RFB events",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-29j9-8fcg-phg4",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-75x6-5qjv-pjv8",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:14:19Z",
+   "summary": "http2: HPACK dynamic table size update ignores max-table-size, enabling memory exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-75x6-5qjv-pjv8",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-jhrj-vwj3-c6xv",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:21Z",
+   "summary": "http2: padded headers can bypass header inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-jhrj-vwj3-c6xv",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-v85g-jc2h-gh8g",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:14:23Z",
+   "summary": "lua: zero-length packets can prevent detection scripts from matching",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-v85g-jc2h-gh8g",
+   "ranges": [
+    [
+     ">= 8.0.3, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-74mf-g732-g3cv",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:14:25Z",
+   "summary": "ike: deeply nested IKEv1 payloads can exhaust the worker stack",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-74mf-g732-g3cv",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5w8v-x93r-57g5",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:26Z",
+   "summary": "detect/file: multi-file transactions can skip file keyword constraints",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5w8v-x93r-57g5",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-p38h-39j7-hffp",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:20Z",
+   "summary": "doh2: incomplete fix for DNS inspection type confusion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-p38h-39j7-hffp",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-hp93-w62p-737x",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:14:28Z",
+   "summary": "detect/byte_test: runtime nbytes can cause a heap out-of-bounds read",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-hp93-w62p-737x",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-4v2c-vqvp-pgpf",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:30Z",
+   "summary": "tcp-data/http-body-data: output file errors can terminate Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-4v2c-vqvp-pgpf",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-483m-w85v-p9h4",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:32Z",
+   "summary": "stream/tcp: SYN retransmission can cause an inspection bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-483m-w85v-p9h4",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rhrq-pjxv-qmx9",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:33Z",
+   "summary": "datasets: forward-slash traversal can escape the data directory on Windows",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rhrq-pjxv-qmx9",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-4fw5-37cm-4jch",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:14:35Z",
+   "summary": "detect/bytejump: variable nbytes can cause an out-of-bounds read",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-4fw5-37cm-4jch",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qr82-h9qv-fj9h",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:22Z",
+   "summary": "tcp: overlap check can miss non-adjacent segment, leading to detection bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qr82-h9qv-fj9h",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qcfp-c5xm-562j",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:24Z",
+   "summary": "doh2: crafted HTTP/2 framing can bypass DNS inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qcfp-c5xm-562j",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rvm5-vgrc-j5rx",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:14:59Z",
+   "summary": "detect: oversized inspection buffers can stall worker threads",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rvm5-vgrc-j5rx",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-6hx8-qj6x-mm7w",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:01Z",
+   "summary": "pcap-log: oversized conditional segment dumps can expose heap memory",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-6hx8-qj6x-mm7w",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-886c-wqx9-36w4",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:02Z",
+   "summary": "http1: unbounded number of anomalies can cause memory exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-886c-wqx9-36w4",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-9rgg-8f9w-rqv4",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:25Z",
+   "summary": "tcp: window scale above 14 treated as 0, leading to detection bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-9rgg-8f9w-rqv4",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-32wc-5hmh-wj5j",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:27Z",
+   "summary": "doh2: xbits track-tx type confusion can crash Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-32wc-5hmh-wj5j",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-gqq5-xc2p-x395",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:04Z",
+   "summary": "ssl: malformed SSLv2 CLIENT_HELLO can desynchronize TLS inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-gqq5-xc2p-x395",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-7fvh-vrjw-pq5r",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-11-16T14:27:29Z",
+   "summary": "mime: RFC 2231 extended filename parameter can bypass file inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-7fvh-vrjw-pq5r",
+   "ranges": [
+    [
+     "< 8.0.8",
+     "8.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rch7-rh2f-287w",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:05Z",
+   "summary": "detect: flowbits post-match candidates can overflow a heap buffer",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rch7-rh2f-287w",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-25g8-57pv-f9pr",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:15:08Z",
+   "summary": "lua/flowvar: unvalidated script length can cause out-of-bounds memory access",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-25g8-57pv-f9pr",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cx5h-c976-qrpm",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:15:10Z",
+   "summary": "nfs: SECINFO_NO_NAME replies can desynchronize NFSv4 inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cx5h-c976-qrpm",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-6q8w-q9j9-j4h7",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:11Z",
+   "summary": "enip: incomplete TCP PDUs can disable application-layer inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-6q8w-q9j9-j4h7",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cw43-p5wx-66jv",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:13Z",
+   "summary": "smtp: file-open failure can cause a NULL-pointer dereference",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cw43-p5wx-66jv",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rpfg-rrr2-vvx3",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:15:14Z",
+   "summary": "lua/hashlib: using a hasher after finalization can crash Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rpfg-rrr2-vvx3",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-j2m9-52mr-vc27",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:16Z",
+   "summary": "defrag/ipv6: maximum-size reassembled packets can bypass inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-j2m9-52mr-vc27",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cjhc-77qm-hw4m",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:15:17Z",
+   "summary": "flow: ESP SPI excluded from flow hash enables algorithmic-complexity DoS",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cjhc-77qm-hw4m",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-fqgq-f8wp-m94r",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:19Z",
+   "summary": "dnp3: variable-length object fields can cause excessive memory allocation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-fqgq-f8wp-m94r",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-pm8c-xffr-83g2",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:15:21Z",
+   "summary": "dns: TCP gap resynchronization failure can disable per-flow inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-pm8c-xffr-83g2",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-8crg-r47r-h67c",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:24Z",
+   "summary": "lua/dns: crafted DNS OPT answers can corrupt memory in Lua scripts",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-8crg-r47r-h67c",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-2w9q-8w29-hqjv",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:25Z",
+   "summary": "ftp: overlong control lines can desynchronize command inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-2w9q-8w29-hqjv",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-jvwh-7qpr-2hqv",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:27Z",
+   "summary": "detect/pcre: flow-variable capture on flowless packets can crash Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-jvwh-7qpr-2hqv",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-4668-j876-3qhr",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:15:29Z",
+   "summary": "lua: incompatible userdata passed to object methods can crash Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-4668-j876-3qhr",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-mwvg-xm2v-w8wr",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:31Z",
+   "summary": "datasets: undersized hash entries can cause a heap buffer over-read",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-mwvg-xm2v-w8wr",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vm2h-3c82-73fx",
+   "cve_id": null,
+   "severity": "medium",
+   "published_at": "2026-09-29T21:15:32Z",
+   "summary": "ftp: memuse accounting leak can disable FTP inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-vm2h-3c82-73fx",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cwwv-p974-wgx8",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:15:41Z",
+   "summary": "enip: repeated CIP offsets can cause excessive CPU and memory consumption",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cwwv-p974-wgx8",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-m237-fp8w-4rhw",
+   "cve_id": null,
+   "severity": "low",
+   "published_at": "2026-09-29T21:15:43Z",
+   "summary": "nfs: optional NFSv3 READ attributes can bypass file-data inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-m237-fp8w-4rhw",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-x7c3-ph72-6v2m",
+   "cve_id": null,
+   "severity": "high",
+   "published_at": "2026-09-29T21:15:44Z",
+   "summary": "lua/smtp: crafted MIME headers can cause an infinite loop in get_mime_list",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-x7c3-ph72-6v2m",
+   "ranges": [
+    [
+     "< 8.0.7",
+     "8.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-xjgq-3qw4-jp5f",
+   "cve_id": "CVE-2026-71418",
+   "severity": "high",
+   "published_at": "2026-08-19T21:41:44Z",
+   "summary": "doh2: crafted HTTP/2 DATA frames can cause quadratic CPU consumption",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-xjgq-3qw4-jp5f",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-j9cx-w9xm-5x84",
+   "cve_id": "CVE-2026-63452",
+   "severity": "high",
+   "published_at": "2026-07-21T15:13:50Z",
+   "summary": "http1: repeated brotli compression bombs can cause excessive CPU consumption",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-j9cx-w9xm-5x84",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-prqx-q74v-wxhv",
+   "cve_id": "CVE-2026-63449",
+   "severity": "low",
+   "published_at": "2026-07-21T15:14:21Z",
+   "summary": "sip: large SIP message bodies can evade detection with frame keyword",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-prqx-q74v-wxhv",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-hvvj-c8xx-9g35",
+   "cve_id": "CVE-2026-63448",
+   "severity": "medium",
+   "published_at": "2026-07-21T15:13:58Z",
+   "summary": "smb: some SMB flows can cause resource exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-hvvj-c8xx-9g35",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ],
+    [
+     "< 7.0.17",
+     "7.0.17"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-w394-3g33-3jg9",
+   "cve_id": "CVE-2026-63447",
+   "severity": "high",
+   "published_at": "2026-07-21T15:14:29Z",
+   "summary": "ftp: crafted FTP traffic can cause quadratic CPU consumption",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-w394-3g33-3jg9",
+   "ranges": [
+    [
+     ">= 8.0.5, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-gjwr-75gq-877m",
+   "cve_id": "CVE-2026-63446",
+   "severity": "high",
+   "published_at": "2026-07-21T15:15:33Z",
+   "summary": "app-layer: passed flows can retain transactions, causing resource exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-gjwr-75gq-877m",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-56wx-7hqh-wfgr",
+   "cve_id": "CVE-2026-63450",
+   "severity": "low",
+   "published_at": "2026-07-21T15:00:30Z",
+   "summary": "ftp: RETR/STOR before PORT/PASV can disable further IDS app-layer detection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-56wx-7hqh-wfgr",
+   "ranges": [
+    [
+     "< 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-6qwq-j83r-qp34",
+   "cve_id": "CVE-2026-63451",
+   "severity": "low",
+   "published_at": "2026-07-21T15:15:26Z",
+   "summary": "detect: frame rules without content and with transform can cause heap buffer overflow during rule load",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-6qwq-j83r-qp34",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-m2vc-g65c-ph7m",
+   "cve_id": "CVE-2026-57224",
+   "severity": "medium",
+   "published_at": "2026-07-21T15:15:41Z",
+   "summary": "dhcp/rdp: unbounded transactions in unidirectional traffic can lead to resource exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-m2vc-g65c-ph7m",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vqqx-88xw-qqvc",
+   "cve_id": "CVE-2026-57225",
+   "severity": "low",
+   "published_at": "2026-07-21T15:15:17Z",
+   "summary": "datasets: NULL pointer dereference in JSON/NDJSON dataset loading",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-vqqx-88xw-qqvc",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-p33j-r48q-3jcf",
+   "cve_id": "CVE-2026-57226",
+   "severity": "low",
+   "published_at": "2026-07-21T15:14:37Z",
+   "summary": "swf: heap buffer overflow in SWF decompression depth handling",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-p33j-r48q-3jcf",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ],
+    [
+     "< 7.0.17",
+     "7.0.17"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-7h2h-hpj2-9w6p",
+   "cve_id": "CVE-2026-57227",
+   "severity": "high",
+   "published_at": "2026-07-21T15:15:49Z",
+   "summary": "mqtt: unbounded resource consumption from repeated pubrec and pubrel messages",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-7h2h-hpj2-9w6p",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ],
+    [
+     ">= 7.0.0, < 7.0.17",
+     "7.0.17"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qxm4-q7vx-7xj4",
+   "cve_id": "CVE-2026-57228",
+   "severity": "high",
+   "published_at": "2026-07-21T15:14:07Z",
+   "summary": "smtp/mime: heap out-of-bounds read quoted-printable decoder",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qxm4-q7vx-7xj4",
+   "ranges": [
+    [
+     ">= 7.0.13, < 7.0.17",
+     "7.0.17"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-ph5p-pm8r-m355",
+   "cve_id": "CVE-2026-57229",
+   "severity": "medium",
+   "published_at": "2026-07-21T15:15:09Z",
+   "summary": "smtp/mime: incomplete state reset allows detection bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-ph5p-pm8r-m355",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-fvwh-wjcq-2586",
+   "cve_id": "CVE-2026-71855",
+   "severity": "medium",
+   "published_at": "2026-08-19T21:41:21Z",
+   "summary": "flow: IPv4/IPv6 hash collision can reuse wrong flow state",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-fvwh-wjcq-2586",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ],
+    [
+     "< 7.0.17",
+     "7.0.17"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-2r8x-23fw-hgcg",
+   "cve_id": "CVE-2026-57222",
+   "severity": "medium",
+   "published_at": "2026-07-21T15:14:54Z",
+   "summary": "ippair: hash collision can cause incorrect state reuse across IPv4 and IPv6",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-2r8x-23fw-hgcg",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ],
+    [
+     "< 7.0.17",
+     "7.0.17"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-jh8w-wf3f-58jp",
+   "cve_id": "CVE-2026-57223",
+   "severity": "high",
+   "published_at": "2026-07-21T15:14:46Z",
+   "summary": "windows: unquoted LocalSystem service ImagePath can allow local privilege escalation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-jh8w-wf3f-58jp",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.6",
+     "8.0.6"
+    ],
+    [
+     "< 7.0.17",
+     "7.0.17"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rc34-46x6-mxxm",
+   "cve_id": "CVE-2026-46352",
+   "severity": "high",
+   "published_at": "2026-06-02T20:35:52Z",
+   "summary": "defrag: fragmented encapsulated traffic with fragments can lead to deadlock",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rc34-46x6-mxxm",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.5",
+     "8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-653j-cc95-vj4c",
+   "cve_id": "CVE-2026-45770",
+   "severity": "high",
+   "published_at": "2026-06-02T20:38:27Z",
+   "summary": "lua: excessive flow variable registration can bypass sandbox",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-653j-cc95-vj4c",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.5",
+     "8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-45p7-j5wm-8wrx",
+   "cve_id": "CVE-2026-46387",
+   "severity": "high",
+   "published_at": "2026-06-02T20:38:21Z",
+   "summary": "http2: decompression bomb can cause denial of service in Suricata",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-45p7-j5wm-8wrx",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "8.0.5, 7.0.16"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vfc5-9844-rmhv",
+   "cve_id": "CVE-2026-45747",
+   "severity": "high",
+   "published_at": "2026-06-02T20:38:14Z",
+   "summary": "lua/tls: null dereference in TlsGetCertInfo",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-vfc5-9844-rmhv",
+   "ranges": [
+    [
+     "< 7.0.16",
+     "7.0.16"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-59q6-j4w8-8pjx",
+   "cve_id": "CVE-2026-45751",
+   "severity": "medium",
+   "published_at": "2026-06-02T20:38:08Z",
+   "summary": "detect/transform: use-after-free in dotprefix transform",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-59q6-j4w8-8pjx",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "7.0.16, 8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qmc9-vqq2-8mv3",
+   "cve_id": "CVE-2026-45752",
+   "severity": "medium",
+   "published_at": "2026-06-02T20:38:01Z",
+   "summary": "detect/transform: use-after-free in decompress transforms",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qmc9-vqq2-8mv3",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.5",
+     "8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cfq5-g2v5-6652",
+   "cve_id": "CVE-2026-45759",
+   "severity": "high",
+   "published_at": "2026-06-02T20:37:54Z",
+   "summary": "http1: quadratic Content-Disposition processing can lead to denial of service",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cfq5-g2v5-6652",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "7.0.16, 8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-r74x-74x5-r9vm",
+   "cve_id": "CVE-2026-45761",
+   "severity": "low",
+   "published_at": "2026-06-02T20:37:09Z",
+   "summary": "detect: case-insensitive frame handling can cause heap buffer overflow during rule load",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-r74x-74x5-r9vm",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "7.0.16, 8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-gv2j-f6jv-3878",
+   "cve_id": "CVE-2026-45762",
+   "severity": "high",
+   "published_at": "2026-06-02T20:37:03Z",
+   "summary": "defrag: missing address-family check can lead to remote crash",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-gv2j-f6jv-3878",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "7.0.16, 8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-9h43-frr8-xx6m",
+   "cve_id": "CVE-2026-45763",
+   "severity": "medium",
+   "published_at": "2026-06-02T20:36:58Z",
+   "summary": "lua: sandbox allocation limit not enforced for new allocations",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-9h43-frr8-xx6m",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.5",
+     "8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5rvq-72r5-rqhr",
+   "cve_id": "CVE-2026-45764",
+   "severity": "critical",
+   "published_at": "2026-06-02T20:36:52Z",
+   "summary": "http2: protocol-change type confusion can lead to denial of service",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5rvq-72r5-rqhr",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "7.0.16, 8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-m8x4-c78g-r4vj",
+   "cve_id": "CVE-2026-45765",
+   "severity": "high",
+   "published_at": "2026-06-02T20:36:17Z",
+   "summary": "dnp3: unbounded reassembly can lead to resource exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-m8x4-c78g-r4vj",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "7.0.16, 8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-jqr4-ch38-wvm6",
+   "cve_id": "CVE-2026-45766",
+   "severity": "high",
+   "published_at": "2026-06-02T20:36:30Z",
+   "summary": "nfs: unbounded stateful structures can lead to resource exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-jqr4-ch38-wvm6",
+   "ranges": [
+    [
+     "< 7.0.16, < 8.0.5",
+     "7.0.16, 8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-hg2g-r464-5593",
+   "cve_id": "CVE-2026-45769",
+   "severity": "high",
+   "published_at": "2026-06-02T20:36:36Z",
+   "summary": "ikev2: unbounded client transform storage can lead to resource exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-hg2g-r464-5593",
+   "ranges": [
+    [
+     "< 8.0.5, < 7.0.16",
+     "8.0.5, 7.0.16"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cr4x-w4c4-57p7",
+   "cve_id": "CVE-2026-45768",
+   "severity": "high",
+   "published_at": "2026-06-02T20:36:41Z",
+   "summary": "ldap: unbounded responses per transaction can lead to resource exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cr4x-w4c4-57p7",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.5",
+     "8.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-gfxq-gffp-w9rv",
+   "cve_id": "CVE-2026-45767",
+   "severity": "medium",
+   "published_at": "2026-06-02T20:36:46Z",
+   "summary": "datasets: save to absolute filename can be bypassed when combined with load command",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-gfxq-gffp-w9rv",
+   "ranges": [
+    [
+     "< 8.0.5, < 7.0.16",
+     "8.0.5, 7.0.16"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-hr89-h2pp-f3c8",
+   "cve_id": "CVE-2026-31934",
+   "severity": "high",
+   "published_at": "2026-03-31T13:55:02Z",
+   "summary": "smtp/mime: quadratic complexity in extracting urls",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-hr89-h2pp-f3c8",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.4",
+     "8.0.4"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-gr22-4784-xvw3",
+   "cve_id": "CVE-2026-31931",
+   "severity": "high",
+   "published_at": "2026-03-31T13:55:41Z",
+   "summary": "tls: null dereference in tls.alpn rule keyword",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-gr22-4784-xvw3",
+   "ranges": [
+    [
+     "< 8.0.4, > 8.0.0",
+     "8.0.4"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-hvp5-gpr6-j4gp",
+   "cve_id": "CVE-2026-31933",
+   "severity": "high",
+   "published_at": "2026-03-31T13:55:22Z",
+   "summary": "stream: quadratic complexity in stream inspection",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-hvp5-gpr6-j4gp",
+   "ranges": [
+    [
+     "< 8.0.4, < 7.0.15",
+     "8.0.4, 7.0.15"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vxrp-5pg7-7v4x",
+   "cve_id": "CVE-2026-31935",
+   "severity": "high",
+   "published_at": "2026-03-31T13:55:33Z",
+   "summary": "http2: unbounded resource consumption",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-vxrp-5pg7-7v4x",
+   "ranges": [
+    [
+     "< 8.0.4, < 7.0.15",
+     "8.0.4, 7.0.15"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-86vg-w8vm-m3gg",
+   "cve_id": "CVE-2026-31937",
+   "severity": "high",
+   "published_at": "2026-03-31T13:55:52Z",
+   "summary": "dcerpc: quadratic complexity in dcerpc buffering",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-86vg-w8vm-m3gg",
+   "ranges": [
+    [
+     "< 7.0.15",
+     "7.0.15"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rp9m-jcpw-hggr",
+   "cve_id": "CVE-2026-31932",
+   "severity": "high",
+   "published_at": "2026-03-31T13:55:13Z",
+   "summary": "krb5: quadratic complexity in krb5 buffering",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rp9m-jcpw-hggr",
+   "ranges": [
+    [
+     "< 8.0.4, < 7.0.15",
+     "8.0.4, 7.0.15"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5jvg-5j3p-34cf",
+   "cve_id": "CVE-2026-22261",
+   "severity": "low",
+   "published_at": "2026-01-27T12:12:38Z",
+   "summary": "eve/alert: http1 xff handling can lead to denial of service",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5jvg-5j3p-34cf",
+   "ranges": [
+    [
+     "<7.0.14, <8.0.3",
+     "7.0.14, 8.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-9qg5-2gwh-xp86",
+   "cve_id": "CVE-2026-22262",
+   "severity": "medium",
+   "published_at": "2026-01-27T12:12:45Z",
+   "summary": "datasets: stack overflow when saving a set",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-9qg5-2gwh-xp86",
+   "ranges": [
+    [
+     "<7.0.14,<8.0.3",
+     "7.0.14,8.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-rwc5-hxj6-hwx7",
+   "cve_id": "CVE-2026-22263",
+   "severity": "medium",
+   "published_at": "2026-01-27T12:12:51Z",
+   "summary": "http1: quadratic complexity in headers parsing over multiple packets",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-rwc5-hxj6-hwx7",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.3",
+     "8.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-mqr8-m3m4-2hw5",
+   "cve_id": "CVE-2026-22264",
+   "severity": "high",
+   "published_at": "2026-01-27T12:12:56Z",
+   "summary": "detect/alert: heap-use-after-free on alert queue expansion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-mqr8-m3m4-2hw5",
+   "ranges": [
+    [
+     "<7.0.14,<8.0.3",
+     "7.0.14,8.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-3gm8-84cm-5x22",
+   "cve_id": "CVE-2026-22260",
+   "severity": "high",
+   "published_at": "2026-01-27T12:13:02Z",
+   "summary": "http1: poorly bounded recursion in decompression",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-3gm8-84cm-5x22",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.3",
+     "8.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-289c-h599-3xcx",
+   "cve_id": "CVE-2026-22258",
+   "severity": "high",
+   "published_at": "2026-01-27T12:13:07Z",
+   "summary": "dcerpc: unbounded fragment buffering leads to memory exhaustion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-289c-h599-3xcx",
+   "ranges": [
+    [
+     "< 7.0.14, < 8.0.3",
+     "7.0.14, 8.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-878h-2x6v-84q9",
+   "cve_id": "CVE-2026-22259",
+   "severity": "high",
+   "published_at": "2026-01-27T12:13:14Z",
+   "summary": "dnp3: excessive memory consumption",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-878h-2x6v-84q9",
+   "ranges": [
+    [
+     "< 7.0.14, < 8.0.3",
+     "7.0.14, 8.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-v299-h7p3-q4f2",
+   "cve_id": "CVE-2025-64335",
+   "severity": "high",
+   "published_at": "2025-11-26T17:25:45Z",
+   "summary": "detect/entropy: null deref when used with base64_data",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-v299-h7p3-q4f2",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.2",
+     "8.0.2"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-r5jf-v2gx-gx8w",
+   "cve_id": "CVE-2025-64334",
+   "severity": "high",
+   "published_at": "2025-11-26T17:26:43Z",
+   "summary": "http: unbounded memory growth for decompression",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-r5jf-v2gx-gx8w",
+   "ranges": [
+    [
+     ">= 8.0.0, < 8.0.2",
+     "8.0.2"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-537h-xxmx-v87m",
+   "cve_id": "CVE-2025-64333",
+   "severity": "high",
+   "published_at": "2025-11-26T17:26:36Z",
+   "summary": "eve/http: stack overflow from big content-type",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-537h-xxmx-v87m",
+   "ranges": [
+    [
+     "< 7.0.13, < 8.0.2",
+     "7.0.13, 8.0.2"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-p32q-7wcp-gv92",
+   "cve_id": "CVE-2025-64332",
+   "severity": "high",
+   "published_at": "2025-11-26T17:26:30Z",
+   "summary": "util/swf: stack overflow on larger compressed data",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-p32q-7wcp-gv92",
+   "ranges": [
+    [
+     "< 7.0.13, < 8.0.2",
+     "7.0.13, 8.0.2"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-v32w-j79x-pfj2",
+   "cve_id": "CVE-2025-64331",
+   "severity": "high",
+   "published_at": "2025-11-26T17:26:24Z",
+   "summary": "eve/http: stack overflow on large file transfers with http-body-printable",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-v32w-j79x-pfj2",
+   "ranges": [
+    [
+     "< 7.0.13, < 8.0.2",
+     "7.0.13, 8.0.2"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-83v7-gm34-f437",
+   "cve_id": "CVE-2025-64330",
+   "severity": "high",
+   "published_at": "2025-11-26T17:26:17Z",
+   "summary": "eve/alert: heap buffer overflow on verdict",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-83v7-gm34-f437",
+   "ranges": [
+    [
+     "< 7.0.13, < 8.0.2",
+     "7.0.13, 8.0.2"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-93fh-cgmc-w3rx",
+   "cve_id": "CVE-2025-64344",
+   "severity": "high",
+   "published_at": "2025-11-26T17:26:08Z",
+   "summary": "lua: stack overflow from unbounded stack allocation in LuaPushStringBuffer",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-93fh-cgmc-w3rx",
+   "ranges": [
+    [
+     "< 7.0.13, < 8.0.2",
+     "7.0.13, 8.0.2"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-v8hv-6v7x-4c2r",
+   "cve_id": "CVE-2025-59147",
+   "severity": "high",
+   "published_at": "2025-09-30T14:32:47Z",
+   "summary": "tcp: multiple different syn packets in a single flow can lead to detection bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-v8hv-6v7x-4c2r",
+   "ranges": [
+    [
+     "<7.0.12, 8.0.0",
+     "7.0.12, 8.0.1"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-5qf6-92xg-3rr3",
+   "cve_id": "CVE-2025-59148",
+   "severity": "high",
+   "published_at": "2025-09-30T14:32:52Z",
+   "summary": "rules: improper use of entropy keyword can lead to a NULL-ptr deref",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-5qf6-92xg-3rr3",
+   "ranges": [
+    [
+     "8.0.0",
+     "8.0.1"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vxcg-38x4-gj7j",
+   "cve_id": "CVE-2025-59149",
+   "severity": "medium",
+   "published_at": "2025-09-30T14:32:57Z",
+   "summary": "rule: keyword ldap.responses.attribute_type with transforms leads to stack buffer overflow during rule load",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-vxcg-38x4-gj7j",
+   "ranges": [
+    [
+     "8.0.0",
+     "8.0.1"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-mhv7-qfmj-m3f3",
+   "cve_id": "CVE-2025-59150",
+   "severity": "high",
+   "published_at": "2025-09-30T14:33:02Z",
+   "summary": "tls: keyword tls.subjectaltname can lead to NULL-ptr deref",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-mhv7-qfmj-m3f3",
+   "ranges": [
+    [
+     "8.0.0",
+     "8.0.1"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qrr7-crgj-cmh3",
+   "cve_id": "CVE-2025-53538",
+   "severity": "high",
+   "published_at": "2025-07-22T18:13:42Z",
+   "summary": "http2: mishandling of data on stream 0 can lead to resource starvation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qrr7-crgj-cmh3",
+   "ranges": [
+    [
+     "<7.0.11",
+     "7.0.11, 8.0.0"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-924c-vvm5-9mqx",
+   "cve_id": "CVE-2025-29918",
+   "severity": "medium",
+   "published_at": "2025-04-10T14:52:35Z",
+   "summary": "pcre: negated pcre can cause infinite loop",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-924c-vvm5-9mqx",
+   "ranges": [
+    [
+     "< 7.0.9",
+     "7.0.9"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-7m5c-cqx4-x8mp",
+   "cve_id": "CVE-2025-29915",
+   "severity": "high",
+   "published_at": "2025-04-10T14:52:40Z",
+   "summary": "af-packet: defrag option can lead to truncated packets affecting visibility",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-7m5c-cqx4-x8mp",
+   "ranges": [
+    [
+     "< 7.0.9",
+     "7.0.9"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-27g3-pmvp-j9cv",
+   "cve_id": "CVE-2025-29916",
+   "severity": "medium",
+   "published_at": "2025-04-10T14:52:45Z",
+   "summary": "datasets: ruleset declared settings can lead to resource starvation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-27g3-pmvp-j9cv",
+   "ranges": [
+    [
+     "<7.0.9",
+     "7.0.9"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-x8c9-8553-j9px",
+   "cve_id": "CVE-2025-29917",
+   "severity": "medium",
+   "published_at": "2025-04-10T14:52:50Z",
+   "summary": "decode_base64: signature can do large memory allocation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-x8c9-8553-j9px",
+   "ranges": [
+    [
+     "<7.0.9",
+     "7.0.9"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-x2hr-33vp-w289",
+   "cve_id": "CVE-2024-55605",
+   "severity": "high",
+   "published_at": "2025-01-06T15:54:47Z",
+   "summary": "rules: stack overflow in transforms",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-x2hr-33vp-w289",
+   "ranges": [
+    [
+     "< 7.0.8",
+     "7.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-wmg4-jqx5-4h9v",
+   "cve_id": "CVE-2024-55626",
+   "severity": "low",
+   "published_at": "2025-01-06T15:54:53Z",
+   "summary": "bpf: oversized bpf file can lead to buffer overflow",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-wmg4-jqx5-4h9v",
+   "ranges": [
+    [
+     "< 7.0.8",
+     "7.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-h2mv-7gg8-8x7v",
+   "cve_id": "CVE-2024-55627",
+   "severity": "medium",
+   "published_at": "2025-01-06T15:55:00Z",
+   "summary": "tcp: segfault on StreamingBufferSlideToOffsetWithRegions",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-h2mv-7gg8-8x7v",
+   "ranges": [
+    [
+     "< 7.0.8",
+     "7.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-96w4-jqwf-qx2j",
+   "cve_id": "CVE-2024-55628",
+   "severity": "high",
+   "published_at": "2025-01-06T15:55:08Z",
+   "summary": "dns: oversized resource names utilizing DNS name compression can lead to resource starvation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-96w4-jqwf-qx2j",
+   "ranges": [
+    [
+     "< 7.0.8",
+     "7.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-69wr-vhwg-84h2",
+   "cve_id": "CVE-2024-55629",
+   "severity": "high",
+   "published_at": "2025-01-06T15:55:16Z",
+   "summary": "tcp: generic detection bypass using TCP urgent support",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-69wr-vhwg-84h2",
+   "ranges": [
+    [
+     "< 7.0.8",
+     "7.0.8"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qq5v-qcjx-f872",
+   "cve_id": "CVE-2024-47188",
+   "severity": "high",
+   "published_at": "2024-10-16T07:53:43Z",
+   "summary": "http/byte-ranges: missing hashtable random seed leads to potential DoS ",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qq5v-qcjx-f872",
+   "ranges": [
+    [
+     "< 7.0.7",
+     "7.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-64ww-4f6x-863p",
+   "cve_id": "CVE-2024-47187",
+   "severity": "high",
+   "published_at": "2024-10-16T07:52:57Z",
+   "summary": "datasets: missing hashtable random seed leads to potential DoS",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-64ww-4f6x-863p",
+   "ranges": [
+    [
+     "< 7.0.7",
+     "7.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-w5xv-6586-jpm7",
+   "cve_id": "CVE-2024-47522",
+   "severity": "high",
+   "published_at": "2024-10-16T07:53:28Z",
+   "summary": "ja4: invalid alpn leads to panic",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-w5xv-6586-jpm7",
+   "ranges": [
+    [
+     "< 7.0.7",
+     "7.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-mf6r-3xp2-v7xg",
+   "cve_id": "CVE-2024-45796",
+   "severity": "medium",
+   "published_at": "2024-10-16T07:52:45Z",
+   "summary": "defrag: off by one can lead to policy bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-mf6r-3xp2-v7xg",
+   "ranges": [
+    [
+     "< 7.0.7",
+     "7.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-6r8w-fpw6-cp9g",
+   "cve_id": "CVE-2024-45795",
+   "severity": "high",
+   "published_at": "2024-10-16T07:52:33Z",
+   "summary": "detect/datasets: reachable assertion with unimplemented rule option",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-6r8w-fpw6-cp9g",
+   "ranges": [
+    [
+     "< 7.0.7",
+     "7.0.7"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-j32j-4w6g-94hh",
+   "cve_id": "CVE-2024-38536",
+   "severity": "high",
+   "published_at": "2024-07-11T08:43:16Z",
+   "summary": "http/range: NULL-ptr deref when http.memcap is reached",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-j32j-4w6g-94hh",
+   "ranges": [
+    [
+     "<=7.0.5",
+     "7.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-59qg-h357-69fq",
+   "cve_id": "CVE-2024-38534",
+   "severity": "high",
+   "published_at": "2024-07-11T08:42:54Z",
+   "summary": "modbus: txs without responses are never freed",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-59qg-h357-69fq",
+   "ranges": [
+    [
+     "<=7.0.5",
+     "7.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-cg8j-7mwm-v563",
+   "cve_id": "CVE-2024-38535",
+   "severity": "high",
+   "published_at": "2024-07-11T08:42:39Z",
+   "summary": "http2: oom from duplicate headers",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-cg8j-7mwm-v563",
+   "ranges": [
+    [
+     "<=6.0.19",
+     "6.0.20"
+    ],
+    [
+     "<=7.0.5",
+     "7.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qrp7-g66m-px24",
+   "cve_id": "CVE-2024-37151",
+   "severity": "medium",
+   "published_at": "2024-07-11T08:42:22Z",
+   "summary": "defrag: IP ID reuse can lead to policy bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qrp7-g66m-px24",
+   "ranges": [
+    [
+     ">=6.0.0,<=6.0.19",
+     "6.0.20"
+    ],
+    [
+     ">=7.0.0,<=7.0.5",
+     "7.0.6"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-xvrx-88mv-xcq5",
+   "cve_id": "CVE-2024-32867",
+   "severity": "medium",
+   "published_at": "2024-05-07T14:06:27Z",
+   "summary": "defrag: mishandling of overlaps leading to policy bypass",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-xvrx-88mv-xcq5",
+   "ranges": [
+    [
+     ">=6.0.0,>=6.0.18",
+     "6.0.19"
+    ],
+    [
+     ">=7.0.0,<=7.0.4",
+     "7.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-79vh-hpwq-3jh7",
+   "cve_id": "CVE-2024-32664",
+   "severity": "medium",
+   "published_at": "2024-05-07T14:06:38Z",
+   "summary": "base64: out of bounds write",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-79vh-hpwq-3jh7",
+   "ranges": [
+    [
+     ">=6.0.0,<=6.0.18",
+     "6.0.19"
+    ],
+    [
+     ">= 7.0.0,<=7.0.4",
+     "7.0.5"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-9jxm-qw9v-266r",
+   "cve_id": "CVE-2024-32663",
+   "severity": "high",
+   "published_at": "2024-05-07T14:06:43Z",
+   "summary": "http2: improper compressed header handling can lead to resource starvation",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-9jxm-qw9v-266r",
+   "ranges": [
+    [
+     ">=7.0.0,<=7.0.4",
+     "7.0.5"
+    ],
+    [
+     ">=6.0.0,<=6.0.18",
+     "6.0.19"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-mhhx-xw7r-r5c8",
+   "cve_id": "CVE-2024-28870",
+   "severity": "high",
+   "published_at": "2024-04-02T12:46:33Z",
+   "summary": "Excessive resource use in malformed ssh traffic parsing",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-mhhx-xw7r-r5c8",
+   "ranges": [
+    [
+     "<=6.0.16",
+     "6.0.17"
+    ],
+    [
+     ">= 7.0.0, <= 7.0.3",
+     "7.0.4"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-8583-353f-mvwc",
+   "cve_id": "CVE-2024-23835",
+   "severity": "high",
+   "published_at": "2024-02-26T10:34:55Z",
+   "summary": "pgsql: memory exhaustion on record parsing",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-8583-353f-mvwc",
+   "ranges": [
+    [
+     ">= 7.0.0, <= 7.0.2",
+     "7.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-qxj6-hr2p-mmc7",
+   "cve_id": "CVE-2024-23839",
+   "severity": "high",
+   "published_at": "2024-02-26T10:34:41Z",
+   "summary": "http: heap use after free with http.request_header keyword",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-qxj6-hr2p-mmc7",
+   "ranges": [
+    [
+     ">= 7.0.0, <= 7.0.2",
+     "7.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-gv29-5hqw-5h8c",
+   "cve_id": "CVE-2024-24568",
+   "severity": "medium",
+   "published_at": "2024-02-26T10:34:34Z",
+   "summary": "http2: header handling evasion",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-gv29-5hqw-5h8c",
+   "ranges": [
+    [
+     ">= 7.0.0, <= 7.0.2",
+     "7.0.3"
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-q33q-45cr-3cpc",
+   "cve_id": "CVE-2024-23836",
+   "severity": "high",
+   "published_at": "2024-02-26T10:34:25Z",
+   "summary": "crafted traffic can cause denial of service",
+   "html_url": "https://github.com/OISF/suricata/security/advisories/GHSA-q33q-45cr-3cpc",
+   "ranges": [
+    [
+     "<= 6.0.15",
+     "6.0.16"
+    ],
+    [
+     ">= 7.0.0, <= 7.0.2",
+     "7.0.3"
+    ]
+   ]
+  }
+ ]
+}
