@@ -1,0 +1,2 @@
+# Is there an Ethernet-level protocol in the rule header? We expect "no".
+alert ether any any -> any any (msg:"TEST Ethernet rule"; sid:9909002; rev:1;)

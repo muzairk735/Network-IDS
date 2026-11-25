@@ -32,6 +32,7 @@ def build(copies: int) -> Path:
     mixed_truth = truth_all["mixed.pcap"]["attacks"]
 
     writer = PcapWriter(str(out_path), linktype=1, sync=False)   # 1 = Ethernet
+    writer.write_header(None)   # write_packet() below does NOT write the file header itself
     total = 0
     entries = []
     for k in range(copies):

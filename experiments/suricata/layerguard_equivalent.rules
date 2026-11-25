@@ -1,0 +1,112 @@
+# LayerGuard-equivalent rules for Suricata 8.0.3
+# ===========================================================================
+# Phase 3, Task 3. Our attempt to detect LayerGuard's 12 attacks "the Suricata
+# way": signatures + `threshold`. Every number is copied from config/rules.yaml.
+#
+# Translation notes (keyword documentation: docs/research/sources.md [8]-[16]):
+#   * LayerGuard "more than N"  ->  Suricata `count N+1` (Suricata fires ON the
+#     Cth match).
+#   * `threshold: type both` = alert once when the count is reached inside the
+#     window, then at most once per window (like LayerGuard's anti-spam).
+#   * `track by_src` / `by_dst` / `by_both` = count per source IP / per
+#     destination IP / per (source, destination) pair.
+#   * Suricata's threshold counts MATCHING PACKETS, not DIFFERENT VALUES. So
+#     "more than 15 different ports" can only become "more than 15 SYN packets".
+#   * sid range 9900001-9900099 is ours (local rules). metadata lg_attack tells
+#     the evaluation script which LayerGuard attack a rule stands for.
+#
+# NOT EXPRESSIBLE (no rule here, see experiments/suricata/README.md):
+#   L2 arp_spoof, mac_flood, arp_scan: the rule header has no `arp` / Ethernet
+#   protocol and there are no MAC-address keywords. Proof: the test file
+#   experiments/suricata/tests/arp_rule_attempt.rules fails to load.
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# L3 NETWORK
+# ---------------------------------------------------------------------------
+
+# Ping sweep. LayerGuard: one source pings >10 DIFFERENT hosts in 10 s.
+# Suricata: one source sends >10 echo requests (to ANY hosts) in 10 s.
+alert icmp $HOME_NET any -> any any (msg:"LG-EQ L3 Ping sweep: >10 echo requests from one source in 10s"; itype:8; threshold: type both, track by_src, count 11, seconds 10; classtype:attempted-recon; metadata:lg_attack ping_sweep, lg_layer L3; sid:9900101; rev:1;)
+
+# ICMP flood. LayerGuard: >50 echo requests to one target in 5 s. Same in Suricata.
+alert icmp any any -> any any (msg:"LG-EQ L3 ICMP flood: >50 echo requests to one target in 5s"; itype:8; threshold: type both, track by_dst, count 51, seconds 5; classtype:attempted-dos; metadata:lg_attack icmp_flood, lg_layer L3; sid:9900102; rev:1;)
+
+# Smurf. LayerGuard: >2 pings to a broadcast address of `local_networks`
+# with the same (forged) sender in 10 s. Suricata has no "broadcast address
+# of this CIDR" function, so the addresses are written by hand.
+alert icmp any any -> [192.168.1.255,255.255.255.255] any (msg:"LG-EQ L3 Smurf: >2 echo requests to a broadcast address from one sender in 10s"; itype:8; threshold: type both, track by_src, count 3, seconds 10; classtype:attempted-dos; metadata:lg_attack smurf, lg_layer L3; sid:9900103; rev:1;)
+
+# ---------------------------------------------------------------------------
+# L4 TRANSPORT
+# ---------------------------------------------------------------------------
+
+# Port scan, version A (direct translation). LayerGuard: >15 DIFFERENT ports
+# with non-ACK TCP from one source to one target in 10 s.
+# Suricata: >15 SYN packets (any ports, repeats count) from one source to one
+# target in 10 s. A client opening many connections to ONE port looks the same.
+alert tcp any any -> $HOME_NET any (msg:"LG-EQ L4 Port scan (A): >15 SYNs from one source to one target in 10s"; tcp.flags:S,CE; threshold: type both, track by_both, count 16, seconds 10; classtype:attempted-recon; metadata:lg_attack port_scan, lg_layer L4; sid:9900201; rev:1;)
+
+# Port scan, version B (classic workaround): count the target's "connection
+# refused" answers (RST+ACK) to one client. Busy but healthy clients get few
+# refusals; a scanner gets one per closed port. Misses ports that send nothing.
+alert tcp $HOME_NET any -> any any (msg:"LG-EQ L4 Port scan (B): >15 RST/ACK refusals from one target to one client in 10s"; tcp.flags:RA,CE; threshold: type both, track by_both, count 16, seconds 10; classtype:attempted-recon; metadata:lg_attack port_scan, lg_layer L4; sid:9900202; rev:1;)
+
+# SYN flood (single source AND distributed). LayerGuard: >100 HALF-OPEN
+# connections to one IP:port in 5 s (a SYN stops counting when the client
+# sends its ACK). A rule fires on the SYN itself, before anyone knows whether
+# the handshake will finish, so Suricata can only count SYNs per target IP
+# (threshold cannot track by port).
+alert tcp any any -> $HOME_NET any (msg:"LG-EQ L4 SYN flood: >100 SYNs to one target in 5s"; tcp.flags:S,CE; flow:to_server; threshold: type both, track by_dst, count 101, seconds 5; classtype:attempted-dos; metadata:lg_attack syn_flood, lg_layer L4; sid:9900203; rev:1;)
+
+# Stealth scan. LayerGuard: >5 NULL / FIN-only / Xmas packets from one source
+# to one target in 10 s, all types counted together. Suricata: one rule per
+# type, each with its own counter.
+alert tcp any any -> $HOME_NET any (msg:"LG-EQ L4 Stealth scan: >5 NULL packets (no flags) in 10s"; tcp.flags:0; threshold: type both, track by_both, count 6, seconds 10; classtype:attempted-recon; metadata:lg_attack stealth_scan, lg_layer L4; sid:9900204; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"LG-EQ L4 Stealth scan: >5 FIN-only packets in 10s"; tcp.flags:F,CE; threshold: type both, track by_both, count 6, seconds 10; classtype:attempted-recon; metadata:lg_attack stealth_scan, lg_layer L4; sid:9900205; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"LG-EQ L4 Stealth scan: >5 Xmas (FIN+PSH+URG) packets in 10s"; tcp.flags:FPU,CE; threshold: type both, track by_both, count 6, seconds 10; classtype:attempted-recon; metadata:lg_attack stealth_scan, lg_layer L4; sid:9900206; rev:1;)
+
+# ---------------------------------------------------------------------------
+# L7 APPLICATION
+# ---------------------------------------------------------------------------
+
+# Brute force, SSH. LayerGuard: >10 new connections from one source to one
+# server's port 22 in 60 s.
+alert tcp any any -> $HOME_NET 22 (msg:"LG-EQ L7 Brute force SSH: >10 connections to port 22 in 60s"; tcp.flags:S,CE; flow:to_server; threshold: type both, track by_both, count 11, seconds 60; classtype:attempted-user; metadata:lg_attack brute_force, lg_layer L7; sid:9900301; rev:1;)
+
+# Brute force, HTTP. LayerGuard: >10 FAILED logins (POST to a login path,
+# answered 401/403) from one source in 60 s, ports 80 and 8080.
+# Suricata needs two rules joined by a flowbit: the first marks the
+# connection when the request is a login POST (and stays silent), the second
+# counts the failure answers in marked connections. The answer goes server ->
+# client, so "per attacker" is track by_dst here.
+alert http any any -> $HOME_NET [80,8080] (msg:"LG-EQ L7 login POST seen (marker, no alert)"; flow:established,to_server; http.method; content:"POST"; http.uri; pcre:"/^\/(login|wp-login\.php|admin\/login)(\?|$)/"; flowbits:set,lg.login_post; flowbits:noalert; metadata:lg_attack brute_force, lg_layer L7; sid:9900302; rev:1;)
+alert http $HOME_NET [80,8080] -> any any (msg:"LG-EQ L7 Brute force HTTP: >10 failed logins (401/403) in 60s"; flow:established,to_client; flowbits:isset,lg.login_post; http.stat_code; pcre:"/^40[13]$/"; threshold: type both, track by_dst, count 11, seconds 60; classtype:attempted-user; metadata:lg_attack brute_force, lg_layer L7; sid:9900303; rev:1;)
+
+# DNS tunneling. LayerGuard: a name is suspicious if name > 100 chars, OR a
+# label > 40 chars, OR a label of >= 30 chars has entropy > 4.3; alert if > 5
+# suspicious names from one source in 60 s, OR > 100 queries of any kind.
+# Suricata: one rule per test, each with its OWN counter of > 5. The `entropy`
+# keyword measures the WHOLE name, not one label (no per-label option).
+alert dns $HOME_NET any -> any any (msg:"LG-EQ L7 DNS tunnel: >5 names longer than 100 chars in 60s"; dns.query; bsize:>100; threshold: type both, track by_src, count 6, seconds 60; classtype:policy-violation; metadata:lg_attack dns_tunnel, lg_layer L7; sid:9900401; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"LG-EQ L7 DNS tunnel: >5 names with a label longer than 40 chars in 60s"; dns.query; pcre:"/[^.]{41,}/"; threshold: type both, track by_src, count 6, seconds 60; classtype:policy-violation; metadata:lg_attack dns_tunnel, lg_layer L7; sid:9900402; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"LG-EQ L7 DNS tunnel: >5 random-looking names (label>=30 chars, name entropy>4.3) in 60s"; dns.query; pcre:"/[^.]{30,}/"; entropy: value >4.3; threshold: type both, track by_src, count 6, seconds 60; classtype:policy-violation; metadata:lg_attack dns_tunnel, lg_layer L7; sid:9900403; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"LG-EQ L7 DNS tunnel: >100 DNS queries from one source in 60s"; dns.query; bsize:>0; threshold: type both, track by_src, count 101, seconds 60; classtype:policy-violation; metadata:lg_attack dns_tunnel, lg_layer L7; sid:9900404; rev:1;)
+
+# Web attack. LayerGuard: an HTTP request to port 80/8080 containing one of
+# the rules.yaml patterns after URL-decoding + lower-casing + squeezing
+# spaces. Suricata: the same three steps as transforms on the http.uri
+# buffer. `alert http` uses protocol detection, so ANY port works (we keep
+# that advantage instead of copying LayerGuard's port list).
+# One rule per pattern, at most 1 alert per pattern per source per 60 s.
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack SQLi: ' or 1=1"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"' or 1=1"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900501; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack SQLi: ' or '1'='1"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"' or '1'='1"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900502; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack SQLi: union select"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"union select"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900503; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack SQLi: '--"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"'--"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900504; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack SQLi: ' --"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"' --"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900505; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack SQLi: '; drop table"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"'|3b| drop table"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900506; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack SQLi: sleep("; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"sleep("; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900507; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack XSS: <script"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"<script"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900508; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack XSS: javascript:"; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"javascript|3a|"; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900509; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack XSS: onerror="; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"onerror="; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900510; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LG-EQ L7 Web attack XSS: onload="; flow:established,to_server; http.uri; url_decode; to_lowercase; compress_whitespace; content:"onload="; threshold: type limit, track by_src, count 1, seconds 60; classtype:web-application-attack; metadata:lg_attack web_attack, lg_layer L7; sid:9900511; rev:1;)

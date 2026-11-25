@@ -1,0 +1,3 @@
+# Can Suricata 8.0.3 load a rule for ARP / Ethernet? We expect "no".
+# Each rule is tested on its own with:  suricata -T -S <this file> ...
+alert arp any any -> any any (msg:"TEST ARP rule"; sid:9909001; rev:1;)
