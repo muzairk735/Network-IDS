@@ -29,3 +29,12 @@ data/pcaps/*.pcap
 
 # Dashboard log written by the demo
 data/*.log
+
+# Phase 3: generated / downloaded recordings (rebuild with the scripts, see docs/research)
+data/pcaps/evasion/
+data/pcaps/large/
+data/pcaps/external/
+# Phase 3: Suricata rules download, logs and per-run scratch output (large, regenerated)
+experiments/suricata/data/
+results/raw/
+results/runs/

@@ -1,0 +1,192 @@
+{
+  "e1_slow_port_scan.pcap": {
+    "title": "Slow port scan",
+    "packets": 14441,
+    "attacks": [
+      {
+        "attack": "port_scan",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.70",
+        "attacker_mac": "de:ad:be:ef:00:70",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610015.0,
+        "end": 1793610483.0,
+        "description": "slow SYN scan: 40 ports, one every 12 s",
+        "evasion": "slow scan (below the time-window threshold)",
+        "ports_scanned": 40,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:08:03+00:00"
+      }
+    ]
+  },
+  "e2_frag_port_scan.pcap": {
+    "title": "Fragmented port scan",
+    "packets": 4674,
+    "attacks": [
+      {
+        "attack": "port_scan",
+        "layer": "L4 Transport",
+        "attacker_ip": "192.168.1.70",
+        "attacker_mac": "de:ad:be:ef:00:70",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10",
+        "start": 1793610015.0,
+        "end": 1793610016.999998,
+        "description": "SYN scan of ports 1-200, every SYN in 8-byte IP fragments (nmap -f)",
+        "evasion": "IP fragmentation",
+        "ports_scanned": 200,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:16.999998+00:00"
+      }
+    ]
+  },
+  "e3_frag_web_attack.pcap": {
+    "title": "Web attack in IP fragments",
+    "packets": 4184,
+    "attacks": [
+      {
+        "attack": "web_attack",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.93",
+        "attacker_mac": "de:ad:be:ef:00:93",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610024.009999,
+        "description": "4 SQLi/XSS requests, each in 24-byte IP fragments",
+        "evasion": "IP fragmentation",
+        "requests": 4,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:24.009999+00:00"
+      }
+    ]
+  },
+  "e4_mixed_case_web.pcap": {
+    "title": "Web attack, mixed case + encoding",
+    "packets": 3902,
+    "attacks": [
+      {
+        "attack": "web_attack",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.93",
+        "attacker_mac": "de:ad:be:ef:00:93",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610027.009999,
+        "description": "5 SQLi/XSS requests in mixed case, URL-encoded",
+        "evasion": "mixed case + URL encoding",
+        "requests": 5,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:27.009999+00:00"
+      }
+    ]
+  },
+  "e5_double_encoded_web.pcap": {
+    "title": "Web attack, double URL-encoded",
+    "packets": 4208,
+    "attacks": [
+      {
+        "attack": "web_attack",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.93",
+        "attacker_mac": "de:ad:be:ef:00:93",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610024.009999,
+        "description": "4 SQLi/XSS requests, URL-encoded twice",
+        "evasion": "double URL encoding",
+        "requests": 4,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:24.009999+00:00"
+      }
+    ]
+  },
+  "e6_split_segment_web.pcap": {
+    "title": "Web attack in 8-byte TCP segments",
+    "packets": 4340,
+    "attacks": [
+      {
+        "attack": "web_attack",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.93",
+        "attacker_mac": "de:ad:be:ef:00:93",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610024.037997,
+        "description": "4 SQLi/XSS requests, each split into 8-byte TCP segments",
+        "evasion": "TCP segmentation",
+        "requests": 4,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:24.037997+00:00"
+      }
+    ]
+  },
+  "e7_low_slow_dns_tunnel.pcap": {
+    "title": "Low-and-slow DNS tunnel",
+    "packets": 18156,
+    "attacks": [
+      {
+        "attack": "dns_tunnel",
+        "layer": "L7 Application",
+        "attacker_ip": "192.168.1.92",
+        "attacker_mac": "de:ad:be:ef:00:92",
+        "attacker_seen_as": "ip",
+        "target": "192.168.1.1",
+        "start": 1793610015.0,
+        "end": 1793610603.0,
+        "description": "50 DNS queries with ~60-character random names, 5 per minute",
+        "evasion": "low and slow (short names, low rate)",
+        "queries": 50,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:10:03+00:00"
+      }
+    ]
+  },
+  "e8_many_source_syn_flood.pcap": {
+    "title": "SYN flood, 400 sources x 3",
+    "packets": 6534,
+    "attacks": [
+      {
+        "attack": "syn_flood",
+        "layer": "L4 Transport",
+        "attacker_ip": null,
+        "attacker_mac": null,
+        "attacker_seen_as": "unknown",
+        "target": "192.168.1.10:80",
+        "start": 1793610015.0,
+        "end": 1793610019.999924,
+        "description": "SYN flood: 1200 SYNs from 400 forged sources (3 each) in 5 s",
+        "evasion": "many sources, each below a per-source limit",
+        "syn_count": 1200,
+        "sources": 400,
+        "start_iso": "2026-11-02T09:00:15+00:00",
+        "end_iso": "2026-11-02T09:00:19.999924+00:00"
+      }
+    ]
+  },
+  "e9_arp_spoof_attacker_first.pcap": {
+    "title": "ARP spoof already running at IDS start",
+    "packets": 4104,
+    "attacks": [
+      {
+        "attack": "arp_spoof",
+        "layer": "L2 Data Link",
+        "attacker_ip": null,
+        "attacker_mac": "de:ad:be:ef:00:66",
+        "attacker_seen_as": "mac",
+        "target": "192.168.1.1",
+        "start": 1793610000.001,
+        "end": 1793610030.001,
+        "description": "de:ad:be:ef:00:66 claims to be the router 192.168.1.1, starting before the router's first ARP message",
+        "evasion": "attack already running when the IDS starts",
+        "real_mac": "02:00:00:00:00:01",
+        "start_iso": "2026-11-02T09:00:00.001000+00:00",
+        "end_iso": "2026-11-02T09:00:30.001000+00:00"
+      }
+    ]
+  }
+}
