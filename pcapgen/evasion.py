@@ -133,12 +133,11 @@ def slow_port_scan(tr, start):
     sport = tr.ephemeral_port()
     t = start
     for port in ports:
-        tr.syn_only(scanner, target, sport, port, t)
+        seq = tr.syn_only(scanner, target, sport, port, t)
+        tr.answer_syn(target, scanner, sport, port, seq, t + 0.0004, port in open_ports)
         if port in open_ports:
-            tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="SA"), t + 0.0004)
-            tr.ip_packet(scanner, target, TCP(sport=sport, dport=port, flags="R"), t + 0.0008)
-        else:
-            tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="RA"), t + 0.0004)
+            tr.ip_packet(scanner, target, TCP(sport=sport, dport=port, flags="R", seq=seq + 1),
+                         t + 0.0008)
         last = t
         t += 12.0
     return [truth(PORT_SCAN, scanner, target.ip, start, last,
@@ -160,15 +159,14 @@ def fragmented_port_scan(tr, start):
     sport = tr.ephemeral_port()
     t = start
     for port in range(1, 201):
-        add_fragmented(tr, scanner, target,
-                       TCP(sport=sport, dport=port, flags="S", seq=tr.rng.randint(0, 2**31)),
+        seq = tr.rng.randint(0, 2**31)
+        add_fragmented(tr, scanner, target, TCP(sport=sport, dport=port, flags="S", seq=seq),
                        t, fragsize=8)
+        tr.answer_syn(target, scanner, sport, port, seq, t + 0.0006, port in open_ports)
         if port in open_ports:
-            tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="SA"), t + 0.0006)
-            add_fragmented(tr, scanner, target, TCP(sport=sport, dport=port, flags="R"),
+            add_fragmented(tr, scanner, target,
+                           TCP(sport=sport, dport=port, flags="R", seq=seq + 1),
                            t + 0.0009, fragsize=8)
-        else:
-            tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="RA"), t + 0.0006)
         t += 0.01
     return [truth(PORT_SCAN, scanner, target.ip, start, t,
                   "SYN scan of ports 1-200, every SYN in 8-byte IP fragments (nmap -f)",
@@ -300,10 +298,12 @@ def many_source_syn_flood(tr, start):
     t = start
     for src_ip in plan:
         sport = tr.ephemeral_port()
+        seq = tr.rng.randint(0, 2**31)
         tr.add(Ether(src=ROUTER.mac, dst=target.mac) / IP(src=src_ip, dst=target.ip) /
-               TCP(sport=sport, dport=dport, flags="S", seq=tr.rng.randint(0, 2**31)), t)
+               TCP(sport=sport, dport=dport, flags="S", seq=seq), t)
         tr.add(Ether(src=target.mac, dst=ROUTER.mac) / IP(src=target.ip, dst=src_ip) /
-               TCP(sport=dport, dport=sport, flags="SA"), t + 0.0003)
+               TCP(sport=dport, dport=sport, flags="SA", seq=tr.rng.randint(0, 2**31),
+                   ack=seq + 1), t + 0.0003)
         t += 5.0 / len(plan)
     return [truth(SYN_FLOOD, None, f"{target.ip}:{dport}", start, t,
                   f"SYN flood: {len(plan)} SYNs from {len(senders)} forged sources (3 each) in 5 s",

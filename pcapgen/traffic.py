@@ -145,10 +145,26 @@ class Traffic:
         c2s("A")
         return t
 
-    def syn_only(self, src: Host, dst: Host, sport: int, dport: int, t: float):
-        """Just a SYN, the first step of a handshake, with nothing after it."""
-        self.ip_packet(src, dst, TCP(sport=sport, dport=dport, flags="S",
-                                     seq=self.rng.randint(0, 2**31)), t)
+    def syn_only(self, src: Host, dst: Host, sport: int, dport: int, t: float) -> int:
+        """Just a SYN, the first step of a handshake, with nothing after it.
+        Returns the SYN's sequence number (the answer must acknowledge it)."""
+        seq = self.rng.randint(0, 2**31)
+        self.ip_packet(src, dst, TCP(sport=sport, dport=dport, flags="S", seq=seq), t)
+        return seq
+
+    def answer_syn(self, server: Host, client: Host, sport: int, dport: int,
+                   syn_seq: int, t: float, port_open: bool):
+        """The server's correct answer to a SYN (as RFC 793 requires, both answers
+        acknowledge the SYN: ack = its sequence number + 1).
+          open port   -> SYN/ACK with the server's own random sequence number
+          closed port -> RST/ACK ("connection refused")
+        `sport` is the client's port, `dport` the server's."""
+        if port_open:
+            layer = TCP(sport=dport, dport=sport, flags="SA",
+                        seq=self.rng.randint(0, 2**31), ack=syn_seq + 1)
+        else:
+            layer = TCP(sport=dport, dport=sport, flags="RA", seq=0, ack=syn_seq + 1)
+        self.ip_packet(server, client, layer, t)
 
     def save(self, path):
         self.packets.sort(key=lambda p: float(p.time))

@@ -519,11 +519,11 @@
         "attacker_seen_as": "ip",
         "target": "192.168.1.10:80",
         "start": 1793610395.0,
-        "end": 1793610410.012237,
+        "end": 1793610410.013767,
         "description": "6 HTTP requests with SQL injection and XSS patterns",
         "requests": 6,
         "start_iso": "2026-11-02T09:06:35+00:00",
-        "end_iso": "2026-11-02T09:06:50.012237+00:00"
+        "end_iso": "2026-11-02T09:06:50.013767+00:00"
       }
     ]
   }

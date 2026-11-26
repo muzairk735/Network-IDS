@@ -1,0 +1,32 @@
+This is Suricata version 8.0.3 RELEASE
+
+=== our LayerGuard-equivalent rules
+$ suricata -T -c /etc/suricata/suricata.yaml -S experiments/suricata/layerguard_equivalent.rules -l <tmp> --set unix-command.enabled=no
+Info: detect: 1 rule files processed. 27 rules successfully loaded, 0 rules failed, 0 rules skipped
+Notice: suricata: Configuration provided was successfully loaded. Exiting.
+exit code: 0
+
+=== an ARP rule
+$ suricata -T -c /etc/suricata/suricata.yaml -S experiments/suricata/tests/arp_rule_attempt.rules -l <tmp> --set unix-command.enabled=no
+Error: detect-parse: protocol "arp" cannot be used in a signature.  Either detection for this protocol is not yet supported OR detection has been disabled for protocol through the yaml option app-layer.protocols.arp.detection-enabled
+Error: detect: error parsing signature "alert arp any any -> any any (msg:"TEST ARP rule"; sid:9909001; rev:1;)" from file experiments/suricata/tests/arp_rule_attempt.rules at line 3
+Warning: detect: 1 rule files specified, but no rules were loaded!
+Error: suricata: Loading signatures failed.
+exit code: 1
+
+=== an ARP rule, with the ARP 'detection' switches the error message mentions turned on
+$ suricata -T -c /etc/suricata/suricata.yaml -S experiments/suricata/tests/arp_rule_attempt.rules --set app-layer.protocols.arp.enabled=yes --set app-layer.protocols.arp.detection-enabled=yes -l <tmp> --set unix-command.enabled=no
+Error: detect-parse: protocol "arp" cannot be used in a signature.  Either detection for this protocol is not yet supported OR detection has been disabled for protocol through the yaml option app-layer.protocols.arp.detection-enabled
+Error: detect: error parsing signature "alert arp any any -> any any (msg:"TEST ARP rule"; sid:9909001; rev:1;)" from file experiments/suricata/tests/arp_rule_attempt.rules at line 3
+Warning: detect: 1 rule files specified, but no rules were loaded!
+Error: suricata: Loading signatures failed.
+exit code: 1
+
+=== an Ethernet rule
+$ suricata -T -c /etc/suricata/suricata.yaml -S experiments/suricata/tests/ether_rule_attempt.rules -l <tmp> --set unix-command.enabled=no
+Error: detect-parse: protocol "ether" cannot be used in a signature.  Either detection for this protocol is not yet supported OR detection has been disabled for protocol through the yaml option app-layer.protocols.ether.detection-enabled
+Error: detect: error parsing signature "alert ether any any -> any any (msg:"TEST Ethernet rule"; sid:9909002; rev:1;)" from file experiments/suricata/tests/ether_rule_attempt.rules at line 2
+Warning: detect: 1 rule files specified, but no rules were loaded!
+Error: suricata: Loading signatures failed.
+exit code: 1
+

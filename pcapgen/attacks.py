@@ -85,12 +85,11 @@ def port_scan(tr, start: float):
     sport = tr.ephemeral_port()      # nmap reuses one source port
     t = start
     for port in ports:
-        tr.syn_only(scanner, target, sport, port, t)
-        if port in open_ports:
-            tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="SA"), t + 0.0004)
-            tr.ip_packet(scanner, target, TCP(sport=sport, dport=port, flags="R"), t + 0.0008)
-        else:
-            tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="RA"), t + 0.0004)
+        seq = tr.syn_only(scanner, target, sport, port, t)
+        tr.answer_syn(target, scanner, sport, port, seq, t + 0.0004, port in open_ports)
+        if port in open_ports:       # the scanner hangs up at once
+            tr.ip_packet(scanner, target, TCP(sport=sport, dport=port, flags="R", seq=seq + 1),
+                         t + 0.0008)
         t += 0.005                   # 200 probes per second
     return [truth(PORT_SCAN, scanner, target.ip, start, t,
                   f"SYN scan of ports 1-1000 on {target.ip}", ports_scanned=len(ports))]
@@ -107,8 +106,8 @@ def syn_flood(tr, start: float):
     count = 1500
     for _ in range(count):
         sport = tr.ephemeral_port()
-        tr.syn_only(flooder, target, sport, dport, t)
-        tr.ip_packet(target, flooder, TCP(sport=dport, dport=sport, flags="SA"), t + 0.0003)
+        seq = tr.syn_only(flooder, target, sport, dport, t)
+        tr.answer_syn(target, flooder, sport, dport, seq, t + 0.0003, port_open=True)
         t += 5.0 / count
     return [truth(SYN_FLOOD, flooder, f"{target.ip}:{dport}", start, t,
                   f"{count} half-open connections to {target.ip}:{dport} in 5 s",
@@ -267,10 +266,12 @@ def syn_flood_distributed(tr, start: float):
     for src_ip in plan:
         sport = tr.ephemeral_port()
         # spoofed senders are "on the internet", so frames come in via the router
+        seq = tr.rng.randint(0, 2**31)
         tr.add(Ether(src=ROUTER.mac, dst=target.mac) / IP(src=src_ip, dst=target.ip) /
-               TCP(sport=sport, dport=dport, flags="S", seq=tr.rng.randint(0, 2**31)), t)
+               TCP(sport=sport, dport=dport, flags="S", seq=seq), t)
         tr.add(Ether(src=target.mac, dst=ROUTER.mac) / IP(src=target.ip, dst=src_ip) /
-               TCP(sport=dport, dport=sport, flags="SA"), t + 0.0003)
+               TCP(sport=dport, dport=sport, flags="SA", seq=tr.rng.randint(0, 2**31),
+                   ack=seq + 1), t + 0.0003)
         t += 5.0 / len(plan)
     return [truth(SYN_FLOOD, None, f"{target.ip}:{dport}", start, t,
                   f"distributed SYN flood: {len(plan)} half-open connections to "
@@ -291,8 +292,10 @@ def stealth_scan(tr, start: float):
         for port in range(1, 31):
             tr.ip_packet(scanner, target, TCP(sport=sport, dport=port, flags=flags), t)
             if port not in open_ports:
-                tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="RA"),
-                             t + 0.0004)
+                # RFC 793: a RST answering a segment without ACK acknowledges
+                # its sequence number + its length (a FIN counts as 1)
+                tr.ip_packet(target, scanner, TCP(sport=port, dport=sport, flags="RA", seq=0,
+                                                  ack=1 if "F" in flags else 0), t + 0.0004)
             t += 0.05
     return [
         truth(STEALTH_SCAN, scanner, target.ip, start, t,

@@ -173,8 +173,8 @@ def add_normal_traffic(tr, start: float, duration: float):
     #    a connection to a closed port is refused with RST ...
     t = start + duration * 0.35
     sport = tr.ephemeral_port()
-    tr.syn_only(CLIENTS[4], SERVER, sport, 8443, t)
-    tr.ip_packet(SERVER, CLIENTS[4], TCP(sport=8443, dport=sport, flags="RA"), t + 0.001)
+    seq = tr.syn_only(CLIENTS[4], SERVER, sport, 8443, t)
+    tr.answer_syn(SERVER, CLIENTS[4], sport, 8443, seq, t + 0.001, port_open=False)
     #    ... and an offline server never answers (the client retries the same SYN)
     sport = tr.ephemeral_port()
     for retry_delay in (0, 1, 3):
