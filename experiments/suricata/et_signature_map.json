@@ -1,0 +1,160 @@
+{
+ "_about": "Hand-made map from Suricata/ET signature IDs that fired in our runs to LayerGuard attack names (used by experiments/evaluate.py). Policy: a signature gets an attack name ONLY if its message and its rule text describe that attack type. Signatures that report a protocol oddity or a single packet get lg_attack null: they can still make an attack 'Partial' (right attacker, other label), never 'Detected'. Built on 26 Nov 2026 from every signature ID found in results/runs/*/*/suricata_*/eve.json, after reading each rule in experiments/suricata/data/rules/suricata.rules (ET Open 11342).",
+ "signatures": {
+  "2001219": {
+   "msg": "ET SCAN Potential SSH Scan",
+   "lg_attack": "brute_force",
+   "reason": "counts SYNs to port 22 per source (threshold count 5 / 120 s): the same idea as LayerGuard's SSH brute-force rule (>10 connections to 22 in 60 s)"
+  },
+  "2003068": {
+   "msg": "ET SCAN Potential SSH Scan OUTBOUND",
+   "lg_attack": "brute_force",
+   "reason": "same rule as 2001219 for $HOME_NET -> $EXTERNAL_NET; fires only when EXTERNAL_NET=any"
+  },
+  "2006546": {
+   "msg": "ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack",
+   "lg_attack": "brute_force",
+   "reason": "message says brute force; matches the 'libssh' client banner >5 times in 30 s per source (a tool fingerprint our generator happens to use)"
+  },
+  "2008538": {
+   "msg": "ET SCAN Sqlmap SQL Injection Scan",
+   "lg_attack": "web_attack",
+   "reason": "names SQL injection; but it only matches a User-Agent starting with 'sqlmap' (our generator sends 'sqlmap-like-test'), i.e. a tool fingerprint, not the attack content"
+  },
+  "2010963": {
+   "msg": "ET WEB_SERVER SELECT USER SQL Injection Attempt in URI",
+   "lg_attack": "web_attack",
+   "reason": "SQL injection pattern in the URI"
+  },
+  "2009714": {
+   "msg": "ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt",
+   "lg_attack": "web_attack",
+   "reason": "'</script>' in the URI = XSS"
+  },
+  "2010935": {
+   "msg": "ET SCAN Suspicious inbound to MSSQL port 1433",
+   "lg_attack": null,
+   "reason": "'threshold type limit' = alerts on a SINGLE SYN to the port (max 5 alerts / 60 s); one port is not a port scan"
+  },
+  "2010936": {
+   "msg": "ET SCAN Suspicious inbound to Oracle SQL port 1521",
+   "lg_attack": null,
+   "reason": "as 2010935"
+  },
+  "2010937": {
+   "msg": "ET SCAN Suspicious inbound to mySQL port 3306",
+   "lg_attack": null,
+   "reason": "as 2010935"
+  },
+  "2010939": {
+   "msg": "ET SCAN Suspicious inbound to PostgreSQL port 5432",
+   "lg_attack": null,
+   "reason": "as 2010935"
+  },
+  "2210004": {
+   "msg": "SURICATA STREAM 3way handshake SYNACK resend with different ack",
+   "lg_attack": null,
+   "reason": "TCP protocol oddity; in our SYN flood a side effect of randomly repeated source ports"
+  },
+  "2210008": {
+   "msg": "SURICATA STREAM 3way handshake SYN resend different seq on SYN recv",
+   "lg_attack": null,
+   "reason": "as 2210004"
+  },
+  "2200025": {
+   "msg": "SURICATA ICMPv4 unknown code",
+   "lg_attack": null,
+   "reason": "decoder event; nmap's OS-detection probes use an unusual ICMP code, but the message does not say scan"
+  },
+  "2260002": {
+   "msg": "SURICATA Applayer Detect protocol only one direction",
+   "lg_attack": null,
+   "reason": "app-layer protocol detection event"
+  },
+  "2230002": {
+   "msg": "SURICATA TLS invalid record type",
+   "lg_attack": null,
+   "reason": "protocol event (our synthetic 'TLS' is random bytes)"
+  },
+  "2200073": {
+   "msg": "SURICATA IPv4 invalid checksum",
+   "lg_attack": null,
+   "reason": "decoder event"
+  },
+  "2002910": {
+   "msg": "ET SCAN Potential VNC Scan 5800-5820",
+   "lg_attack": "port_scan",
+   "reason": "counts SYNs to the port RANGE 5800-5820 per source (>5 in 60 s): a small port scan rule"
+  },
+  "2018489": {
+   "msg": "ET SCAN NMAP OS Detection Probe",
+   "lg_attack": "port_scan",
+   "reason": "recognises one of nmap's OS-detection UDP probes (a tool fingerprint); nmap -O always scans ports too, and the answer key's attack is port_scan"
+  },
+  "2101411": {
+   "msg": "GPL SNMP public access udp",
+   "lg_attack": null,
+   "reason": "policy/info: SNMP with community 'public'"
+  },
+  "2001595": {
+   "msg": "ET CHAT Skype VOIP Checking Version (Startup)",
+   "lg_attack": null,
+   "reason": "policy: application in use"
+  },
+  "2002157": {
+   "msg": "ET CHAT Skype User-Agent detected",
+   "lg_attack": null,
+   "reason": "policy: application in use"
+  },
+  "2012648": {
+   "msg": "ET FILE_SHARING Dropbox Client Broadcasting",
+   "lg_attack": null,
+   "reason": "policy: application in use"
+  },
+  "2101990": {
+   "msg": "GPL CHAT MSN user search",
+   "lg_attack": null,
+   "reason": "policy: application in use"
+  },
+  "2210020": {
+   "msg": "SURICATA STREAM ESTABLISHED packet out of window",
+   "lg_attack": null,
+   "reason": "protocol event"
+  },
+  "2210029": {
+   "msg": "SURICATA STREAM ESTABLISHED invalid ack",
+   "lg_attack": null,
+   "reason": "protocol event"
+  },
+  "2210030": {
+   "msg": "SURICATA STREAM FIN invalid ack",
+   "lg_attack": null,
+   "reason": "protocol event"
+  },
+  "2210038": {
+   "msg": "SURICATA STREAM FIN out of window",
+   "lg_attack": null,
+   "reason": "protocol event"
+  },
+  "2210045": {
+   "msg": "SURICATA STREAM Packet with invalid ack",
+   "lg_attack": null,
+   "reason": "protocol event"
+  },
+  "2221010": {
+   "msg": "SURICATA HTTP unable to match response to request",
+   "lg_attack": null,
+   "reason": "protocol event"
+  },
+  "2221036": {
+   "msg": "SURICATA HTTP Response excessive header repetition",
+   "lg_attack": null,
+   "reason": "protocol event"
+  },
+  "2221055": {
+   "msg": "SURICATA HTTP request missing protocol",
+   "lg_attack": null,
+   "reason": "protocol event"
+  }
+ }
+}

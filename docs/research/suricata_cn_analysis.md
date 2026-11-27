@@ -85,8 +85,12 @@ cannot *alert* on ARP.**
 * Consequence: ARP spoofing, ARP scanning and MAC flooding cannot be written as Suricata
   rules. One could export the ARP log to another program and do the detection there, which
   is exactly what LayerGuard does internally.
-* We test this in Task 3 by trying to load an `alert arp ...` rule (see
-  `experiments/suricata/README.md` and `results/summary.md`).
+* We tested this in Task 3 **(our experiment)**: `suricata -T` rejects `alert arp ...` with
+  *protocol "arp" cannot be used in a signature* (and the same for `ether`), even with
+  `app-layer.protocols.arp.detection-enabled=yes` (`experiments/suricata/tests/validation_output.txt`).
+  With the EVE ARP log switched on, Suricata logged both "192.168.1.1 is-at" answers of an ARP
+  spoofing attack (attacker's MAC 16×, router's MAC 14×) and raised no alert
+  (`experiments/suricata/tests/arp_logging_output.txt`).
 
 For comparison: **Snort 3** has an `arp_spoof` inspector ("detect ARP attacks and anomalies")
 that compares ARP packets against configured IP/MAC pairs and has a rule for "attempted ARP
@@ -150,8 +154,11 @@ express.
 LayerGuard has **neither** defragmentation nor stream reassembly: every packet is judged
 alone. Our own test (Scapy, before writing any experiment) showed that when a SYN is cut
 into 8-byte fragments, Scapy does not even recognise the first fragment as TCP, so LayerGuard
-sees no TCP packet at all **(our experiment: evasion test E2)**. Results for E2, E3 and E6
-are in `results/summary.md`.
+sees no TCP packet at all **(our experiment: evasion test E2)**. Measured result
+**(our experiment, Task 5)**: LayerGuard missed the fragmented port scan (E2), the web attack in
+IP fragments (E3) and the web attack in 8-byte TCP segments (E6); Suricata with our rules
+detected all three, because it reassembles fragments and streams before matching. Details:
+`results/summary.md`, `docs/research/findings.md`.
 
 ---
 
@@ -206,8 +213,10 @@ would be invisible to it.
   a flow on the same queue, otherwise packet order becomes unpredictable [24].
 * **LayerGuard** is single-threaded Python: every packet is decoded by Scapy into Python
   objects and passed through 12 detectors in turn (`layerguard/engine.py`). This is simple
-  and explainable, but much slower; our measured numbers are in `results/summary.md`
-  **(our experiment, Task 4)**.
+  and explainable, but much slower **(our experiment, Task 4)**: 262,700 packets took
+  LayerGuard 46.4 s (median of 5) and Suricata 17.0–19.5 s *including* about 15 s of
+  start-up; Suricata used about 10 times more memory (644–668 MB vs 65 MB). Details:
+  `results/summary.md`.
 
 Why Suricata is faster, in short: compiled code instead of an interpreter, many CPU cores at
 once, kernel-level capture (AF_PACKET rings, AF_XDP, DPDK), and a multi-pattern matcher that

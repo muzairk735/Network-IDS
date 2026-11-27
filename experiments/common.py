@@ -4,6 +4,12 @@ The three configurations compared (Task 4):
     layerguard          LayerGuard with config/rules.yaml
     suricata_default    Suricata 8.0.3 + the standard ruleset (ET Open via suricata-update)
     suricata_tuned      the same + our experiments/suricata/layerguard_equivalent.rules
+
+Extra sensitivity check (not one of the three main configurations):
+    suricata_default_extany   default ET Open, but EXTERNAL_NET set to "any". Our synthetic
+                              attackers use 192.168.1.x, which the packaged yaml counts as
+                              HOME_NET, so ET rules written "$EXTERNAL_NET -> $HOME_NET" can
+                              never match them. This run shows how much that matters.
 """
 import json
 import shutil
@@ -25,7 +31,9 @@ TIME = Path("/usr/bin/time")
 
 CONFIGS = ["layerguard", "suricata_default", "suricata_tuned"]
 CONFIG_LABELS = {"layerguard": "LayerGuard", "suricata_default": "Suricata (default ET Open)",
-                 "suricata_tuned": "Suricata (ET Open + our rules)"}
+                 "suricata_tuned": "Suricata (ET Open + our rules)",
+                 "suricata_default_extany": "Suricata (default ET Open, EXTERNAL_NET=any)"}
+EXTRA_CONFIGS = ["suricata_default_extany"]
 
 
 def load_json(path):
@@ -71,14 +79,17 @@ def layerguard_command(pcap: Path, out_dir: Path):
 
 
 def suricata_command(config: str, pcap: Path, out_dir: Path):
-    rules = ET_RULES if config == "suricata_default" else TUNED_RULES
+    rules = TUNED_RULES if config == "suricata_tuned" else ET_RULES
+    extra = []
+    if config == "suricata_default_extany":
+        extra = ["--set", "vars.address-groups.EXTERNAL_NET=any"]
     return [shutil.which("suricata") or "suricata",
             "-c", str(SURICATA_YAML),
             "-r", str(pcap),
             "-l", str(out_dir),
             "-S", str(rules),
             # no control socket (it would try to create a file under /var/run)
-            "--set", "unix-command.enabled=no"]
+            "--set", "unix-command.enabled=no"] + extra
 
 
 def command_for(config: str, pcap: Path, out_dir: Path):

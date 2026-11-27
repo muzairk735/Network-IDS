@@ -188,7 +188,11 @@ to invalid TCP timestamp handling", "tcp: generic detection bypass using TCP urg
 padded headers can bypass header inspection" [28] (count produced by
 `experiments/advisories_summary.py` from the saved snapshot).
 
-Our own evasion results (Task 5) are in `results/summary.md`.
+Our own evasion results **(our experiment, Task 5)**: of 9 evasion tests, Suricata with ET Open
+alone detected none (one Partial); Suricata with our rules detected 6 (fragmentation,
+TCP segmentation, double URL-encoding, mixed case, many-source SYN flood) and missed the slow
+port scan and the low-and-slow DNS tunnel, which also beat LayerGuard (2 Detected). Details:
+`results/summary.md`, `docs/research/findings.md`.
 
 ---
 
@@ -207,12 +211,16 @@ Our own evasion results (Task 5) are in `results/summary.md`.
   single well-crafted exploit packet.
 * **False positives.** A false positive (false alarm) is an alert on harmless traffic. Large
   rulesets match many harmless things (policy/info rules); every network needs tuning. We
-  measured false alarms on our normal traffic and on public captures (Task 4/6,
-  `results/summary.md`).
+  measured false alarms **(our experiment, Task 4/6)**: on 300 s of normal synthetic traffic
+  ET Open gave 0, ET Open + our rules gave 5 (all from our port-scan rule, which can only count
+  packets); on the real, unlabelled smallFlows capture ET Open gave 107 alerts, mostly
+  protocol-anomaly and policy rules (`results/summary.md`).
 * **Tuning effort.** Rules use `$HOME_NET`/`$EXTERNAL_NET` and port variables that must
   describe the real network [8]; host-os-policy and libhtp personalities must match the real
   servers [7]; noisy rules must be disabled with `disable.conf` [20]. Our own setup effort is
-  recorded in `results/summary.md` (Task 4).
+  recorded in `results/summary.md` (Task 4). One example **(our experiment)**: the packaged
+  `HOME_NET` contains all private address ranges, so an attacker inside our 192.168.1.0/24 LAN
+  is "home", and the 12,054 enabled ET rules written `$EXTERNAL_NET -> ...` can never match it.
 * **Resource exhaustion.** Flow, stream and defrag tables have memory caps; an attacker who
   fills them pushes Suricata into emergency mode or into exception policies [7][23].
 

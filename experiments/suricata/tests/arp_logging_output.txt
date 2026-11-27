@@ -1,0 +1,25 @@
+# Suricata 8.0.3 can LOG ARP but not ALERT on it (run on 2026-11-26)
+# Config: /etc/suricata/suricata.yaml with only one change: eve-log types -> arp: enabled: yes
+#   (line 340; default 'enabled: no  # Many events can be logged. Disabled by default')
+# Command: suricata -c suricata_arp.yaml -r data/pcaps/arp_spoof.pcap -l out -S experiments/suricata/layerguard_equivalent.rules --set unix-command.enabled=no
+# exit code: 0
+
+ARP records in eve.json: 113
+Alerts in eve.json: 6  (signatures below; none is about ARP)
+      5    [9900201] LG-EQ L4 Port scan (A): >15 SYNs from one source to one target in 10s
+      1    [9900203] LG-EQ L4 SYN flood: >100 SYNs to one target in 5s
+
+ARP replies grouped by 'IP is-at MAC' (count):
+     16 192.168.1.20 is-at de:ad:be:ef:00:66
+     16 192.168.1.1 is-at de:ad:be:ef:00:66
+     14 192.168.1.1 is-at 02:00:00:00:00:01
+      8 192.168.1.10 is-at 02:00:00:00:00:10
+      3 192.168.1.22 is-at 02:00:00:00:00:22
+      3 192.168.1.21 is-at 02:00:00:00:00:21
+      3 192.168.1.20 is-at 02:00:00:00:00:20
+      2 192.168.1.24 is-at 02:00:00:00:00:24
+      2 192.168.1.23 is-at 02:00:00:00:00:23
+      1 192.168.1.31 is-at 02:00:00:00:00:31
+
+Example records (one per line, as written by Suricata):
+{"timestamp":"2026-11-02T14:00:00.030500+0500","pcap_cnt":6,"event_type":"arp","pkt_src":"wire/pcap","arp":{"hw_type":"ethernet","proto_type":"ipv4","opcode":"reply","src_mac":"02:00:00:00:00:01","src_ip":"192.168.1.1","dest_mac":"02:00:00:00:00:22","dest_ip":"192.168.1.22"}}

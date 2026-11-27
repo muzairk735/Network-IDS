@@ -1,0 +1,3 @@
+external dhcp.pcap                          layerguard            0 alerts  median 0.15 s  52 MB  ok
+external dhcp.pcap                          suricata_default      2 alerts  median 14.97 s  580 MB  ok
+external dhcp.pcap                          suricata_tuned        2 alerts  median 15.15 s  595 MB  ok
