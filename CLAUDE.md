@@ -3,7 +3,7 @@
 ## What this project is
 LayerGuard is a simple, **rule-based Network Intrusion Detection System (IDS)** built by a
 team of 5 university students (3rd semester, BS Computer Science) for two courses:
-Computer Networks and Information Security. **Deadline: 1 December 2026.** Keep things simple
+Computer Networks and Information Security. **Deadline: 6 December 2026.** Keep things simple
 and working rather than ambitious.
 
 An IDS watches network packets and raises **alerts** when it sees signs of an attack.
@@ -32,9 +32,10 @@ Layer names (layerguard/layers.py): "L2 Data Link", "L3 Network", "L4 Transport"
 
 A stealth scan of >15 ports also (correctly) raises a port scan alert.
 
-Status: Phase 1 (detector, synthetic PCAPs, tests), Phase 2 (Streamlit dashboard, replay
-mode, one-command demo) and Phase 2.5 (12 attacks, DB fix, scripted loopback live demo
-`livedemo/`) are done. Later phases: comparison with Suricata, written report.
+Status: all phases are done: 1 (detector, synthetic PCAPs, tests), 2 (Streamlit dashboard, replay
+mode, one-command demo), 2.5 (12 attacks, DB fix, scripted loopback live demo `livedemo/`),
+3 (comparison with Suricata 8.0.3: `experiments/`, `results/`, `docs/research/`) and the final
+phase (two separate Word reports in `reports/`, one per course; neither mentions the other course).
 Alerts live in SQLite; detectors are modular; outputs are "sinks".
 
 **One alert database:** `data/alerts.db` inside the project (`layerguard/paths.py: DB_PATH`).
@@ -54,7 +55,7 @@ the first time they are used.
   `config/rules.yaml`**, never hard-coded.
 - **Language: Python 3.** Scapy (packets), PyYAML (config), SQLite via built-in `sqlite3`
   (alerts), pytest (tests), Streamlit (dashboard, added in Phase 2 at the user's request; it
-  brings pandas and Altair). Avoid other libraries unless truly needed; if one is added, tell
+  brings pandas and Altair), matplotlib (result charts only). Avoid other libraries unless truly needed; if one is added, tell
   the user and explain why.
 - **The dashboard only reads** the SQLite database (read-only, via `dashboard/queries.py`).
   Never put detection logic in the dashboard.

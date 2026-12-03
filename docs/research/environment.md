@@ -1,6 +1,7 @@
 # Experiment environment (Phase 3)
 
-Everything below was read from the machine itself (command in brackets), on 25–26 November 2026.
+Everything below was read from the machine itself (command in brackets), on 25–26 November 2026;
+the alerts were collected again on 3 December 2026 with the same versions, rules and recordings.
 All experiments ran on this one laptop, inside WSL, one tool at a time.
 
 ## Machine
@@ -22,6 +23,7 @@ All experiments ran on this one laptop, inside WSL, one tool at a time.
 | Newest upstream Suricata at the time | 8.0.8 (29 Oct 2026); not used, see `suricata_is_analysis.md` §7 | [29] |
 | suricata-update | 1.3.7 (package `1.3.7-2`) | `suricata-update --version` |
 | Suricata configuration | the packaged `/etc/suricata/suricata.yaml`, unchanged. Only command-line changes: `-r <pcap> -l <log dir> -S <rules> --set unix-command.enabled=no`. Runmode: default for PCAP files (`autofp`, the yaml line `#runmode: autofp` is commented out [2]); pattern matcher `mpm-algo: auto` | `experiments/common.py` |
+| Single-thread run for the alerts | Timings use the default mode (12 worker threads). The **alerts** come from one extra run with `--runmode single`, see "Why the alerts come from a single-thread run" below | `experiments/run_tools.py` |
 | Hyperscan cache | **not used**: the default cache folder `/var/lib/suricata/cache/sgh` is not writable without root, so Suricata printed a warning and compiled its patterns from scratch on every start. A root install would cache them, so our start-up times are probably higher than a normal root installation's (not measured) | warning in every run's `stderr.txt` |
 | Python (LayerGuard) | 3.14.4 in `.venv` | `python -c` |
 | Scapy / PyYAML / matplotlib | 2.8.0 / 6.0.4 / 3.11.2 (matplotlib added in Phase 3 for charts) | `python -c` |
@@ -43,6 +45,21 @@ Configuration 3 ("tuned") = the same file + our 27 rules
 (`experiments/suricata/layerguard_equivalent.rules`), concatenated into
 `experiments/suricata/data/rules/default_plus_layerguard_equivalent.rules` (53,620 rules).
 
+## Why the alerts come from a single-thread run
+
+When we repeated the experiments on 3 December 2026, Suricata with our rules raised a different
+number of alerts on the *same* file. In its default mode Suricata hands the packets of a file to 12
+worker threads, which don't finish in the recorded order; rules of the type "more than N in W
+seconds" are sensitive to that order. Test on `normal.pcap`, Suricata tuned, four runs each:
+
+| Mode | Alerts in the four runs |
+|---|---|
+| default (`autofp`, 12 workers) | 5, 7, 8, 9 |
+| one thread (`--runmode single`) | 6, 6, 6, 6 (the same alerts each time) |
+
+So `run_tools.py` now reads Suricata's alerts from a single-thread run. LayerGuard has one thread and
+always gives the same alerts.
+
 ## How to reproduce
 
 ```bash
@@ -53,6 +70,7 @@ suricata-update -D experiments/suricata/data -o experiments/suricata/data/rules 
 cat experiments/suricata/data/rules/suricata.rules experiments/suricata/layerguard_equivalent.rules \
     > experiments/suricata/data/rules/default_plus_layerguard_equivalent.rules
 ./experiments/suricata/validate_rules.sh
+# add --repeat 0 to keep the saved timings and only redo the alerts
 python experiments/run_tools.py --sets main large --repeat 5
 python experiments/run_tools.py --sets evasion external
 python experiments/run_tools.py --sets main evasion external --configs suricata_default_extany   # extra check

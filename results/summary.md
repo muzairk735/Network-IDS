@@ -74,7 +74,7 @@ Over the 13 attack rows of the main table (12 attacks, SYN flood counted single 
 |---|---|---|---|
 | LayerGuard | 13/13 = 100% | 0 | 32/32 = 100% |
 | Suricata default | 0/13 = 0% | 1 | 178/193 = 92% |
-| Suricata tuned | 9/13 = 69% | 1 | 244/457 = 53% |
+| Suricata tuned | 9/13 = 69% | 1 | 246/457 = 54% |
 | Suricata default, EXTERNAL_NET=any (extra) | 1/13 = 8% | 4 | 207/234 = 88% |
 
 "Not a false alarm" includes RELATED alerts (right attacker or target, other label), so a configuration can have high precision while detecting nothing: most Suricata-default alerts on the main set are stream side effects of the SYN flood.
@@ -85,10 +85,10 @@ Alert precision depends on how many alerts each tool emits per attack (LayerGuar
 
 | Traffic | LayerGuard | Suricata default | Suricata tuned | Suricata default, EXTERNAL_NET=any (extra) |
 |---|---|---|---|---|
-| normal.pcap (300 s of normal traffic) | 0 | 0 | 5 | 1 |
-| the 14 attack PCAPs (alerts matching no attack) | 0 | 12 | 137 | 23 |
-| mixed.pcap | 0 | 3 | 71 | 3 |
-| evasion PCAPs | 1 | 13 | 61 | 21 |
+| normal.pcap (300 s of normal traffic) | 0 | 0 | 6 | 1 |
+| the 14 attack PCAPs (alerts matching no attack) | 0 | 12 | 136 | 23 |
+| mixed.pcap | 0 | 3 | 69 | 3 |
+| evasion PCAPs | 1 | 13 | 59 | 21 |
 | public labelled captures (normal + nmap) | 22 | 2 | 2 | 2 |
 | smallFlows.pcap (real, unlabelled: alerts to inspect, not counted as false) | 0 | 107 | 107 | 115 |
 
@@ -113,12 +113,12 @@ Alert precision depends on how many alerts each tool emits per attack (LayerGuar
 | Suricata default | [2001595] ET CHAT Skype VOIP Checking Version (Startup) | smallFlows.pcap (unverified) x1 |
 | Suricata default | [2012648] ET FILE_SHARING Dropbox Client Broadcasting | smallFlows.pcap (unverified) x1 |
 | Suricata default | [2221055] SURICATA HTTP request missing protocol | smallFlows.pcap (unverified) x1 |
-| Suricata tuned | [9900201] LG-EQ L4 Port scan (A): >15 SYNs from one source to one target in 10s | arp_scan.pcap x5, arp_spoof.pcap x5, brute_force.pcap x5, dns_tunnel.pcap x5, e1_slow_port_scan.pcap x1, e2_frag_port_scan.pcap x1, e3_frag_web_attack.pcap x5, e4_mixed_case_web.pcap x6, e5_double_encoded_web.pcap x4, e6_split_segment_web.pcap x5, e7_low_slow_dns_tunnel.pcap x8, e8_many_source_syn_flood.pcap x6, e9_arp_spoof_attacker_first.pcap x5, icmp_flood.pcap x4, mac_flood.pcap x5, mixed.pcap x67, mixed_x10.pcap x828, normal.pcap x5, ping_sweep.pcap x5, smurf.pcap x5, syn_flood.pcap x5, syn_flood_distributed.pcap x65, web_attack.pcap x5 |
+| Suricata tuned | [9900201] LG-EQ L4 Port scan (A): >15 SYNs from one source to one target in 10s | arp_scan.pcap x5, arp_spoof.pcap x4, brute_force.pcap x5, dns_tunnel.pcap x5, e1_slow_port_scan.pcap x1, e2_frag_port_scan.pcap x1, e3_frag_web_attack.pcap x5, e4_mixed_case_web.pcap x5, e5_double_encoded_web.pcap x5, e6_split_segment_web.pcap x6, e7_low_slow_dns_tunnel.pcap x5, e8_many_source_syn_flood.pcap x5, e9_arp_spoof_attacker_first.pcap x5, icmp_flood.pcap x5, mac_flood.pcap x5, mixed.pcap x65, mixed_x10.pcap x650, normal.pcap x5, ping_sweep.pcap x5, smurf.pcap x5, syn_flood.pcap x5, syn_flood_distributed.pcap x66, web_attack.pcap x6 |
 | Suricata tuned | [2230002] SURICATA TLS invalid record type | e8_many_source_syn_flood.pcap x2, mixed.pcap x2, mixed_x10.pcap x20, smallFlows.pcap (unverified) x14, stealth_scan.pcap x2, syn_flood.pcap x2, web_attack.pcap x2 |
 | Suricata tuned | [2221036] SURICATA HTTP Response excessive header repetition | smallFlows.pcap (unverified) x37 |
 | Suricata tuned | [2260002] SURICATA Applayer Detect protocol only one direction | e1_slow_port_scan.pcap x2, e2_frag_port_scan.pcap x1, e3_frag_web_attack.pcap x1, e5_double_encoded_web.pcap x1, e6_split_segment_web.pcap x1, e7_low_slow_dns_tunnel.pcap x3, e8_many_source_syn_flood.pcap x1, e9_arp_spoof_attacker_first.pcap x1, mixed.pcap x1, mixed_x10.pcap x10, smurf.pcap x2, stealth_scan.pcap x1, syn_flood.pcap x1, web_attack.pcap x2 |
-| Suricata tuned | [9900203] LG-EQ L4 SYN flood: >100 SYNs to one target in 5s | arp_scan.pcap x1, arp_spoof.pcap x1, brute_force.pcap x1, e1_slow_port_scan.pcap x1, e2_frag_port_scan.pcap x1, e3_frag_web_attack.pcap x1, e5_double_encoded_web.pcap x1, e6_split_segment_web.pcap x1, e7_low_slow_dns_tunnel.pcap x1, e9_arp_spoof_attacker_first.pcap x1, icmp_flood.pcap x1, mac_flood.pcap x1, mixed_x10.pcap x7, ping_sweep.pcap x1, port_scan.pcap x1, smurf.pcap x1, stealth_scan.pcap x1, web_attack.pcap x1 |
 | Suricata tuned | [2221010] SURICATA HTTP unable to match response to request | smallFlows.pcap (unverified) x24 |
+| Suricata tuned | [9900203] LG-EQ L4 SYN flood: >100 SYNs to one target in 5s | arp_scan.pcap x1, dns_tunnel.pcap x1, e1_slow_port_scan.pcap x1, e2_frag_port_scan.pcap x1, e3_frag_web_attack.pcap x1, e4_mixed_case_web.pcap x1, e5_double_encoded_web.pcap x1, e6_split_segment_web.pcap x1, e7_low_slow_dns_tunnel.pcap x1, e9_arp_spoof_attacker_first.pcap x1, icmp_flood.pcap x1, mac_flood.pcap x1, normal.pcap x1, ping_sweep.pcap x1, smurf.pcap x1, stealth_scan.pcap x1 |
 | Suricata tuned | [2002157] ET CHAT Skype User-Agent detected | smallFlows.pcap (unverified) x13 |
 | Suricata tuned | [9900101] LG-EQ L3 Ping sweep: >10 echo requests from one source in 10s | mixed.pcap x1, mixed_x10.pcap x10, smurf.pcap x1 |
 | Suricata tuned | [2210038] SURICATA STREAM FIN out of window | smallFlows.pcap (unverified) x3 |
@@ -176,7 +176,7 @@ Estimated speed **without start-up** (large-file time minus tiny-file time):
 | Suricata default | 4.5 | 58,119 |
 | Suricata tuned | 1.8 | 142,772 |
 
-**Treat the Suricata rows as rough.** Suricata's start-up (about 15 s) is most of its large-file time, so the difference of two medians is small and uncertain: using the min/max ranges above, Suricata's net time is only known to lie between roughly 1 and 5 s. The safe statement is "after start-up, Suricata was at least about 9 times faster than LayerGuard on this file".
+**Treat the Suricata rows as rough.** Suricata's start-up (about 15 s) is most of its large-file time, so the difference of two medians is small and uncertain: using the min/max ranges above, Suricata's net time is only known to lie between roughly 1 and 5 s. The safe statement is "after start-up, Suricata was at least about 8 times faster than LayerGuard on this file".
 
 All timings per PCAP: `results/performance.csv`.
 

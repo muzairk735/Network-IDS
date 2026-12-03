@@ -253,7 +253,7 @@ def performance_section(perf_by_key):
     lines.append("\n**Treat the Suricata rows as rough.** Suricata's start-up (about 15 s) is most of its "
                  "large-file time, so the difference of two medians is small and uncertain: using the "
                  "min/max ranges above, Suricata's net time is only known to lie between roughly 1 and "
-                 "5 s. The safe statement is \"after start-up, Suricata was at least about 9 times "
+                 "5 s. The safe statement is \"after start-up, Suricata was at least about 8 times "
                  "faster than LayerGuard on this file\".")
     lines.append("\nAll timings per PCAP: `results/performance.csv`.")
     return "\n".join(lines)
@@ -351,7 +351,7 @@ def charts(res_by_key, perf_by_key):
             xs = [i + (k - 1) * (width + 0.02) for i in range(len(picks))]
             ax.bar(xs, vals, width, color=COLORS[c], label=SHORT[c])
             for x, v in zip(xs, vals):
-                ax.text(x, v, f"{v:.0f}" if v >= 10 else f"{v:.1f}", ha="center", va="bottom",
+                ax.text(x, v, f"{v:.0f}" if v >= 10 else f"{v:.1f}" if v >= 1 else f"{v:.2f}", ha="center", va="bottom",
                         fontsize=7, color=INK)
         ax.set_xticks(range(len(picks)), [p[0] for p in picks], fontsize=8)
         ax.set_ylabel(ylabel, color=MUTED, fontsize=9)

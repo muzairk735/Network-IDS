@@ -3,3 +3,4 @@ scapy==2.8.0     # reading, capturing and generating network packets
 PyYAML==6.0.4    # reading the rules file config/rules.yaml
 pytest==9.2.0    # running the automated tests
 streamlit==1.67.0  # the web dashboard (also installs pandas and altair, used for tables/charts)
+matplotlib==3.11.2 # only for the result charts (experiments/make_report.py)

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 class Alert:
     timestamp: float          # packet time when the rule first fired
     attack: str               # e.g. "port_scan" (see layers.py)
-    layer: str                # e.g. "L3/L4 Network/Transport"
+    layer: str                # e.g. "L4 Transport"
     severity: str             # "low", "medium" or "high"
     rule: str                 # which rule fired, with its configured thresholds
     target: str               # victim IP, or IP:port

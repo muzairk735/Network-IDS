@@ -3,6 +3,7 @@
 Phase 1 built the detector. Phase 2 makes it easy to **see** and **demo**: a web dashboard,
 a "real-time" replay mode, a one-command demo and an optional live demo on your own
 machine. All numbers in this document come from real runs (see the end).
+(Updated for the current version with 12 attacks.)
 
 ---
 
@@ -36,7 +37,7 @@ layerguard/storage.py    can now save updated numbers while a run is still going
 docs/screenshots/        dashboard screenshots for the report
 tests/test_replay.py, test_dashboard_queries.py, test_dashboard_app.py,
 tests/test_live_updates.py, test_loopback_live_format.py
-                         15 new tests (+2 new ones in test_storage_and_cli.py)
+                         automated tests for all of this
 ```
 
 ---
@@ -84,12 +85,12 @@ The screenshots are in `docs/screenshots/`.
 | Part | What it shows | Screenshot |
 |---|---|---|
 | **Header line** | Which database and analysis run you're looking at, when the page last refreshed, and a note if the run is a sped-up replay. | `02_summary_tiles.png` |
-| **Summary tiles** | Total alerts, distinct attackers (counted by IP, or by MAC for ARP attacks; a spoofed SYN flood with no known source isn't counted), alerts per severity, and alerts per attack type. | `02_summary_tiles.png` |
-| **Alerts by network layer** | The project's main idea: one bar per layer, drawn like the network stack (Application L7 on top, Data Link L2 at the bottom). All 4 layers are always listed, even at zero. Each layer has one colour, used the same way in every chart. | `03_alerts_by_layer_and_top_attackers.png` |
+| **Summary tiles** | Total alerts, distinct attackers (counted by IP, or by MAC for ARP spoofing and Smurf; attacks with no known source aren't counted), alerts per severity, and alerts per attack type. | `02_summary_tiles.png` |
+| **Alerts by network layer** | The project's main idea: one bar per attack, sorted like the network stack (Application L7 on top, Data Link L2 at the bottom). All 12 attacks are always listed, even at zero. Each layer has one colour, used the same way in every chart. | `03_alerts_by_layer_and_top_attackers.png` |
 | **Top attackers** | Sources with the most alerts, which attacks they did (and on which layer), their worst severity, and when they were active. | same |
-| **Timeline** | One row per layer. A dot marks when an alert first fired; the line shows how long that attack kept repeating. Hovering over a dot shows the details. | `04_timeline.png` |
+| **Timeline** | One row per attack. A dot marks when an alert first fired; the line shows how long that attack kept repeating. Hovering over a dot shows the details. | `04_timeline.png` |
 | **Alerts table** | Newest first, with time, severity, attack (layer), source, target, the plain-English explanation, the number of grouped repeats and the exact rule that fired. Shows the newest 50 rows. | `05_alerts_table.png` |
-| **The four attacks, in plain language** | One card per attack: its layer, what it is, and the rule that catches it. Meant for the demo audience. | `06_attack_info_panel.png` |
+| **The twelve attacks, in plain language** | One card per attack: its layer, what it is, and the rule that catches it. Meant for the demo audience. | `06_attack_info_panel.png` |
 | **Sidebar** | Which database and run to show; filters by layer, attack type, severity and source (part of an IP or MAC); auto-refresh on/off and interval. Filters apply to the whole page. | `07_sidebar_filters.png`, `08_filtered_application_layer.png` |
 
 ---
@@ -97,18 +98,18 @@ The screenshots are in `docs/screenshots/`.
 ## 4. How replay mode works
 
 ```bash
-python -m layerguard --replay data/pcaps/mixed.pcap --speed 3
+python -m layerguard --replay data/pcaps/mixed.pcap --speed 4
 ```
 
-Normal `--pcap` analysis reads packets as fast as possible: `mixed.pcap` (5 minutes of
-traffic) is analysed in about 1.5 seconds. That's useless for a live demo, because
+Normal `--pcap` analysis reads packets as fast as possible: `mixed.pcap` (7 minutes of
+traffic) is analysed in about 5 seconds. That's useless for a live demo, because
 everything appears at once. Replay mode instead **waits** before each packet:
 
 ```
 wait until  (packet time − first packet time) ÷ speed  seconds have passed since the start
 ```
 
-So with `--speed 3`, the 300-second recording plays in about 100 seconds, and the attacks
+So with `--speed 4`, the 420-second recording plays in about 105 seconds, and the attacks
 appear one after another. If the computer is busy and falls behind, it simply continues
 without waiting.
 
@@ -124,8 +125,8 @@ spread over 30 s would look like 10 s to the rules, and the replay would raise a
 normal analysis doesn't. Keeping the original timing keeps the results honest.
 
 **Side effect to know about.** At speeds above 1×, the alert times shown follow the
-*recording's* clock, which runs faster than the real clock. Example from a real run: at 3×,
-the SYN flood alert was stamped 09:51:15 while the wall clock said about 09:49:39. The
+*recording's* clock, which runs faster than the real clock: at 4×, an attack 200 seconds into
+the recording appears after 50 real seconds but is stamped 200 seconds after the start. The
 dashboard shows a "⏩ Sped-up replay" note in that case. With `--speed 1` the times match
 the real clock.
 
@@ -144,7 +145,7 @@ Measured: `port_scan.pcap` (90 s of traffic) replayed at `--speed 6` took **14.5
 4. Starts the dashboard in the background (its log goes to `data/dashboard.log`).
 5. Waits until the dashboard answers its health check.
 6. Prints the address to open and waits 15 s (press **Enter** to start straight away).
-7. Replays `mixed.pcap` at 3× (about 100 s). Alerts are printed in the terminal and appear
+7. Replays `mixed.pcap` at 4× (about 105 s). Alerts are printed in the terminal and appear
    on the dashboard.
 8. Leaves the dashboard running. **Ctrl+C** stops the replay (if still running) and the
    dashboard.
@@ -157,14 +158,14 @@ What the terminal looked like in a real run (started with `./demo.sh --wait 5`):
  LayerGuard demo is running.
 
  1. Open the dashboard in your Windows browser:   http://localhost:8501
- 2. The replay of mixed.pcap starts in 5 s at 3x speed (takes about 100 s).
+ 2. The replay of mixed.pcap starts in 5 s at 4x speed (takes about 105 s).
     Press Enter to start it right away.
 
  Stop everything at any time with Ctrl+C.
 ==========================================================================
 [3/3] Replaying mixed.pcap: alerts appear below AND on the dashboard.
 ...
- Replay finished: 6 alerts.
+ Replay finished: 16 alerts.
 ```
 After Ctrl+C: `Stopping the dashboard... Demo stopped.` and port 8501 was free again.
 
@@ -177,87 +178,18 @@ the dashboard's health check answered `ok` and the page returned HTTP status 200
 
 ## 6. Optional live-capture demo (loopback only)
 
-> **Updated in Phase 2.5:** there is now a scripted live demo with 9 attacks
-> (`sudo .venv/bin/python -m livedemo`), and every mode uses the one database
-> `data/alerts.db`. See [phase2_5.md](phase2_5.md) and the README. The text below
-> describes the original Phase 2 port-scan-only version.
-
-The replay demo is the **main** demo: it is safe, repeatable and shows all four attacks.
-The live demo is a bonus that proves LayerGuard also works on real packets. To stay within
-the safety rules, it scans **only this machine** (127.0.0.1) and captures only on the
-loopback interface `lo`.
-
-> ⚠️ I (Claude) could not run this part: live capture needs `sudo`, and the project rules say
-> only you run sudo. What I *could* check without sudo is listed under "What was verified".
-
-### Commands (three terminals, all inside `~/Network-IDS`)
-
-```bash
-# Terminal 1: the dashboard, reading the LIVE database
-source .venv/bin/activate
-streamlit run dashboard/app.py
-#   then open http://localhost:8501 in the Windows browser
-
-# Terminal 2: LayerGuard capturing on loopback (sudo asks for your Linux password)
-sudo .venv/bin/python -m layerguard --live lo --reset-db
-
-# Terminal 3: install nmap once, then scan YOUR OWN machine
-sudo apt update && sudo apt install -y nmap
-nmap -sT -p 1-1000 127.0.0.1
-```
-`nmap -sT` is a "connect scan": it uses normal connections, so it doesn't need sudo.
-(`nmap -sS` would need sudo.)
-
-**No nmap?** This bash one-liner does a smaller scan (ports 1 to 100) of your own machine:
-```bash
-for p in $(seq 1 100); do (exec 3<>/dev/tcp/127.0.0.1/$p) 2>/dev/null; done
-```
-(It finished in 0.1 s here.)
-
-### What you should see
-
-In terminal 2, within a moment of the scan:
-```
-[MEDIUM] 2026-...  PORT_SCAN  (L3/L4 Network/Transport)
-    source : 127.0.0.1 / 00:00:00:00:00:00
-    target : 127.0.0.1
-    rule   : port_scan.distinct_ports: more than 15 ports within 10s
-    why    : 127.0.0.1 tried 16 different ports on 127.0.0.1 in 0.0 seconds.
-```
-(MAC addresses on loopback are always all zeros.) On the dashboard, the alert appears under
-**L3/L4 Network/Transport** within a few seconds. "Latest run" will show `live:lo`. As more
-packets arrive, the alert's peak grows (e.g. "tried 1000 different ports", severity **high**).
-Press **Ctrl+C** in terminal 2 to stop. It prints a summary and saves the final numbers.
-
-This expected output is based on the detector's message format and the test below. It has
-not yet been seen in a real capture. Please tell me what you actually get.
-
-### What was verified (without sudo)
-- Scapy reads loopback packets as Ethernet frames with zero MAC addresses, which LayerGuard's
-  packet reader handles (checked in Scapy's source: loopback is mapped to Ethernet).
-- A test builds packets in exactly that format (100 SYNs from 127.0.0.1 to closed ports, each
-  answered with RST/ACK, the way a refused connection looks) and checks that exactly one
-  port-scan alert from 127.0.0.1 is raised (`tests/test_loopback_live_format.py`).
-- The live-capture code path (`capture_live` → `sniff()` → engine) was already tested in
-  Phase 1 by replaying a PCAP through the same `sniff()` callback.
-- Inside WSL nothing listens on ports 1–1000 of 127.0.0.1, so every probe is refused at once.
-  WSL could not reach Windows's own localhost services in this setup, so the scan stays
-  inside WSL.
+The replay demo is the **main** demo: it is safe, repeatable and shows all 12 attacks. The live
+demo is a bonus that proves LayerGuard also works on real packets: a script attacks **only this
+machine** (127.x.x.x) with 9 live attacks (8 of the 12 types; the SYN flood is shown twice). The commands are in section 7, part B below and in
+the README (section 3); how it works and why 4 of the attacks are skipped is in
+[phase2_5.md](phase2_5.md), section 7.
 
 ### Limitations of live capture on WSL (in plain words)
 - **sudo is required** to capture packets. Use `sudo .venv/bin/python`, not `sudo python`,
   or Python won't find Scapy.
-- **Database ownership under sudo** (fixed in Phase 2.5): a file created by a sudo run used
-  to belong to root. LayerGuard now always writes the one database `data/alerts.db` and hands
-  it back to your user after a sudo run. See [phase2_5.md](phase2_5.md).
 - **Don't capture `eth0` for the demo.** With mirrored networking, `eth0` can show real traffic
   from your Wi-Fi/hotspot (privacy), and you'd only be able to "attack" yourself anyway.
-- **Only the port scan is practical live.** ARP spoofing needs other real devices on a LAN; a SYN
-  flood against your own laptop can make it sluggish; brute force would need an SSH or web
-  login server running locally. That's why the replay demo stays the main demo.
-- **Peak numbers update only while packets flow.** The once-per-second database update
-  happens as packets are processed. If the network goes quiet right after the scan, the
-  final peak appears when more packets arrive or when you press Ctrl+C.
+- MAC addresses on loopback are always all zeros, so no Data Link (L2) attack can be shown live.
 
 ---
 
@@ -318,7 +250,7 @@ encrypted traffic (HTTPS, SSH) can't be read, and content patterns can be disgui
 
 ## 8. Tests
 
-`pytest -v` now runs **54 tests** (37 from Phase 1 + 17 new), and all pass. The new ones:
+`pytest -v` runs **139 tests** in total. The ones for this part:
 
 - `test_replay.py`: replay gives **identical** alerts to normal analysis (only the time is
   shifted); packets are released at the original pace divided by the speed; the shift keeps
@@ -326,8 +258,7 @@ encrypted traffic (HTTPS, SSH) can't be read, and content patterns can be disgui
 - `test_dashboard_queries.py`: the dashboard's database functions: runs listed newest first;
   filters by run, layer, attack, severity and source (and combinations); summary numbers;
   layer counts including zeros; top attackers ranking; a missing or empty database; the
-  dashboard **cannot** modify the database; and a real `mixed.pcap` run (6 alerts, 5 attackers,
-  layer counts 2/1/1/2).
+  dashboard **cannot** modify the database; and a real `mixed.pcap` run (16 alerts).
 - `test_dashboard_app.py`: runs the real dashboard page with Streamlit's built-in tester
   (no browser) and checks it shows the right numbers and handles "no database yet".
 - `test_live_updates.py`: while an analysis is still running, the database already holds the
@@ -349,7 +280,7 @@ Chrome on Windows (a browser without a window) at 1440 pixels wide:
 | `03_alerts_by_layer_and_top_attackers.png` | layer chart + top attackers |
 | `04_timeline.png` | timeline |
 | `05_alerts_table.png` | alert table with explanations |
-| `06_attack_info_panel.png` | the four attacks explained |
+| `06_attack_info_panel.png` | the twelve attacks explained |
 | `07_sidebar_filters.png` | sidebar (data source, filters, refresh) |
 | `08_filtered_application_layer.png` | the page filtered to the L7 Application layer |
 | `09_mid_replay_live.png` | partway through the replay: brute force (L7) hasn't happened yet |

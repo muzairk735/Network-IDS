@@ -1,0 +1,12 @@
+main     normal.pcap                        layerguard            0 alerts  median 1.13 s  62 MB  ok
+main     normal.pcap                        suricata_default      0 alerts  median 15.11 s  589 MB  ok
+main     normal.pcap                        suricata_tuned        9 alerts  median 15.35 s  606 MB  ok
+main     mixed.pcap                         layerguard           16 alerts  median 3.69 s  64 MB  ok
+main     mixed.pcap                         suricata_default     77 alerts  median 15.42 s  592 MB  ok
+main     mixed.pcap                         suricata_tuned      176 alerts  median 14.99 s  618 MB  ok
+large    mixed_x10.pcap                     layerguard          160 alerts  median 34.00 s  65 MB  ok
+large    mixed_x10.pcap                     suricata_default    770 alerts  median 15.18 s  633 MB  ok
+large    mixed_x10.pcap                     suricata_tuned     1899 alerts  median 14.59 s  660 MB  ok
+external dhcp.pcap                          layerguard            0 alerts  median 0.18 s  52 MB  ok
+external dhcp.pcap                          suricata_default      2 alerts  median 14.81 s  598 MB  ok
+external dhcp.pcap                          suricata_tuned        2 alerts  median 14.00 s  581 MB  ok

@@ -1,8 +1,9 @@
-# LayerGuard Phase 1: a plain-English explanation
+# LayerGuard Phase 1: the detection engine, in plain English
 
-This document explains what was built in Phase 1, how it works, and where its limits
-are. It assumes no prior knowledge of intrusion detection. All numbers in it come from
-real runs of the code (see "Where the numbers come from" at the end).
+This document explains how the detection engine works, the **first four** of the 12 attacks
+in detail, and where their limits are. The other eight attacks are explained in
+[phase2_5.md](phase2_5.md). It assumes no prior knowledge of intrusion detection. All numbers
+in it come from real runs of the code (see "Where the numbers come from" at the end).
 
 ---
 
@@ -30,40 +31,22 @@ real runs of the code (see "Where the numbers come from" at the end).
 
 ## 1. What each file does
 
-```
-CLAUDE.md                 project rules (so every future AI session follows them)
-README.md                 how to install and run
-requirements.txt          the 3 libraries: scapy, PyYAML, pytest
-pytest.ini                tells pytest where the tests are
-config/rules.yaml         EVERY threshold and time window. Edit this to tune the IDS.
+The README has the full, current list of files ("Project layout"). The parts this document
+talks about:
 
-layerguard/               the IDS itself
-  __main__.py             the command line: --pcap FILE or --live INTERFACE
-  config.py               loads rules.yaml and stops with a clear message if a setting is missing
-  layers.py               the 4 attack names and which layer each belongs to
+```
+config/rules.yaml         EVERY threshold and time window. Edit this to tune the IDS.
+layerguard/
+  __main__.py             the command line: --pcap FILE, --replay FILE or --live INTERFACE
   packet_reader.py        reads PCAP / live packets; turns each one into a simple PacketInfo record
   tracker.py              the "memory": SlidingWindow and HalfOpenTracker
-  detectors/
-    base.py               what all detectors share (makes Alert objects)
-    arp_spoof.py          L2 detector
-    port_scan.py          L3/L4 detector
-    syn_flood.py          L4 detector
-    brute_force.py        L7 detector
+  detectors/              12 files, one per attack (3 per layer), plus base.py (what they share)
   alerts.py               the Alert record + the anti-spam AlertThrottle
   engine.py               sends every packet through every detector, forwards alerts to outputs
-  output.py               prints alerts in the terminal
-  storage.py              saves alerts in SQLite (data/alerts.db)
-
+  output.py, storage.py   print alerts in the terminal / save them in SQLite (data/alerts.db)
 pcapgen/                  makes the fake test traffic (never sent on a network)
-  hosts.py                the fake network: router, server, 5 clients, 5 attackers
-  traffic.py              building blocks: a full TCP conversation, a DNS lookup, an ARP exchange...
-  normal.py               harmless traffic, including deliberate "traps" (see section 3)
-  attacks.py              the 4 attacks; each also returns its ground-truth entry
-  __main__.py             writes all 6 PCAPs + data/ground_truth.json
-
-data/ground_truth.json    the answer key (committed to git)
-data/pcaps/*.pcap         the generated recordings (NOT in git; rebuild with python -m pcapgen)
-tests/                    37 automated tests (see section 6)
+data/ground_truth.json    the answer key (in git); data/pcaps/*.pcap are rebuilt with python -m pcapgen
+tests/                    the automated tests (see section 6)
 ```
 
 ---
@@ -76,8 +59,8 @@ tests/                    37 automated tests (see section 6)
  eth0 (live) ► capture_live()┘                                         │
                                                 ┌──────────────────────┼──────────────────────┐
                                                 ▼            ▼         ▼            ▼
-                                         ArpSpoof     PortScan    SynFlood    BruteForce   (each updates
-                                         Detector     Detector    Detector    Detector      its own memory)
+                                           L2 detectors  L3 detectors  L4 detectors  L7 detectors
+                                           (3)           (3)           (3)           (3)
                                                 └────────── list of Alerts ────────┘
                                                                │
                                                     AlertThrottle (anti-spam):
@@ -92,13 +75,13 @@ Step by step:
    us each packet as it arrives.
 2. **Extracting.** `extract_info()` copies only what we need into a flat `PacketInfo`:
    timestamp, MACs, IPs, protocol, ports, TCP flags, ARP fields, and, if the TCP data
-   starts like HTTP, the HTTP method, path and status code. The detectors never touch
+   starts like HTTP, the HTTP method, path, status code and request text. The detectors never touch
    Scapy objects, which keeps them simple.
-3. **Detecting.** The engine gives the `PacketInfo` to all four detectors. Each one ignores
+3. **Detecting.** The engine gives the `PacketInfo` to all 12 detectors. Each one ignores
    packets that don't concern it (the ARP detector ignores TCP, and so on), updates its
    sliding windows, and checks its threshold.
 4. **Anti-spam.** Once a rule fires, it would fire again on every following attack packet
-   (the SYN flood rule fired on ~1400 packets). The `AlertThrottle` reports only the
+   (the SYN flood rule fired on ~1,400 packets). The `AlertThrottle` reports only the
    **first** one. Repeats with the same *(attack, attacker, target)* within
    `repeat_suppress_seconds` (60 s) are counted on that first alert, and if a repeat
    measured a bigger number (for example "1000 ports" instead of "16") the alert is
@@ -118,7 +101,7 @@ the rule that fired (with its thresholds) · a one-line explanation · peak meas
 how many repeats were grouped. Example from `mixed.pcap`:
 
 ```
-[MEDIUM] 2026-11-02T09:01:40.075002+00:00  PORT_SCAN  (L3/L4 Network/Transport)
+[MEDIUM] 2026-11-02T09:02:45.075002+00:00  PORT_SCAN  (L4 Transport)
     source : 192.168.1.70 / de:ad:be:ef:00:70
     target : 192.168.1.10
     rule   : port_scan.distinct_ports: more than 15 ports within 10s
@@ -128,16 +111,16 @@ It is printed the moment the 16th port is touched. In the final summary and in t
 the same alert reads "tried 1000 different ports on 192.168.1.10 in 5.0 seconds" with
 severity **high**, and records 984 grouped repeats.
 
-(The **low** severity level exists in the format but no Phase 1 rule uses it yet.)
+(The **low** severity level exists in the format, but no rule uses it at the moment.)
 
 ---
 
-## 3. The four attacks
+## 3. The first four attacks
 
 For each attack: what it is, what it looks like in the packets, the rule that catches
 it, and why the thresholds were chosen. "Normal peak" means the highest value measured
 on `normal.pcap`, which is 300 seconds of busy, harmless traffic that deliberately
-contains "traps".
+contains "traps". (The eight other attacks follow the same pattern: see phase2_5.md, section 3.)
 
 ### 3.1 ARP spoofing (L2 Data Link): `detectors/arp_spoof.py`
 
@@ -167,7 +150,7 @@ within 300 seconds → high severity.*
 The window of 300 s is long because ARP lies are rare and slow (one every few seconds is
 enough to keep a victim poisoned), so we want a long memory. *Normal peak: 1 MAC per IP.*
 
-### 3.2 Port scan (L3/L4 Network/Transport): `detectors/port_scan.py`
+### 3.2 Port scan (L4 Transport): `detectors/port_scan.py`
 
 **What it is.** Before attacking, an attacker "knocks on doors" to find which services are
 running: they send a connection request to port 1, 2, 3, … and see which ones answer.
@@ -259,19 +242,27 @@ because 25 < 30.
 
 ## 4. The synthetic data and the ground truth
 
-`python -m pcapgen` builds 6 PCAPs from code using fixed random "seeds", so everyone gets
+`python -m pcapgen` builds 15 PCAPs from code using fixed random "seeds", so everyone gets
 **byte-identical** files (checked by comparing two separate runs). All addresses are private
-(`192.168.1.x` for the LAN, `10.10.0.x` for pretend internet servers) and all MACs are fake:
-`02:00:00:00:00:xx` for normal devices and `de:ad:be:ef:00:xx` for attackers.
+and all MACs are fake: `02:00:00:00:00:xx` for normal devices and `de:ad:…` for attackers.
 
 | File | Packets | Contains |
 |---|---|---|
-| normal.pcap | 9 472 | 300 s of benign traffic with traps (below) |
-| arp_spoof.pcap | 3 880 | 90 s background + ARP spoof (2 lies: router and victim) |
-| port_scan.pcap | 5 857 | 90 s background + SYN scan of 1000 ports |
-| syn_flood.pcap | 6 868 | 90 s background + 1500-SYN flood |
-| brute_force.pcap | 4 502 | 90 s background + SSH and HTTP brute force |
-| mixed.pcap | 15 135 | 300 s background + all four attacks at different times |
+| normal.pcap | 9,648 | 300 s of benign traffic with traps (below) |
+| arp_spoof.pcap | 4,008 | background + ARP spoof (2 lies: router and victim) |
+| mac_flood.pcap | 6,228 | background + MAC flood |
+| arp_scan.pcap | 4,221 | background + ARP scan |
+| ping_sweep.pcap | 4,159 | background + ping sweep |
+| icmp_flood.pcap | 6,426 | background + 1,000 pings in 5 s |
+| smurf.pcap | 4,184 | background + Smurf attack |
+| port_scan.pcap | 5,987 | background + SYN scan of 1000 ports |
+| syn_flood.pcap | 6,994 | background + 1,500-SYN flood from one source |
+| syn_flood_distributed.pcap | 7,062 | background + 1,500-SYN flood from 60 forged sources |
+| stealth_scan.pcap | 4,399 | background + NULL, FIN and Xmas scan |
+| brute_force.pcap | 4,630 | background + SSH and HTTP brute force |
+| dns_tunnel.pcap | 4,632 | background + DNS tunnel |
+| web_attack.pcap | 4,220 | background + SQL injection / XSS requests |
+| mixed.pcap | 26,270 | 7 minutes of background + all 12 attacks at different times |
 
 **Traps in normal traffic** (things a badly tuned rule would wrongly flag): web browsing
 with several parallel connections, DNS, NTP and ping; a busy moment of 150 completed
@@ -283,8 +274,8 @@ unanswered SYN that is retried.
 **`data/ground_truth.json`** lists, for every PCAP, each attack entry with attack name,
 layer, attacker IP and MAC, target, start/end time (Unix and ISO format) and a description.
 The entries are produced by the same code that creates the attack packets, so the answer
-key cannot drift away from the files. `mixed.pcap` has 6 entries: 2 for ARP (router + victim),
-1 scan, 1 flood, 2 brute force (SSH + HTTP).
+key cannot drift away from the files. `mixed.pcap` has 16 entries, because some attacks have
+two parts (e.g. ARP spoofing lies to the router and to the victim).
 
 ---
 
@@ -297,25 +288,25 @@ key cannot drift away from the files. `mixed.pcap` has 6 entries: 2 for ARP (rou
 | normal.pcap | **0** | no false alarms |
 | arp_spoof.pcap | 2 | `de:ad:be:ef:00:66` impersonating 192.168.1.1 and 192.168.1.20 (15 repeats each grouped) |
 | port_scan.pcap | 1 | 192.168.1.70 → 192.168.1.10, peak 1000 ports in 5.0 s, high |
-| syn_flood.pcap | 1 | 192.168.1.80 → 192.168.1.10:80, peak 1456 half-open, high |
+| syn_flood.pcap | 1 | 192.168.1.80 → 192.168.1.10:80, peak 1448 half-open, high |
 | brute_force.pcap | 2 | 192.168.1.90 SSH (30 attempts, high); 192.168.1.91 web (25 failed logins, medium) |
-| mixed.pcap | 6 | exactly one alert per ground-truth entry, all 4 attack types, correct attackers |
+| mixed.pcap | 16 | exactly one alert per ground-truth entry, all 12 attack types |
 
-Every alert was raised *during* the attack's ground-truth time range (the tests check this).
+The results for all 12 attacks, and the comparison with Suricata, are in `results/summary.md`.
 
-Speed on this laptop (WSL): reading and decoding `mixed.pcap` with Scapy ran at about
-10 500 packets/s; the detectors alone handled about 135 000 packets/s. So Scapy's
-decoding is the bottleneck, not the rules.
+Speed: LayerGuard handled the 262,700-packet test file at about 5,700 packets per second
+(`results/summary.md`, section c). Most of the time goes into Scapy's packet decoding, not
+into the rules.
 
 ---
 
 ## 6. The tests
 
-`pytest -v` runs 37 tests (all passed, about 21 s). They generate fresh PCAPs into a
-temporary folder first, so they never depend on old files.
+`pytest -v` runs **139 tests** (about 70 s). They generate fresh PCAPs into a temporary folder
+first, so they never depend on old files. The ones about the engine and the first four attacks:
 
 - **test_detection.py**: normal.pcap → no alerts; each attack PCAP → an alert with the right
-  attack, attacker, target and time **and no wrong alerts**; mixed.pcap → all 4 attacks; alerts
+  attack, attacker, target and time **and no wrong alerts**; mixed.pcap → all 12 attacks; alerts
   have all required fields and the right layer; anti-spam (1500 SYNs → 1 alert).
 - **test_detectors_unit.py**: hand-made packet sequences for edge cases: exactly 15 ports = no
   alert but 16 = alert; server replies ignored; slow scans outside the window ignored; completed
@@ -329,18 +320,21 @@ temporary folder first, so they never depend on old files.
   a missing file gives a clear error, and the live-capture code path works (by replaying a PCAP
   through the same `sniff()` callback, because live capture needs sudo).
 
+The other test files are described in [phase2.md](phase2.md) and [phase2_5.md](phase2_5.md).
+
 ---
 
 ## 7. Known limitations (what a cleverer attacker could do)
 
-Being honest about these is part of the Information Security course. A rule-based IDS
-only catches what its rules describe.
+A rule-based IDS only catches what its rules describe. Several of these limits were later
+measured with evasion tests: see `docs/research/findings.md`, section 2.
 
 **All detectors**
 - **Going slow beats every threshold.** A scan of 1 port every 15 s (nmap `-T1`), a brute force
   of 5 guesses per minute, and so on, never cross a threshold inside the window.
 - **Spreading out** across many attacker IPs (a "distributed" attack) keeps each IP under
-  the limit, because most counters are per source.
+  the limit, because most counters are per source (floods are counted per target, so there
+  it doesn't help).
 - **IPv6 is ignored.** Only IPv4 and ARP are analysed. An attacker using IPv6 is invisible.
 - **Encryption hides L7.** HTTPS (port 443) logins can't be read, so web brute force over HTTPS
   is not detected.
@@ -363,14 +357,14 @@ only catches what its rules describe.
 **SYN flood**
 - A flood spread across many ports (each under 100) or many targets is missed.
 - With spoofed source IPs we detect the flood but can't name the attacker.
-- Other floods (UDP flood, ACK flood, ICMP flood) are out of scope.
+- Other TCP/UDP floods (UDP flood, ACK flood) are out of scope.
 
 **Brute force**
 - SSH counts connections, not guesses. SSH allows several password tries per connection
   (OpenSSH's `MaxAuthTries` is 6 by default), so an attacker could make ~6× more guesses
   before being noticed.
 - Web apps that answer a wrong password with `200 OK` and an error *page* (instead of 401/403)
-  are not counted. Add their status codes, or a different rule, in a later phase if needed.
+  are not counted.
 - Login paths must be listed in the config.
 
 **Alerts**
@@ -382,14 +376,11 @@ only catches what its rules describe.
 
 ---
 
-## 8. How later phases plug in
+## 8. How the other parts plug in
 
-- **Dashboard**: read `data/alerts.db` (table `alerts`, one row per alert, with `run_id` and
-  `input_source` columns to filter by run). `layerguard.storage.load_alerts()` already returns
-  rows as Python dicts. For real-time updates, a dashboard can also be an extra *sink* given to
-  `Engine(config, sinks=[...])`.
-- **Suricata comparison**: run Suricata on the same `data/pcaps/*.pcap` files and compare its
-  alerts with `data/ground_truth.json`, exactly as `tests/helpers.py::matches()` does for LayerGuard.
+- **Dashboard** ([phase2.md](phase2.md)): reads `data/alerts.db` (table `alerts`, one row per alert).
+- **Suricata comparison** (`experiments/`): runs Suricata on the same PCAP files and judges both
+  tools against the same ground truth.
 - **Tuning**: change numbers in `config/rules.yaml` only; no code changes are needed.
 
 ---
@@ -401,4 +392,4 @@ only catches what its rules describe.
 - "Normal peak" values and the naive-rule comparisons (40 ports, 150 SYNs): a measurement
   script run over `normal.pcap` during development (it computed the maximum value of each
   rule's counter inside its window).
-- Speed: timing of reading and analysing `mixed.pcap` on the development laptop (WSL).
+- Speed: `results/performance.csv`.

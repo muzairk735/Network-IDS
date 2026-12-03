@@ -14,7 +14,8 @@ Version studied: **Suricata 8.0.3**.
 of what an attack looks like, and the IDS alerts when traffic matches it. It finds *known*
 attacks reliably but cannot recognise attacks nobody has written a rule for. **Anomaly-based**
 detection instead learns or defines "normal" and flags deviations (often with statistics or
-machine learning). LayerGuard is signature-based by its hard rules (no ML, no statistics).
+machine learning). LayerGuard is **rule-based**: 11 fixed threshold rules and one pattern list, all
+written by people; nothing is learned from traffic (no ML, no statistics).
 
 What Suricata 8.0.3 uses, from its documentation:
 
@@ -105,7 +106,7 @@ did not need them.
 | Payload normalization | rich (libhtp, transforms) [7][12][13] | URL-decode once + lower-case |
 | Alert text | `msg` + classtype; no explanation of the numbers | plain-English sentence with the measured value and threshold |
 
-A side-by-side for one attack per layer is in `experiments/suricata/README.md` (Task 3).
+A side-by-side for one attack per layer is in `experiments/README.md` (Task 3).
 
 ---
 
@@ -190,8 +191,9 @@ padded headers can bypass header inspection" [28] (count produced by
 
 Our own evasion results **(our experiment, Task 5)**: of 9 evasion tests, Suricata with ET Open
 alone detected none (one Partial); Suricata with our rules detected 6 (fragmentation,
-TCP segmentation, double URL-encoding, mixed case, many-source SYN flood) and missed the slow
-port scan and the low-and-slow DNS tunnel, which also beat LayerGuard (2 Detected). Details:
+TCP segmentation, double URL-encoding, mixed case, many-source SYN flood) and missed the
+low-and-slow DNS tunnel and the ARP spoof. On the slow port scan it only blamed innocent clients
+("Partial"). LayerGuard detected 2 of the 9 and missed both slow attacks too. Details:
 `results/summary.md`, `docs/research/findings.md`.
 
 ---
@@ -212,7 +214,7 @@ port scan and the low-and-slow DNS tunnel, which also beat LayerGuard (2 Detecte
 * **False positives.** A false positive (false alarm) is an alert on harmless traffic. Large
   rulesets match many harmless things (policy/info rules); every network needs tuning. We
   measured false alarms **(our experiment, Task 4/6)**: on 300 s of normal synthetic traffic
-  ET Open gave 0, ET Open + our rules gave 5 (all from our port-scan rule, which can only count
+  ET Open gave 0, ET Open + our rules gave 6 (5 from our port-scan rule and 1 from our SYN-flood rule, which can only count
   packets); on the real, unlabelled smallFlows capture ET Open gave 107 alerts, mostly
   protocol-anomaly and policy rules (`results/summary.md`).
 * **Tuning effort.** Rules use `$HOME_NET`/`$EXTERNAL_NET` and port variables that must

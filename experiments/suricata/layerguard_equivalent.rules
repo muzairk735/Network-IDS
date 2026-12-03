@@ -15,7 +15,7 @@
 #   * sid range 9900001-9900099 is ours (local rules). metadata lg_attack tells
 #     the evaluation script which LayerGuard attack a rule stands for.
 #
-# NOT EXPRESSIBLE (no rule here, see experiments/suricata/README.md):
+# NOT EXPRESSIBLE (no rule here, see experiments/README.md):
 #   L2 arp_spoof, mac_flood, arp_scan: the rule header has no `arp` / Ethernet
 #   protocol and there are no MAC-address keywords. Proof: the test file
 #   experiments/suricata/tests/arp_rule_attempt.rules fails to load.

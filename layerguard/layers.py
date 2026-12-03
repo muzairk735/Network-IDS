@@ -7,10 +7,6 @@ tests all use exactly the same spelling. There are 3 attacks per layer:
   L3 Network     : ping sweep, ICMP flood, Smurf attack
   L4 Transport   : port scan, SYN flood (single + distributed), stealth scan
   L7 Application : brute-force login, DNS tunneling, web attack
-
-(Phase 1 labelled the port scan "L3/L4 Network/Transport". With three attacks per
-layer it now sits with the other TCP attacks under L4 Transport: ports are a
-transport-layer idea.)
 """
 
 # --- the 4 layers, bottom of the network stack first --------------------------

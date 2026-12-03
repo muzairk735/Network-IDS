@@ -78,11 +78,13 @@ def layerguard_command(pcap: Path, out_dir: Path):
     return [str(PYTHON), "-m", "layerguard", "--pcap", str(pcap), "--db", str(db), "--reset-db"]
 
 
-def suricata_command(config: str, pcap: Path, out_dir: Path):
+def suricata_command(config: str, pcap: Path, out_dir: Path, single_thread: bool = False):
     rules = TUNED_RULES if config == "suricata_tuned" else ET_RULES
     extra = []
     if config == "suricata_default_extany":
         extra = ["--set", "vars.address-groups.EXTERNAL_NET=any"]
+    if single_thread:      # packets in recorded order -> the same alerts every time
+        extra = extra + ["--runmode", "single"]
     return [shutil.which("suricata") or "suricata",
             "-c", str(SURICATA_YAML),
             "-r", str(pcap),
@@ -92,7 +94,7 @@ def suricata_command(config: str, pcap: Path, out_dir: Path):
             "--set", "unix-command.enabled=no"] + extra
 
 
-def command_for(config: str, pcap: Path, out_dir: Path):
+def command_for(config: str, pcap: Path, out_dir: Path, single_thread: bool = False):
     if config == "layerguard":
         return layerguard_command(pcap, out_dir)
-    return suricata_command(config, pcap, out_dir)
+    return suricata_command(config, pcap, out_dir, single_thread)

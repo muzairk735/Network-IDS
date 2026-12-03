@@ -29,7 +29,9 @@ patterns, all editable in [`config/rules.yaml`](config/rules.yaml). No machine l
 
 Plain-English explanations: [Phase 1 (the detector)](docs/explanations/phase1.md) ·
 [Phase 2 (dashboard, replay, demo)](docs/explanations/phase2.md) ·
-[Phase 2.5 (12 attacks, database fix, live demo)](docs/explanations/phase2_5.md)
+[Phase 2.5 (12 attacks, database fix, live demo)](docs/explanations/phase2_5.md) ·
+[Comparison with Suricata: findings](docs/research/findings.md) ·
+[All measured results](results/summary.md)
 
 ---
 
@@ -122,7 +124,7 @@ sudo .venv/bin/python -m layerguard --live lo --reset-db
 # Terminal 3: the attacker script (about 2 minutes)
 sudo .venv/bin/python -m livedemo
 ```
-The script runs 9 attacks **one at a time**. Before each one it prints what the attack is,
+The script runs 9 attacks **one at a time** (8 of the 12 types; the SYN flood is shown twice). Before each one it prints what the attack is,
 its layer, what it will do, and which alert to expect; then it waits 8 seconds (press
 **Enter** to go on at once). Each attack lasts only a few seconds:
 
@@ -199,6 +201,27 @@ pytest -v
 ```
 (139 tests, about 70 seconds. They generate their own fresh PCAPs in a temporary folder.)
 
+## 7. Compare with Suricata
+
+We ran LayerGuard and the IDS **Suricata** 8.0.3 on the same recordings. You don't need to repeat
+this to read the results: they are in [`results/summary.md`](results/summary.md) (tables),
+`results/charts/` (charts) and [`docs/research/findings.md`](docs/research/findings.md) (what
+they mean). To repeat it, Suricata must be installed (`sudo apt install suricata suricata-update`):
+
+```bash
+python -m pcapgen && python -m pcapgen.evasion && python experiments/make_large_pcap.py
+suricata-update -D experiments/suricata/data -o experiments/suricata/data/rules --no-reload
+cat experiments/suricata/data/rules/suricata.rules experiments/suricata/layerguard_equivalent.rules \
+    > experiments/suricata/data/rules/default_plus_layerguard_equivalent.rules
+python experiments/run_tools.py --sets main evasion     # Suricata needs ~15 s per file
+python experiments/evaluate.py && python experiments/make_report.py
+```
+These scripts overwrite the files in `results/` (git can bring them back: `git restore results`);
+recordings you did not run are left out or shown as "not run".
+The complete list of commands (repeated timing runs, public captures) is in
+[`docs/research/environment.md`](docs/research/environment.md), and what each script does is in
+[`experiments/README.md`](experiments/README.md). A newer ruleset download can change Suricata's results.
+
 ---
 
 ## Troubleshooting (WSL)
@@ -209,7 +232,6 @@ pytest -v
 | `Port 8501 is already in use` | A dashboard from an earlier demo is still running (e.g. you closed its terminal without Ctrl+C). Run `./stop_demo.sh`: it stops every dashboard, replay, demo and live listener and frees port 8501. Or use another port: `./demo.sh --port 8502` (then open `http://localhost:8502`). |
 | Live alerts appear in the terminal but **not on the dashboard** | 1) The sidebar's **Alert database** must say `data/alerts.db` (LayerGuard prints the file it saves to when it starts; both must be the same file). 2) **Analysis run** should be *Latest run* (or pick the `live:lo` run). 3) Is it really *your* dashboard? An old one may still hold port 8501 and a new one then silently starts on 8502: run `./stop_demo.sh`, then start the dashboard again. 4) Leave **Auto-refresh** on. |
 | `Cannot write to .../alerts.db: the file belongs to another user` | An OLD version of LayerGuard ran with sudo and left a root-owned file. Delete it (the `data/` folder is yours, so no sudo is needed): `rm -f data/alerts.db`, or keep it: `sudo chown $USER:$USER data/alerts.db`. New sudo runs give the file back to you automatically. |
-| Old `data/live_alerts.db` belonging to root | Left over from Phase 2; no longer used. Delete it: `rm -f data/live_alerts.db` |
 | Live demo: `Could not start a helper server` | An earlier live demo is still running (ports 8080/9000/53). Run `./stop_demo.sh`. |
 | Live demo: no `DNS_TUNNEL` alert | Something else already listens on 127.0.0.1:53. Check with `sudo ss -lunp 'sport = :53'`. |
 | `python3 -m venv .venv` fails ("ensurepip is not available") | Install the venv module: `sudo apt install python3-venv`, then retry. |
@@ -258,8 +280,16 @@ data/pcaps/            the generated PCAP files (not in git)
 data/ground_truth.json which attacks are in each PCAP (the "answer key")
 data/alerts.db         the alert database (not in git)
 tests/                 pytest tests (pytest.ini points pytest at them)
+experiments/           scripts that compare LayerGuard with Suricata (see experiments/README.md)
+results/               what those scripts measured
+  summary.md           all result tables (start here); charts/ has the charts
+  results.csv          one row per recording, tool and attack: Detected / Partial / Missed
+  alerts.csv, performance.csv, evaluation.json    the data behind the tables
+  run_log*.txt         console output of the runs (run_log_alerts.txt = the current alert counts)
 docs/explanations/     plain-English explanations (phase1.md, phase2.md, phase2_5.md)
-docs/screenshots/      dashboard screenshots for the report
+docs/research/         research notes on Suricata, findings, test environment, sources
+docs/screenshots/      dashboard screenshots
+reports/               the written reports (Word files)
 ```
 
 ## Safety

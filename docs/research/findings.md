@@ -26,8 +26,8 @@ with a published description). A PCAP is a recorded file of network packets.
 | Measure | LayerGuard | Suricata default | Suricata tuned |
 |---|---|---|---|
 | The 13 attack rows (12 attacks; SYN flood single + distributed) | **13 Detected** | 0 Detected, 1 Partial | 9 Detected, 1 Partial, 3 Missed (all Layer 2) |
-| False alarms on 300 s of normal traffic | 0 | 0 | 5 |
-| False alarms in the 14 attack PCAPs (alerts that match no attack) | 0 | 12 | 137 |
+| False alarms on 300 s of normal traffic | 0 | 0 | 6 |
+| False alarms in the 14 attack PCAPs (alerts that match no attack) | 0 | 12 | 136 |
 | 9 evasion tests | 2 Detected, 1 Partial, 6 Missed | 0 Detected, 1 Partial, 8 Missed | 6 Detected, 1 Partial*, 2 Missed |
 | 3 real nmap scans of many ports | 3 Detected | 0 Detected, 2 Partial | 3 Detected |
 | False alarms on public labelled captures | 22 (one real ISP router) | 2 | 2 |
@@ -57,8 +57,8 @@ ARP, which is not an IP packet. Suricata's rule language starts at IP and above 
 only counts how many times a rule matched [9], so our Suricata version of the port-scan rule
 had to count SYN packets instead. That one difference caused most of the tuned configuration's
 false alarms: rule 9900201 fired 5 times on normal traffic, because a few clients opened more
-than 15 HTTPS connections to one server in 10 s. It also fired 65 times in the distributed
-SYN flood, because each forged sender sent 25 SYNs. LayerGuard: 0 false alarms on normal
+than 15 HTTPS connections to one server in 10 s. It also fired 66 times in the distributed
+SYN flood file: once for each of the 60 forged senders (25 SYNs each) and 6 times on normal clients. LayerGuard: 0 false alarms on normal
 traffic. **Why:** remembering *which* ports were touched, not just *how many* packets arrived,
 is what tells a scan apart from a busy but normal client.
 
@@ -90,7 +90,7 @@ Each weakness was seen in our own experiments.
 | 2.4 | **Single URL-decoding**: a double-encoded attack (`%2527`) was missed (E5). Suricata tuned caught it. | LayerGuard decodes once. | Decode repeatedly until the text stops changing (with a small maximum). |
 | 2.5 | **"First seen = owner" in ARP spoofing**: when the attack was already running at start (E9), LayerGuard blamed the real router's MAC. | Without other knowledge, the first MAC seen for an IP is trusted. | Fill the existing `arp_spoof.trusted_bindings` in rules.yaml with the router's real MAC (one line). |
 | 2.6 | **22 false ARP-scan alarms on a real ISP capture** (arp-storm.pcap). | An ISP router really did ask for about 170 addresses in 10 s. That behaviour is the same as an ARP scan, so a threshold rule cannot tell them apart. | An allow-list of known gateway MACs for `arp_scan` in rules.yaml; also one alert per source instead of one per /24 network. |
-| 2.7 | **Slow**: 46.4 s for 262,700 packets (about 5,700 packets/s). After subtracting Suricata's ~15 s start-up, Suricata was **at least about 9 times faster**; the exact factor cannot be measured with our method (section c of summary.md). | Python and Scapy turn each packet into Python objects; one thread. | Fine for a classroom LAN. For speed: a lighter decoder, or the same rules inside a faster engine. |
+| 2.7 | **Slow**: 46.4 s for 262,700 packets (about 5,700 packets/s). After subtracting Suricata's ~15 s start-up, Suricata was **at least about 8 times faster**; the exact factor cannot be measured with our method (section c of summary.md). | Python and Scapy turn each packet into Python objects; one thread. | Fine for a classroom LAN. For speed: a lighter decoder, or the same rules inside a faster engine. |
 | 2.8 | **Web attacks only on ports 80/8080 and plain HTTP**. | The port list is in rules.yaml; HTTP is not detected by content. | Detect HTTP by its first bytes (`GET `, `POST `) on any port. HTTPS needs decryption, which neither tool does [7]. |
 | 2.9 | **One-port probes are invisible** (nmap ACK scan and zombie scan of one port: missed by all three). | By definition one port is not a "scan". | Acceptable by design; worth stating in the report. |
 
@@ -103,7 +103,7 @@ Severity is our own judgement for **our use case**: a small LAN monitored from i
 | # | Gap | Evidence | Severity | Deliberate? | Who covers it | Suggested improvement |
 |---|---|---|---|---|---|---|
 | S1 | **No detection at Layer 2.** No rule can mention ARP or Ethernet fields. Suricata can *log* ARP, but that log is off by default and produces no alerts. | `suricata -T` rejects `arp` and `ether` rules (`tests/validation_output.txt`). With the EVE ARP log switched on, Suricata wrote both "192.168.1.1 is-at de:ad:be:ef:00:66" (16×) and "192.168.1.1 is-at 02:00:00:00:00:01" (14×) and raised **no alert** (`tests/arp_logging_output.txt`). | **High** inside a LAN (ARP spoofing enables man-in-the-middle attacks); low at an internet gateway, where ARP from the attacker never arrives. | Largely yes: Suricata sits where IP traffic enters a network; ARP never crosses a router. | Snort 3 `arp_spoof` inspector [36]; Zeek ARP events [34]. | A built-in "IP-to-MAC binding changed" event like Snort's, or let rules match the ARP fields Suricata already decodes for the log. |
-| S2 | **`threshold` cannot count distinct values.** "More than 15 different ports" cannot be written; counting SYN packets instead gives false alarms. | Rule 9900201: 5 false alarms on normal.pcap, 65 in the distributed SYN flood, 828 in the large file. The SYN-flood rule (9900203) counts SYNs, not half-open connections, and fired on a busy moment of *completed* connections in 18 attack PCAPs. | **Medium**: behaviour-based detection (scans, sweeps) becomes noisy. | Partly: the documentation lists `threshold`, `detection_filter` and `datasets` [9][42], none with "count distinct per window". | Snort 3 `port_scan` inspector [36]; Zeek's scripting language [33]. | A `threshold ... distinct <field>` option. A Lua rule [43] might do it; we did not try. |
+| S2 | **`threshold` cannot count distinct values.** "More than 15 different ports" cannot be written; counting SYN packets instead gives false alarms. | Rule 9900201: 5 false alarms on normal.pcap, 66 in the distributed SYN flood, 650 in the large file. The SYN-flood rule (9900203) counts SYNs, not half-open connections, and fired on a busy moment of *completed* connections in 16 recordings, including normal.pcap. | **Medium**: behaviour-based detection (scans, sweeps) becomes noisy. | Partly: the documentation lists `threshold`, `detection_filter` and `datasets` [9][42], none with "count distinct per window". | Snort 3 `port_scan` inspector [36]; Zeek's scripting language [33]. | A `threshold ... distinct <field>` option. A Lua rule [43] might do it; we did not try. |
 | S3 | **The default setup misses attacks from inside the network.** The packaged `HOME_NET` contains all private addresses, so an attacker at 192.168.1.x is "home". 12,054 of the 53,593 enabled ET rules (22%) are written `$EXTERNAL_NET -> ...` and can never match such an attacker. | Suricata default detected **0/13**. Counting done with grep on the rules file. Effect of changing one setting: see 3.3. | **High** for a beginner setup: it looks protected but is not, for this threat model. | Yes: ET is mainly written for traffic crossing the network edge. | - | Warn about `HOME_NET` in the quick-start documentation, or ship an "inside network" profile. |
 | S4 | **No generic behavioural rules in the default ruleset** for floods, sweeps, most scans and generic SQL injection/XSS. ET mostly describes *known* tools, malware and specific vulnerable products. | Default ET: ping sweep, ICMP flood, port scan, distributed SYN flood, DNS tunnel and our SQLi/XSS were all Missed. The only reaction to the single-source SYN flood was a side effect (3.3). | **Medium**: the engine can do it (tuned: 9/13), but someone has to write and tune the rules. | Yes: the rulesets focus on known threats; behaviour is left to local rules. | Zeek (behaviour scripts) [33]. | Optional, documented "behaviour" rules (scan, flood, sweep) with clear warnings about tuning. |
 | S5 | **Heavy start-up.** About 15 s and 580–595 MB before reading the first packet, with ET Open loaded. | dhcp.pcap (4 packets), 5 runs: 14.8–15.6 s, 580 MB (default); 14.9–15.3 s, 595 MB (tuned). | **Low** for a sensor that runs for weeks; noticeable for quick PCAP analysis or small devices. | Yes: tens of thousands of rules are compiled for fast matching. Part of our start-up was the missing Hyperscan cache (not writable without root, see environment.md). | - | Make the cache work without root (e.g. a user cache folder) and print the start-up cost. |
@@ -174,7 +174,9 @@ Severity is our own judgement for **our use case**: a small LAN monitored from i
    smallFlows.pcap (14,261 packets, unlabelled), so its 107 Suricata alerts are "unverified",
    not proven false. The public nmap captures are small.
 6. **One laptop, PCAP files only.** WSL2 on an i7-1355U, no control of power or temperature;
-   Suricata's timings varied from 15 to 24 s for similar files. We measured whole-program time
+   Suricata's timings varied from 15 to 24 s for similar files. When we repeated the main timings a week
+   later, everything ran faster on the same laptop (LayerGuard 34.0 s instead of 46.4 s for the large file, Suricata
+   14.6–15.2 s instead of 17.0–19.5 s; `results/run_log_repeat_timing.txt`), with the same ranking. We measured whole-program time
    (start-up included), not live capture at line speed. Suricata ran without its Hyperscan
    cache. Suricata 8.0.3 was used, not the newest 8.0.8.
 7. **One ruleset version.** ET Open changes daily; a new download (version ≠ 11342) can change
@@ -196,6 +198,6 @@ Severity is our own judgement for **our use case**: a small LAN monitored from i
 5. **Both share the threshold weakness.** Slow attacks (E1, E7) beat every configuration.
    Any rule of the form "more than N in W seconds" can be evaded by going slower.
 6. **Counting *distinct* values is what keeps behaviour rules quiet.** Suricata rules that could
-   only count packets gave 5 false alarms on normal traffic, where LayerGuard gave 0.
+   only count packets gave 6 false alarms on normal traffic, where LayerGuard gave 0.
 7. **Speed vs. simplicity.** After start-up, Suricata processed the large file at least about
-   9 times faster, but needed about 10 times more memory and 15 s to start.
+   8 times faster, but needed about 10 times more memory and 15 s to start.

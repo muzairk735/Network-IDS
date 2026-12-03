@@ -1,4 +1,4 @@
-# Sources (Phase 3 research)
+# Sources
 
 Every statement about Suricata, Snort, Zeek, the papers or the law in `docs/research/`
 cites one of these numbers, e.g. **[7]**. Statements we **measured ourselves** are marked
@@ -98,7 +98,22 @@ docs.suricata.io, so for Zeek we only use [33] and [34] from Zeek's official Git
 | 39 | Wireshark Wiki: SampleCaptures (files used: `http.cap`, `dns.cap`, `dhcp.pcap`, `arp-storm.pcap`, `NMap-Captures.zip`) | The Wireshark project | https://wiki.wireshark.org/SampleCaptures |
 | 40 | Tcpreplay: Sample captures (`smallFlows.pcap`, "well-known public sample set") | Tcpreplay project (AppNeta) | https://tcpreplay.appneta.com/reference/sample-captures/ ; file: https://s3.amazonaws.com/tcpreplay-pcap-files/smallFlows.pcap |
 
-## G. Sources we could NOT open
+## G. Protocol standards and general guidance
+
+Background sources for the written reports (read 3 December 2026).
+
+| # | Reference | URL |
+|---|---|---|
+| 45 | K. Scarfone and P. Mell, *Guide to Intrusion Detection and Prevention Systems (IDPS)*, NIST Special Publication 800-94, February 2007. | https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf |
+| 46 | D. C. Plummer, *An Ethernet Address Resolution Protocol*, RFC 826, November 1982. | https://www.rfc-editor.org/rfc/rfc826 |
+| 47 | J. Postel (ed.), *Internet Protocol*, RFC 791, September 1981. | https://www.rfc-editor.org/rfc/rfc791 |
+| 48 | J. Postel, *Internet Control Message Protocol*, RFC 792, September 1981. | https://www.rfc-editor.org/rfc/rfc792 |
+| 49 | W. Eddy (ed.), *Transmission Control Protocol (TCP)*, RFC 9293, August 2022. | https://www.rfc-editor.org/rfc/rfc9293 |
+| 50 | J. Postel, *User Datagram Protocol*, RFC 768, August 1980. | https://www.rfc-editor.org/rfc/rfc768 |
+| 51 | P. Mockapetris, *Domain Names - Implementation and Specification*, RFC 1035, November 1987. | https://www.rfc-editor.org/rfc/rfc1035 |
+| 52 | R. Fielding, M. Nottingham and J. Reschke (eds.), *HTTP Semantics*, RFC 9110, June 2022. | https://www.rfc-editor.org/rfc/rfc9110 |
+
+## H. Sources we could NOT open
 
 | URL | Problem | What we did instead |
 |---|---|---|

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # LayerGuard one-command demo.
-#   ./demo.sh                 replay mixed.pcap at 3x speed with the live dashboard
-#   ./demo.sh --speed 5       faster replay
+#   ./demo.sh                 replay mixed.pcap at 4x speed with the live dashboard
+#   ./demo.sh --speed 7       faster replay
 #   ./demo.sh --help          all options
 # Stop with Ctrl+C.
 set -e
