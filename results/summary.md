@@ -86,7 +86,7 @@ Alert precision depends on how many alerts each tool emits per attack (LayerGuar
 | Traffic | LayerGuard | Suricata default | Suricata tuned | Suricata default, EXTERNAL_NET=any (extra) |
 |---|---|---|---|---|
 | normal.pcap (300 s of normal traffic) | 0 | 0 | 6 | 1 |
-| the 14 attack PCAPs (alerts matching no attack) | 0 | 12 | 136 | 23 |
+| the 13 single-attack PCAPs (alerts matching no attack) | 0 | 12 | 136 | 23 |
 | mixed.pcap | 0 | 3 | 69 | 3 |
 | evasion PCAPs | 1 | 13 | 59 | 21 |
 | public labelled captures (normal + nmap) | 22 | 2 | 2 | 2 |

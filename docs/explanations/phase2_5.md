@@ -59,8 +59,8 @@ rate, web attack) would then have counted double. On `lo`, LayerGuard now uses S
 `L2Socket`, which skips the outgoing copies. (We confirmed this by reading Scapy's source
 code; it still needs to be confirmed in a real sudo capture: see section 7.)
 
-**Old file:** `data/live_alerts.db` (owned by root) is no longer used. Because the `data/`
-folder belongs to you, you can delete it without sudo: `rm -f data/live_alerts.db`.
+**Old file:** `data/live_alerts.db` (owned by root) is no longer used and was deleted. Because the `data/`
+folder belongs to you, such a file can be deleted without sudo: `rm -f data/live_alerts.db`.
 
 ---
 

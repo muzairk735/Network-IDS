@@ -27,7 +27,7 @@ with a published description). A PCAP is a recorded file of network packets.
 |---|---|---|---|
 | The 13 attack rows (12 attacks; SYN flood single + distributed) | **13 Detected** | 0 Detected, 1 Partial | 9 Detected, 1 Partial, 3 Missed (all Layer 2) |
 | False alarms on 300 s of normal traffic | 0 | 0 | 6 |
-| False alarms in the 14 attack PCAPs (alerts that match no attack) | 0 | 12 | 136 |
+| False alarms in the 13 single-attack PCAPs (alerts that match no attack) | 0 | 12 | 136 |
 | 9 evasion tests | 2 Detected, 1 Partial, 6 Missed | 0 Detected, 1 Partial, 8 Missed | 6 Detected, 1 Partial*, 2 Missed |
 | 3 real nmap scans of many ports | 3 Detected | 0 Detected, 2 Partial | 3 Detected |
 | False alarms on public labelled captures | 22 (one real ISP router) | 2 | 2 |

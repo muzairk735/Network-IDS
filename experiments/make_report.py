@@ -157,7 +157,7 @@ def rates_section(by_key, res_by_key):
             continue
         det = outcomes.count("Detected")
         part = outcomes.count("Partial")
-        # alert-level precision on the 14 single-attack PCAPs + mixed
+        # alert-level precision on the 15 main PCAPs
         correct = total = 0
         for (s, p, cc), e in by_key.items():
             if s == "main" and cc == c:
@@ -181,7 +181,7 @@ def false_alarm_section(by_key):
     rows = []
     for label, pick in [
         ("normal.pcap (300 s of normal traffic)", lambda s, p: s == "main" and p == "normal.pcap"),
-        ("the 14 attack PCAPs (alerts matching no attack)", lambda s, p: s == "main" and p not in ("normal.pcap", "mixed.pcap")),
+        ("the 13 single-attack PCAPs (alerts matching no attack)", lambda s, p: s == "main" and p not in ("normal.pcap", "mixed.pcap")),
         ("mixed.pcap", lambda s, p: s == "main" and p == "mixed.pcap"),
         ("evasion PCAPs", lambda s, p: s == "evasion"),
         ("public labelled captures (normal + nmap)", lambda s, p: s == "external"),
