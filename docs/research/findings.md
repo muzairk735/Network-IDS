@@ -162,7 +162,7 @@ Severity is our own judgement for **our use case**: a small LAN monitored from i
    not real TLS. Suricata correctly called this "TLS invalid record type" (2 alerts in several
    PCAPs), and those alerts count against Suricata as false alarms. Our first generator also
    had a real TCP bug (SYN/ACK with acknowledgement number 0); Suricata found it, and we fixed
-   it and re-ran everything (commit c9148d3).
+   it and re-ran everything.
 3. **Our Suricata rules are ours.** An experienced Suricata author might write better ones, e.g.
    with Lua [43], which we did not try. The tuned results show what students can do in a
    few hours, not Suricata's ceiling.
