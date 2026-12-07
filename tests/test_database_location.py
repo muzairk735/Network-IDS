@@ -21,7 +21,7 @@ from layerguard.storage import AlertStore, DatabaseNotWritable
 
 
 def an_alert(t=100.0, count=16):
-    return Alert(timestamp=t, attack="port_scan", layer="L4 Transport", severity="medium",
+    return Alert(timestamp=t, attack="port_scan", layer="Transport", severity="medium",
                  rule="r", target="127.0.0.1", explanation=f"tried {count} ports", count=count,
                  source_ip="127.0.0.1")
 
@@ -38,12 +38,12 @@ def test_every_cli_mode_uses_the_same_database(mode):
 
 def test_demo_and_dashboard_use_the_same_database(monkeypatch):
     assert in_project(demo.parse_args([]).db) == DB_PATH
-    # Start the real dashboard page with no --db and read its "Alert database" box.
+    # Start the real dashboard page with no --db and check which file it reads.
     monkeypatch.setattr(sys, "argv", ["app.py"])
     app = AppTest.from_file("../dashboard/app.py", default_timeout=60)
     app.run()
     assert not app.exception, app.exception
-    assert app.sidebar.text_input[0].value == "data/alerts.db"
+    assert app.session_state["db_path"] == "data/alerts.db"
 
 
 def test_relative_paths_do_not_depend_on_the_current_folder(monkeypatch, tmp_path):

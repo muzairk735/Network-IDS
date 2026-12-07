@@ -23,7 +23,7 @@ correct: it is a port scan, done in a sneaky way.)
 """
 from ..layers import STEALTH_SCAN
 from ..tracker import SlidingWindow
-from .base import Detector
+from .base import Detector, how_long
 
 SCAN_TYPES = {
     frozenset(): "NULL",
@@ -68,9 +68,10 @@ class StealthScanDetector(Detector):
             count=len(events),
             rule=f"stealth_scan.odd_flags: more than {self.max_packets} NULL/FIN/Xmas "
                  f"packets within {self.window_seconds}s",
-            explanation=f"{packet.src_ip} sent {len(events)} TCP packets with impossible "
-                        f"flag combinations ({', '.join(kinds)} scan) to {len(ports)} ports "
-                        f"on {packet.dst_ip} in {seconds:.1f} seconds.")]
+            explanation=f"{packet.src_ip} sent {len(events)} oddly-marked packets "
+                        f"({', '.join(kinds)} scan) to {len(ports)} ports of "
+                        f"{packet.dst_ip} in {how_long(seconds)}. Normal programs never "
+                        f"send these: it is a scan trying to stay hidden.")]
 
     def cleanup(self, now):
         self.probes.cleanup(now)

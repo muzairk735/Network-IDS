@@ -14,7 +14,8 @@ from pathlib import Path
 from layerguard import layers as L
 from layerguard.layers import ALL_ATTACKS, LAYER_OF, LAYERS
 
-# Display order, bottom of the network stack first (L2 -> L7), 3 attacks per layer
+# Display order, bottom of the network stack first (Data Link -> Application),
+# 3 attacks per layer
 ATTACK_ORDER = ALL_ATTACKS
 LAYER_ORDER = LAYERS
 ATTACK_TITLES = {
@@ -79,7 +80,7 @@ def load_alerts(db_path, run_id=None, layers=None, attacks=None, severities=None
     if run_id:
         conditions.append("run_id = ?")
         params.append(run_id)
-    for column, wanted in (("layer", layers), ("attack", attacks), ("severity", severities)):
+    for column, wanted in (("attack", attacks), ("severity", severities)):
         if wanted:
             conditions.append(f"{column} IN ({', '.join('?' for _ in wanted)})")
             params.extend(wanted)
@@ -92,7 +93,18 @@ def load_alerts(db_path, run_id=None, layers=None, attacks=None, severities=None
     alerts = [dict(r) for r in rows]
     for alert in alerts:
         alert["attacker"] = attacker_of(alert)
+        # The layer always follows from the attack, so alerts saved by older
+        # versions (which wrote the layer name differently) show today's name.
+        alert["layer"] = LAYER_OF.get(alert["attack"], alert["layer"])
+    if layers:
+        alerts = [a for a in alerts if a["layer"] in layers]
     return alerts
+
+
+def latest_run(db_path) -> dict | None:
+    """The newest analysis run (its run_id and input_source), or None if there is none."""
+    runs = list_runs(db_path)
+    return runs[0] if runs else None
 
 
 def attacker_of(alert: dict) -> str:
@@ -114,13 +126,13 @@ def summarize(alerts: list[dict]) -> dict:
 
 
 def counts_by_layer(alerts: list[dict]) -> list[dict]:
-    """One row per network layer (all 4, even if zero), in stack order L2 -> L7."""
+    """One row per network layer (all 4, even if zero), in stack order (Data Link first)."""
     per_layer = Counter(a["layer"] for a in alerts)
     return [{"layer": layer, "alerts": per_layer.get(layer, 0)} for layer in LAYER_ORDER]
 
 
 def counts_by_attack(alerts: list[dict]) -> list[dict]:
-    """One row per attack (all 12, even if zero), grouped by layer, L2 first."""
+    """One row per attack (all 12, even if zero), grouped by layer, Data Link first."""
     per_attack = Counter(a["attack"] for a in alerts)
     return [{"layer": LAYER_OF[attack], "attack": ATTACK_TITLES[attack],
              "alerts": per_attack.get(attack, 0)} for attack in ATTACK_ORDER]

@@ -6,11 +6,11 @@ from helpers import describe, matches
 
 # one recording per attack (plus the distributed SYN flood), by layer
 ATTACK_FILES = [
-    "arp_spoof.pcap", "mac_flood.pcap", "arp_scan.pcap",                     # L2
-    "ping_sweep.pcap", "icmp_flood.pcap", "smurf.pcap",                      # L3
-    "port_scan.pcap", "syn_flood.pcap", "syn_flood_distributed.pcap",        # L4
+    "arp_spoof.pcap", "mac_flood.pcap", "arp_scan.pcap",                     # Data Link
+    "ping_sweep.pcap", "icmp_flood.pcap", "smurf.pcap",                      # Network
+    "port_scan.pcap", "syn_flood.pcap", "syn_flood_distributed.pcap",        # Transport
     "stealth_scan.pcap",
-    "brute_force.pcap", "dns_tunnel.pcap", "web_attack.pcap",                # L7
+    "brute_force.pcap", "dns_tunnel.pcap", "web_attack.pcap",                # Application
 ]
 # Attacks where every packet carries a forged address, so no attacker can be named
 UNNAMEABLE = {"mac_flood", "syn_flood"}

@@ -5,7 +5,7 @@ We can't send raw packets or capture live here (both need sudo). So we take the
 packets the demo WOULD send, wrap them the way Linux delivers loopback traffic
 to a capture program (an Ethernet header with all-zero MACs), and run them
 through the real engine. What this can't test: how the Linux kernel reacts
-(e.g. its RST answers); see docs/explanations/phase2_5.md.
+(e.g. its RST answers); see docs/modes.md, section 5.
 """
 import os
 import socket

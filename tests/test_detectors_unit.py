@@ -87,7 +87,7 @@ def test_spoofed_flood_names_no_single_attacker(config):
         alerts += d.process(tcp(i * 0.01, f"10.9.{i // 250}.{i % 250}", 40000, "10.0.0.1", 80, "S"))
     assert alerts and alerts[0].source_ip is None
     assert alerts[0].rule.startswith("syn_flood.distributed")
-    assert "DISTRIBUTED flood from 101 different source IPs" in alerts[0].explanation
+    assert "distributed attack: 101 different senders" in alerts[0].explanation
 
 
 def test_few_sources_none_dominant_is_not_called_distributed(config):
@@ -98,7 +98,7 @@ def test_few_sources_none_dominant_is_not_called_distributed(config):
         alerts += d.process(tcp(i * 0.01, f"10.9.0.{i % 3}", 40000 + i, "10.0.0.1", 80, "S"))
     assert alerts and alerts[0].source_ip is None
     assert alerts[0].rule.startswith("syn_flood.half_open")
-    assert "possibly spoofed" in alerts[0].explanation
+    assert "probably with fake addresses" in alerts[0].explanation
 
 
 def test_distributed_flood_where_each_source_is_small(config):

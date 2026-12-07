@@ -46,9 +46,10 @@ class MacFloodDetector(Detector):
             packet, severity=self.severity, target=TARGET, count=recent,
             rule=f"mac_flood.new_macs: more than {self.max_macs} different source MACs "
                  f"within {self.window_seconds}s",
-            explanation=f"{recent} different source MAC addresses appeared in the last "
-                        f"{self.window_seconds} s (latest: {mac}). Someone may be flooding "
-                        f"the switch's MAC table with fake addresses.")]
+            explanation=f"{recent} different device addresses appeared within "
+                        f"{self.window_seconds} seconds, far more than a real network has. "
+                        f"Someone is flooding the switch with fake devices so that it "
+                        f"starts leaking everyone's traffic.")]
 
     def cleanup(self, now):
         for mac in [m for m, t in self.last_seen.items() if t <= now - self.window_seconds]:

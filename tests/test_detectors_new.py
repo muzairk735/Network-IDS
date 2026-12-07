@@ -32,7 +32,7 @@ def run(detector, packets):
     return alerts
 
 
-# ---- L2: ARP spoofing regression (found while building the 7-minute mixed.pcap) ----
+# ---- Data Link: ARP spoofing regression (found while building the 7-minute mixed.pcap) ----
 def test_genuine_owner_is_not_accused_after_its_old_claims_age_out(config):
     """Owner claims at t=0, attacker at t=20, owner again at t=310 (window 300 s).
     At t=310 the owner's t=0 claim has left the window, so the attacker's claim is the
@@ -48,7 +48,7 @@ def test_genuine_owner_is_not_accused_after_its_old_claims_age_out(config):
     assert d.process(claim(310, owner)) == []
 
 
-# ---- L2: MAC flooding ------------------------------------------------------------
+# ---- Data Link: MAC flooding ------------------------------------------------------------
 def test_mac_flood_more_than_50_new_macs(config):
     d = MacFloodDetector(config["mac_flood"])
     frames = [PacketInfo(timestamp=i * 0.01, src_mac=f"de:ad:00:00:00:{i:02x}") for i in range(51)]
@@ -64,7 +64,7 @@ def test_mac_flood_ignores_many_frames_from_few_devices(config):
     assert run(d, frames) == []
 
 
-# ---- L2: ARP scan ------------------------------------------------------------------
+# ---- Data Link: ARP scan ------------------------------------------------------------------
 def test_arp_scan_more_than_20_addresses(config):
     d = ArpScanDetector(config["arp_scan"])
     mac = "de:ad:be:ef:00:68"
@@ -83,12 +83,12 @@ def test_arp_scan_ignores_repeated_and_gratuitous_requests(config):
     assert run(d, packets) == []
 
 
-# ---- L3: ping sweep ----------------------------------------------------------------
+# ---- Network: ping sweep ----------------------------------------------------------------
 def test_ping_sweep_more_than_10_hosts(config):
     d = PingSweepDetector(config["ping_sweep"])
     alerts = run(d, [ping(i * 0.1, "10.0.0.7", f"10.10.0.{i + 1}") for i in range(11)])
     assert len(alerts) == 1 and alerts[0].count == 11 and alerts[0].target == "10.10.0.0/24"
-    assert "sent pings to 11 different hosts" in alerts[0].explanation
+    assert "pinged 11 different computers" in alerts[0].explanation
 
 
 def test_echo_replies_are_not_a_sweep(config):
@@ -98,7 +98,7 @@ def test_echo_replies_are_not_a_sweep(config):
                    for i in range(30)]) == []
 
 
-# ---- L3: ICMP flood ----------------------------------------------------------------
+# ---- Network: ICMP flood ----------------------------------------------------------------
 def test_icmp_flood_more_than_50_pings_in_5_seconds(config):
     d = IcmpFloodDetector(config["icmp_flood"])
     alerts = run(d, [ping(i * 0.01, "10.0.0.7", "10.0.0.1") for i in range(51)])
@@ -110,7 +110,7 @@ def test_normal_ping_is_not_a_flood(config):
     assert run(d, [ping(i * 1.0, "10.0.0.7", "10.0.0.1") for i in range(300)]) == []
 
 
-# ---- L3: Smurf ---------------------------------------------------------------------
+# ---- Network: Smurf ---------------------------------------------------------------------
 def test_smurf_more_than_2_broadcast_pings(config):
     d = SmurfDetector(config["smurf"])
     attacker_mac = "de:ad:be:ef:00:73"
@@ -129,7 +129,7 @@ def test_pings_to_ordinary_addresses_are_not_smurf(config):
                    for i in range(20)]) == []
 
 
-# ---- L4: stealth scan --------------------------------------------------------------
+# ---- Transport: stealth scan --------------------------------------------------------------
 def test_scan_types():
     assert scan_type("") == "NULL" and scan_type("F") == "FIN" and scan_type("FPU") == "Xmas"
     for normal in ("S", "SA", "A", "PA", "FA", "R", "RA"):
@@ -154,7 +154,7 @@ def test_normal_connection_closes_are_not_stealth_scans(config):
     assert run(d, packets) == []
 
 
-# ---- L7: DNS tunneling -------------------------------------------------------------
+# ---- Application: DNS tunneling -------------------------------------------------------------
 def dns(t, name, src="10.0.0.7"):
     return PacketInfo(timestamp=t, src_ip=src, dst_ip="10.0.0.1", protocol="UDP",
                       src_port=40000, dst_port=53, dns_query=name)
@@ -187,7 +187,7 @@ def test_long_cloud_names_are_not_suspicious(config):
         assert d.why_suspicious(name) is None, name
 
 
-# ---- L7: web attack ----------------------------------------------------------------
+# ---- Application: web attack ----------------------------------------------------------------
 def http(t, request, dport=80):
     first = request.split("\r\n")[0].split(" ")
     return PacketInfo(timestamp=t, src_ip="10.0.0.7", dst_ip="10.0.0.1", protocol="TCP",
@@ -203,10 +203,10 @@ def test_web_attack_reports_the_pattern(config):
     d = WebAttackDetector(config["web_attack"])
     alerts = d.process(http(0, "GET /p?id=1%27%20UNION%20SELECT%20pw HTTP/1.1\r\n\r\n"))
     assert len(alerts) == 1 and alerts[0].target == "10.0.0.1:80"
-    assert "'union select' (sql injection)" in alerts[0].explanation
+    assert "(SQL injection)" in alerts[0].explanation
     alerts = d.process(http(1, "GET /s?q=%3Cscript%3Ealert(1)%3C/script%3E HTTP/1.1\r\n\r\n",
                             dport=8080))
-    assert "'<script' (xss)" in alerts[0].explanation and alerts[0].target == "10.0.0.1:8080"
+    assert "(cross-site scripting)" in alerts[0].explanation and alerts[0].target == "10.0.0.1:8080"
 
 
 def test_harmless_words_are_not_web_attacks(config):

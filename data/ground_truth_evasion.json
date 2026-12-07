@@ -5,7 +5,7 @@
     "attacks": [
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -26,7 +26,7 @@
     "attacks": [
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -47,7 +47,7 @@
     "attacks": [
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -68,7 +68,7 @@
     "attacks": [
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -89,7 +89,7 @@
     "attacks": [
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -110,7 +110,7 @@
     "attacks": [
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -131,7 +131,7 @@
     "attacks": [
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -152,7 +152,7 @@
     "attacks": [
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -174,7 +174,7 @@
     "attacks": [
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",

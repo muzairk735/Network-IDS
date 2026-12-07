@@ -41,85 +41,85 @@ class LiveAttack:
 
 
 LIVE_ATTACKS = [
-    # --- L3 Network -------------------------------------------------------------
-    LiveAttack("ping_sweep", "Ping sweep", "L3 Network",
+    # --- Network -------------------------------------------------------------
+    LiveAttack("ping_sweep", "Ping sweep", "Network",
                "Pinging many addresses one after the other to find out which computers "
                "are switched on.",
                "Pinging 127.0.0.1 ... 127.0.0.30 once each (30 pings in 2 s). Every "
                "127.x address is this computer, but LayerGuard sees 30 different hosts.",
-               "PING_SWEEP (L3 Network): 127.0.0.1 sent pings to 11+ different hosts, "
-               "target 127.0.0.0/24.",
+               "PING_SWEEP (Network): 127.0.0.1 pinged 11+ different computers on "
+               "127.0.0.0/24.",
                A.run_ping_sweep),
-    LiveAttack("icmp_flood", "ICMP flood", "L3 Network",
+    LiveAttack("icmp_flood", "ICMP flood", "Network",
                "Sending pings as fast as possible so the victim is busy answering them.",
                "500 pings to 127.0.0.1 in 5 s (100 per second; a normal ping sends 1).",
-               "ICMP_FLOOD (L3 Network): 127.0.0.1 received more than 50 pings in 5 s.",
+               "ICMP_FLOOD (Network): 127.0.0.1 was hit by more than 50 pings in 5 s.",
                A.run_icmp_flood),
-    # --- L4 Transport -----------------------------------------------------------
-    LiveAttack("port_scan", "Port scan", "L4 Transport",
+    # --- Transport -----------------------------------------------------------
+    LiveAttack("port_scan", "Port scan", "Transport",
                "Knocking on many \"doors\" (ports) to find which services are running.",
                "A connect scan of ports 1-200 on 127.0.0.1 (like nmap -sT).",
-               "PORT_SCAN (L4 Transport): 127.0.0.1 tried 16+ different ports on 127.0.0.1.",
+               "PORT_SCAN (Transport): 127.0.0.1 knocked on 16+ different ports of 127.0.0.1.",
                A.run_port_scan),
-    LiveAttack("syn_flood", "SYN flood", "L4 Transport",
+    LiveAttack("syn_flood", "SYN flood", "Transport",
                "Starting thousands of TCP handshakes and never finishing them.",
                "600 SYNs in 5 s to a helper server on 127.0.0.1:9000 whose waiting queue "
                "is full, so the handshakes really stay half-open.",
-               "SYN_FLOOD (L4 Transport): 100+ half-open connections to 127.0.0.1:9000, "
-               "source 127.0.0.1.",
+               "SYN_FLOOD (Transport): 100+ never-completed connection requests to "
+               "127.0.0.1:9000, source 127.0.0.1.",
                A.run_syn_flood),
-    LiveAttack("syn_flood", "DISTRIBUTED SYN flood", "L4 Transport",
+    LiveAttack("syn_flood", "DISTRIBUTED SYN flood", "Transport",
                "The same flood, spread over many senders so that no single one looks "
                "dangerous.",
                "600 SYNs in 5 s from 40 forged senders 127.1.0.1 ... 127.1.0.40 "
                "(15 each) to 127.0.0.1:9000.",
-               "SYN_FLOOD (L4 Transport) with rule syn_flood.distributed: \"a DISTRIBUTED "
-               "flood from 40 different source IPs\"; source \"unknown (spoofed?)\".",
+               "SYN_FLOOD (Transport) with rule syn_flood.distributed: \"a distributed "
+               "attack: 40 different senders\"; source \"unknown (spoofed?)\".",
                A.run_distributed_syn_flood),
-    LiveAttack("stealth_scan", "Stealth scan", "L4 Transport",
+    LiveAttack("stealth_scan", "Stealth scan", "Transport",
                "A port scan using TCP flag combinations no normal program sends "
                "(NULL = no flags, FIN alone, Xmas = FIN+PSH+URG).",
                "NULL, FIN and Xmas probes to ports 1-20 of 127.0.0.1 (60 packets in 3 s).",
-               "STEALTH_SCAN (L4 Transport) naming \"NULL, FIN, Xmas scan\". (These "
+               "STEALTH_SCAN (Transport) naming \"NULL, FIN, Xmas scan\". (These "
                "probes also count as a port scan, but that alert was already raised a "
                "moment ago for 127.0.0.1, so it is just counted as a repeat.)",
                A.run_stealth_scan),
-    # --- L7 Application ---------------------------------------------------------
-    LiveAttack("brute_force", "Brute-force login", "L7 Application",
+    # --- Application ---------------------------------------------------------
+    LiveAttack("brute_force", "Brute-force login", "Application",
                "Guessing passwords over and over against a login page.",
                "15 wrong passwords, 0.3 s apart, posted to the demo login page "
                "http://127.0.0.1:8080/login (it answers 401 Unauthorized).",
-               "BRUTE_FORCE (L7 Application): 127.0.0.1 made 11+ failed logins to "
-               "127.0.0.1:8080 (http-login-8080).",
+               "BRUTE_FORCE (Application): 127.0.0.1 made 11+ failed website logins on "
+               "127.0.0.1:8080.",
                A.run_brute_force),
-    LiveAttack("dns_tunnel", "DNS tunneling", "L7 Application",
+    LiveAttack("dns_tunnel", "DNS tunneling", "Application",
                "Hiding data inside DNS names to sneak it past firewalls.",
                "120 DNS queries in 12 s with ~85-character random names under "
                "tunnel.example.test, sent to the demo's own DNS sink on 127.0.0.1:53 "
                "(it swallows them; nothing is forwarded to the internet).",
-               "DNS_TUNNEL (L7 Application): 127.0.0.1 sent 6+ suspicious DNS names, "
-               "target 127.0.0.1.",
+               "DNS_TUNNEL (Application): 127.0.0.1 sent 6+ very long or random-looking "
+               "DNS look-ups, target 127.0.0.1.",
                A.run_dns_tunnel),
-    LiveAttack("web_attack", "Web attack", "L7 Application",
+    LiveAttack("web_attack", "Web attack", "Application",
                "Typing database commands (SQL injection) or JavaScript (XSS) into web "
                "addresses.",
                "5 requests to http://127.0.0.1:8080 containing ' OR 1=1--, UNION SELECT, "
                "<script>, onerror= and javascript:.",
-               "WEB_ATTACK (L7 Application) listing the patterns found, target "
-               "127.0.0.1:8080.",
+               "WEB_ATTACK (Application) naming SQL injection and cross-site scripting, "
+               "target 127.0.0.1:8080.",
                A.run_web_attack),
 ]
 
 REPLAY_ONLY = [
-    ("ARP spoofing", "L2 Data Link",
+    ("ARP spoofing", "Data Link",
      "needs other devices on a real local network to lie to; loopback has no neighbours "
      "and no ARP at all."),
-    ("MAC flooding", "L2 Data Link",
+    ("MAC flooding", "Data Link",
      "attacks a network SWITCH; on loopback every frame has the MAC 00:00:00:00:00:00 "
      "and there is no switch."),
-    ("ARP scan", "L2 Data Link",
+    ("ARP scan", "Data Link",
      "ARP only exists on real Ethernet/Wi-Fi networks; loopback never uses ARP."),
-    ("Smurf attack", "L3 Network",
+    ("Smurf attack", "Network",
      "needs a broadcast address and other hosts that reply; loopback has neither."),
 ]
 
@@ -204,7 +204,7 @@ def main(argv=None) -> int:
             print(f" What it is : {attack.what}")
             print(f" What I do  : {attack.doing}")
             print(f" Expect     : {attack.expect}")
-            print(f"              On the dashboard it appears within ~3 s (Latest run = live:lo).")
+            print(f"              On the dashboard it appears within ~3 s (it shows the newest run, live:lo).")
             print(f"\n Starting in {args.pause:g} s (press Enter to start now)...", flush=True)
             wait_or_enter(args.pause)
             started = time.monotonic()

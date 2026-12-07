@@ -40,16 +40,17 @@ class IcmpFloodDetector(Detector):
             return []
         top_ip, top_count = sources.most_common(1)[0]
         attacker = top_ip if top_count * 2 >= count else None
-        origin = (f"{top_count} of them from {top_ip}" if attacker
-                  else f"from {len(sources)} different sources, possibly spoofed")
+        origin = (f"mostly from {top_ip}" if attacker
+                  else f"from {len(sources)} different senders, probably with fake addresses")
         return [self.make_alert(
             packet, severity="high" if count >= self.high_requests else "medium",
             source_ip=attacker, source_mac=packet.src_mac if packet.src_ip == attacker else None,
             target=target, count=count,
             rule=f"icmp_flood.echo_requests: more than {self.max_requests} pings to one "
                  f"target within {self.window_seconds}s",
-            explanation=f"{target} received {count} pings in the last {self.window_seconds} s "
-                        f"({origin}); a normal ping sends 1 per second.")]
+            explanation=f"{target} was hit by {count} pings in {self.window_seconds} seconds "
+                        f"({origin}). A normal ping sends one per second, so this flood "
+                        f"is meant to overload it.")]
 
     def cleanup(self, now):
         self.pings.cleanup(now)

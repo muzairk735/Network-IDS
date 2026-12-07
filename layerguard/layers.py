@@ -3,18 +3,18 @@
 Kept in one place so the detectors, the PCAP generator, the dashboard and the
 tests all use exactly the same spelling. There are 3 attacks per layer:
 
-  L2 Data Link   : ARP spoofing, MAC flooding, ARP scan
-  L3 Network     : ping sweep, ICMP flood, Smurf attack
-  L4 Transport   : port scan, SYN flood (single + distributed), stealth scan
-  L7 Application : brute-force login, DNS tunneling, web attack
+  Data Link   : ARP spoofing, MAC flooding, ARP scan
+  Network     : ping sweep, ICMP flood, Smurf attack
+  Transport   : port scan, SYN flood (single + distributed), stealth scan
+  Application : brute-force login, DNS tunneling, web attack
 """
 
 # --- the 4 layers, bottom of the network stack first --------------------------
-L2 = "L2 Data Link"
-L3 = "L3 Network"
-L4 = "L4 Transport"
-L7 = "L7 Application"
-LAYERS = [L2, L3, L4, L7]
+DATA_LINK = "Data Link"
+NETWORK = "Network"
+TRANSPORT = "Transport"
+APPLICATION = "Application"
+LAYERS = [DATA_LINK, NETWORK, TRANSPORT, APPLICATION]
 
 # --- the 12 attacks -------------------------------------------------------------
 ARP_SPOOF = "arp_spoof"
@@ -34,10 +34,10 @@ DNS_TUNNEL = "dns_tunnel"
 WEB_ATTACK = "web_attack"
 
 LAYER_OF = {
-    ARP_SPOOF: L2, MAC_FLOOD: L2, ARP_SCAN: L2,
-    PING_SWEEP: L3, ICMP_FLOOD: L3, SMURF: L3,
-    PORT_SCAN: L4, SYN_FLOOD: L4, STEALTH_SCAN: L4,
-    BRUTE_FORCE: L7, DNS_TUNNEL: L7, WEB_ATTACK: L7,
+    ARP_SPOOF: DATA_LINK, MAC_FLOOD: DATA_LINK, ARP_SCAN: DATA_LINK,
+    PING_SWEEP: NETWORK, ICMP_FLOOD: NETWORK, SMURF: NETWORK,
+    PORT_SCAN: TRANSPORT, SYN_FLOOD: TRANSPORT, STEALTH_SCAN: TRANSPORT,
+    BRUTE_FORCE: APPLICATION, DNS_TUNNEL: APPLICATION, WEB_ATTACK: APPLICATION,
 }
 
-ALL_ATTACKS = list(LAYER_OF)   # in stack order, L2 first
+ALL_ATTACKS = list(LAYER_OF)   # in stack order, Data Link first

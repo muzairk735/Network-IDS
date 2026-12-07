@@ -17,21 +17,21 @@ T0 = datetime(2026, 11, 2, 9, 0, 0, tzinfo=timezone.utc).timestamp()
 
 
 # When each attack starts in mixed.pcap (seconds after the recording starts).
-# Ordered by layer, L2 first, so the dashboard timeline climbs up the stack.
+# Ordered by layer, Data Link first, so the dashboard timeline climbs up the stack.
 MIXED_TIMELINE = [
-    (attacks.arp_spoof, 20),               # L2   (30 s)
-    (attacks.mac_flood, 60),               # L2   (10 s)
-    (attacks.arp_scan, 80),                # L2   (3 s)
-    (attacks.ping_sweep, 100),             # L3   (5 s)
-    (attacks.icmp_flood, 120),             # L3   (5 s)
-    (attacks.smurf, 140),                  # L3   (10 s)
-    (attacks.port_scan, 165),              # L4   (5 s)
-    (attacks.syn_flood, 185),              # L4   (5 s)
-    (attacks.syn_flood_distributed, 205),  # L4   (5 s)
-    (attacks.stealth_scan, 225),           # L4   (5 s, also a port scan)
-    (attacks.brute_force, 250),            # L7   (SSH 60 s + web logins 50 s)
-    (attacks.dns_tunnel, 325),             # L7   (60 s)
-    (attacks.web_attack, 395),             # L7   (15 s)
+    (attacks.arp_spoof, 20),               # Data Link (30 s)
+    (attacks.mac_flood, 60),               # Data Link (10 s)
+    (attacks.arp_scan, 80),                # Data Link (3 s)
+    (attacks.ping_sweep, 100),             # Network (5 s)
+    (attacks.icmp_flood, 120),             # Network (5 s)
+    (attacks.smurf, 140),                  # Network (10 s)
+    (attacks.port_scan, 165),              # Transport (5 s)
+    (attacks.syn_flood, 185),              # Transport (5 s)
+    (attacks.syn_flood_distributed, 205),  # Transport (5 s)
+    (attacks.stealth_scan, 225),           # Transport (5 s, also a port scan)
+    (attacks.brute_force, 250),            # Application (SSH 60 s + web logins 50 s)
+    (attacks.dns_tunnel, 325),             # Application (60 s)
+    (attacks.web_attack, 395),             # Application (15 s)
 ]
 
 
@@ -47,20 +47,20 @@ def build_all(out_dir: Path) -> dict:
     plans = {
         # file name:                 (seed, background seconds, [(attack function, start offset)])
         "normal.pcap":                (1, 300, []),
-        # L2 Data Link
+        # Data Link
         "arp_spoof.pcap":             (2, 90, [(a.arp_spoof, 15)]),
         "mac_flood.pcap":             (7, 90, [(a.mac_flood, 15)]),
         "arp_scan.pcap":              (8, 90, [(a.arp_scan, 15)]),
-        # L3 Network
+        # Network
         "ping_sweep.pcap":            (9, 90, [(a.ping_sweep, 15)]),
         "icmp_flood.pcap":            (10, 90, [(a.icmp_flood, 15)]),
         "smurf.pcap":                 (11, 90, [(a.smurf, 15)]),
-        # L4 Transport
+        # Transport
         "port_scan.pcap":             (3, 90, [(a.port_scan, 15)]),
         "syn_flood.pcap":             (4, 90, [(a.syn_flood, 15)]),
         "syn_flood_distributed.pcap": (12, 90, [(a.syn_flood_distributed, 15)]),
         "stealth_scan.pcap":          (13, 90, [(a.stealth_scan, 15)]),
-        # L7 Application
+        # Application
         "brute_force.pcap":           (5, 90, [(a.brute_force, 15)]),
         "dns_tunnel.pcap":            (14, 90, [(a.dns_tunnel, 15)]),
         "web_attack.pcap":            (15, 90, [(a.web_attack, 15)]),

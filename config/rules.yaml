@@ -10,14 +10,14 @@
 # PCAP file gives the same result every time it is analysed.
 #
 # 12 attacks, 3 per network layer:
-#   L2 Data Link   : arp_spoof, mac_flood, arp_scan
-#   L3 Network     : ping_sweep, icmp_flood, smurf
-#   L4 Transport   : port_scan, syn_flood, stealth_scan
-#   L7 Application : brute_force, dns_tunnel, web_attack
+#   Data Link   : arp_spoof, mac_flood, arp_scan
+#   Network     : ping_sweep, icmp_flood, smurf
+#   Transport   : port_scan, syn_flood, stealth_scan
+#   Application : brute_force, dns_tunnel, web_attack
 # ---------------------------------------------------------------------------
 
 # ===========================================================================
-# L2 DATA LINK
+# DATA LINK
 # ===========================================================================
 
 # --- ARP spoofing ----------------------------------------------------------
@@ -53,7 +53,7 @@ arp_scan:
   high_severity_ips: 100     # this many addresses or more = "high"
 
 # ===========================================================================
-# L3 NETWORK
+# NETWORK
 # ===========================================================================
 
 # --- Ping sweep ------------------------------------------------------------
@@ -88,7 +88,7 @@ smurf:
   severity: high
 
 # ===========================================================================
-# L4 TRANSPORT
+# TRANSPORT
 # ===========================================================================
 
 # --- Port scan -------------------------------------------------------------
@@ -129,7 +129,7 @@ stealth_scan:
   high_severity_packets: 50
 
 # ===========================================================================
-# L7 APPLICATION
+# APPLICATION
 # ===========================================================================
 
 # --- Brute-force login -----------------------------------------------------
@@ -171,7 +171,7 @@ brute_force:
 #   - a label of at least `entropy_min_label_length` characters has a
 #     randomness score (Shannon entropy, bits per character) above
 #     `max_label_entropy`. This is a fixed formula with a fixed threshold,
-#     not machine learning; see docs/explanations/phase2_5.md for the numbers.
+#     not machine learning.
 # Rule 1: more than `max_suspicious_queries` suspicious queries from one
 #         source within `window_seconds`.
 # Rule 2: more than `max_queries` DNS queries of any kind from one source

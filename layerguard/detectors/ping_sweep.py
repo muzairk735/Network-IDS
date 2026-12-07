@@ -14,7 +14,7 @@ different hosts within `window_seconds`.
 from ..layers import PING_SWEEP
 from ..packet_reader import ICMP_ECHO_REQUEST
 from ..tracker import SlidingWindow
-from .base import Detector, network_24
+from .base import Detector, network_24, how_long
 
 
 class PingSweepDetector(Detector):
@@ -42,9 +42,9 @@ class PingSweepDetector(Detector):
             source_ip=src, source_mac=packet.src_mac, target=target, count=len(hosts),
             rule=f"ping_sweep.distinct_hosts: more than {self.max_hosts} hosts pinged "
                  f"within {self.window_seconds}s",
-            explanation=f"{src} sent pings to {len(hosts)} different hosts in "
-                        f"{seconds:.1f} seconds: it is looking for live machines on "
-                        f"{target}.")]
+            explanation=f"{src} pinged {len(hosts)} different computers in "
+                        f"{how_long(seconds)} to find out which ones on {target} are "
+                        f"switched on.")]
 
     def cleanup(self, now):
         self.pinged.cleanup(now)

@@ -14,7 +14,7 @@ Rule: one device (identified by its MAC) sends ARP requests for more than
 from ..layers import ARP_SCAN
 from ..packet_reader import ARP_REQUEST
 from ..tracker import SlidingWindow
-from .base import Detector, network_24
+from .base import Detector, network_24, how_long
 
 
 class ArpScanDetector(Detector):
@@ -48,9 +48,9 @@ class ArpScanDetector(Detector):
             source_ip=sender_ip, source_mac=mac, target=target, count=len(ips),
             rule=f"arp_scan.distinct_ips: more than {self.max_ips} IPs asked for "
                  f"within {self.window_seconds}s",
-            explanation=f"{who} asked \"who has this IP?\" for {len(ips)} different "
-                        f"addresses in {seconds:.1f} seconds: it is listing the devices "
-                        f"on {target}.")]
+            explanation=f"{who} asked about {len(ips)} different addresses in "
+                        f"{how_long(seconds)} to make a list of every device on the "
+                        f"local network {target}.")]
 
     def cleanup(self, now):
         self.asked.cleanup(now)

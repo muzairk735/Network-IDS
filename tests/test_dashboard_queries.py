@@ -50,13 +50,13 @@ def test_load_alerts_filters(db):
     assert len(q.load_alerts(db)) == 6                                   # all runs
     assert len(q.load_alerts(db, run_id=latest)) == 5
     assert [a["timestamp"] for a in q.load_alerts(db, run_id=latest)] == [100, 110, 120, 130, 200]
-    assert len(q.load_alerts(db, run_id=latest, layers=["L4 Transport"])) == 3
+    assert len(q.load_alerts(db, run_id=latest, layers=["Transport"])) == 3
     assert len(q.load_alerts(db, attacks=["arp_spoof", "brute_force"])) == 2
     assert len(q.load_alerts(db, run_id=latest, severities=["high"])) == 3
     assert len(q.load_alerts(db, source="10.0.0.7")) == 2                # part of an IP
     assert len(q.load_alerts(db, source="de:ad:be:ef:00:66")) == 1      # a MAC
     assert q.load_alerts(db, source="no-such-thing") == []
-    both = q.load_alerts(db, run_id=latest, layers=["L4 Transport"],
+    both = q.load_alerts(db, run_id=latest, layers=["Transport"],
                          severities=["medium"])
     assert [a["target"] for a in both] == ["10.0.0.2"]                   # filters combine (AND)
 
@@ -71,10 +71,10 @@ def test_summary_and_layer_counts(db):
     assert s["per_severity"] == {"high": 3, "medium": 2, "low": 0}
     assert s["distinct_attackers"] == 3      # MAC ...66, 10.0.0.7, 10.0.0.9 (spoofed flood not counted)
     assert q.counts_by_layer(alerts) == [
-        {"layer": "L2 Data Link", "alerts": 1},
-        {"layer": "L3 Network", "alerts": 0},
-        {"layer": "L4 Transport", "alerts": 3},
-        {"layer": "L7 Application", "alerts": 1},
+        {"layer": "Data Link", "alerts": 1},
+        {"layer": "Network", "alerts": 0},
+        {"layer": "Transport", "alerts": 3},
+        {"layer": "Application", "alerts": 1},
     ]
     # every layer / attack is listed even when it has no alerts
     assert [r["alerts"] for r in q.counts_by_layer([])] == [0, 0, 0, 0]
@@ -83,7 +83,7 @@ def test_summary_and_layer_counts(db):
     assert {r["attack"]: r["alerts"] for r in by_attack if r["alerts"]} == {
         "ARP spoofing": 1, "Port scan": 2, "SYN flood": 1, "Brute-force login": 1}
     assert [r["layer"] for r in by_attack] == (
-        ["L2 Data Link"] * 3 + ["L3 Network"] * 3 + ["L4 Transport"] * 3 + ["L7 Application"] * 3)
+        ["Data Link"] * 3 + ["Network"] * 3 + ["Transport"] * 3 + ["Application"] * 3)
 
 
 def test_top_attackers(db):
@@ -119,8 +119,8 @@ def test_queries_on_a_real_mixed_pcap_run(generated, tmp_path):
     s = q.summarize(alerts)
     assert s["total"] == len(ground_truth["mixed.pcap"]["attacks"]) == 16
     assert all(n >= 1 for n in s["per_attack"].values())        # all 12 attacks shown
-    # L2: 2 ARP spoof + MAC flood + ARP scan; L3: 3; L4: port scan x2 (one from the
-    # stealth scan), SYN flood x2 (single + distributed), stealth scan; L7: 2 brute force + 2
+    # Data Link: 2 ARP spoof + MAC flood + ARP scan; Network: 3; Transport: port scan x2 (one from the
+    # stealth scan), SYN flood x2 (single + distributed), stealth scan; Application: 2 brute force + 2
     assert [r["alerts"] for r in q.counts_by_layer(alerts)] == [4, 3, 5, 4]
     # attackers named: everyone except the MAC flood and the distributed SYN flood
     assert s["distinct_attackers"] == 12

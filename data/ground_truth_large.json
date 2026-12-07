@@ -5,7 +5,7 @@
     "attacks": [
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -20,7 +20,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -35,7 +35,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -50,7 +50,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -65,7 +65,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -80,7 +80,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -95,7 +95,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -110,7 +110,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -125,7 +125,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -140,7 +140,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -156,7 +156,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -171,7 +171,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -186,7 +186,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -202,7 +202,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -218,7 +218,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -233,7 +233,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -248,7 +248,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -263,7 +263,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -278,7 +278,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -293,7 +293,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -308,7 +308,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -323,7 +323,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -338,7 +338,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -353,7 +353,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -368,7 +368,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -383,7 +383,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -399,7 +399,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -414,7 +414,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -429,7 +429,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -445,7 +445,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -461,7 +461,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -476,7 +476,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -491,7 +491,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -506,7 +506,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -521,7 +521,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -536,7 +536,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -551,7 +551,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -566,7 +566,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -581,7 +581,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -596,7 +596,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -611,7 +611,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -626,7 +626,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -642,7 +642,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -657,7 +657,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -672,7 +672,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -688,7 +688,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -704,7 +704,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -719,7 +719,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -734,7 +734,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -749,7 +749,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -764,7 +764,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -779,7 +779,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -794,7 +794,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -809,7 +809,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -824,7 +824,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -839,7 +839,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -854,7 +854,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -869,7 +869,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -885,7 +885,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -900,7 +900,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -915,7 +915,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -931,7 +931,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -947,7 +947,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -962,7 +962,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -977,7 +977,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -992,7 +992,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1007,7 +1007,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1022,7 +1022,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -1037,7 +1037,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -1052,7 +1052,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -1067,7 +1067,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -1082,7 +1082,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -1097,7 +1097,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -1112,7 +1112,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1128,7 +1128,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1143,7 +1143,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1158,7 +1158,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -1174,7 +1174,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -1190,7 +1190,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -1205,7 +1205,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -1220,7 +1220,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1235,7 +1235,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1250,7 +1250,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1265,7 +1265,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -1280,7 +1280,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -1295,7 +1295,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -1310,7 +1310,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -1325,7 +1325,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -1340,7 +1340,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -1355,7 +1355,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1371,7 +1371,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1386,7 +1386,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1401,7 +1401,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -1417,7 +1417,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -1433,7 +1433,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -1448,7 +1448,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -1463,7 +1463,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1478,7 +1478,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1493,7 +1493,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1508,7 +1508,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -1523,7 +1523,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -1538,7 +1538,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -1553,7 +1553,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -1568,7 +1568,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -1583,7 +1583,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -1598,7 +1598,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1614,7 +1614,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1629,7 +1629,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1644,7 +1644,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -1660,7 +1660,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -1676,7 +1676,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -1691,7 +1691,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -1706,7 +1706,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1721,7 +1721,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1736,7 +1736,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1751,7 +1751,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -1766,7 +1766,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -1781,7 +1781,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -1796,7 +1796,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -1811,7 +1811,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -1826,7 +1826,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -1841,7 +1841,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1857,7 +1857,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1872,7 +1872,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -1887,7 +1887,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -1903,7 +1903,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -1919,7 +1919,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -1934,7 +1934,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -1949,7 +1949,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1964,7 +1964,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -1979,7 +1979,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -1994,7 +1994,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -2009,7 +2009,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -2024,7 +2024,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -2039,7 +2039,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -2054,7 +2054,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -2069,7 +2069,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -2084,7 +2084,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -2100,7 +2100,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -2115,7 +2115,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -2130,7 +2130,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -2146,7 +2146,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -2162,7 +2162,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -2177,7 +2177,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",
@@ -2192,7 +2192,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -2207,7 +2207,7 @@
       },
       {
         "attack": "arp_spoof",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:66",
         "attacker_seen_as": "mac",
@@ -2222,7 +2222,7 @@
       },
       {
         "attack": "mac_flood",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -2237,7 +2237,7 @@
       },
       {
         "attack": "arp_scan",
-        "layer": "L2 Data Link",
+        "layer": "Data Link",
         "attacker_ip": "192.168.1.68",
         "attacker_mac": "de:ad:be:ef:00:68",
         "attacker_seen_as": "ip",
@@ -2252,7 +2252,7 @@
       },
       {
         "attack": "ping_sweep",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.71",
         "attacker_mac": "de:ad:be:ef:00:71",
         "attacker_seen_as": "ip",
@@ -2267,7 +2267,7 @@
       },
       {
         "attack": "icmp_flood",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": "192.168.1.72",
         "attacker_mac": "de:ad:be:ef:00:72",
         "attacker_seen_as": "ip",
@@ -2282,7 +2282,7 @@
       },
       {
         "attack": "smurf",
-        "layer": "L3 Network",
+        "layer": "Network",
         "attacker_ip": null,
         "attacker_mac": "de:ad:be:ef:00:73",
         "attacker_seen_as": "mac",
@@ -2297,7 +2297,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.70",
         "attacker_mac": "de:ad:be:ef:00:70",
         "attacker_seen_as": "ip",
@@ -2312,7 +2312,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.80",
         "attacker_mac": "de:ad:be:ef:00:80",
         "attacker_seen_as": "ip",
@@ -2327,7 +2327,7 @@
       },
       {
         "attack": "syn_flood",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": null,
         "attacker_mac": null,
         "attacker_seen_as": "unknown",
@@ -2343,7 +2343,7 @@
       },
       {
         "attack": "stealth_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -2358,7 +2358,7 @@
       },
       {
         "attack": "port_scan",
-        "layer": "L4 Transport",
+        "layer": "Transport",
         "attacker_ip": "192.168.1.75",
         "attacker_mac": "de:ad:be:ef:00:75",
         "attacker_seen_as": "ip",
@@ -2373,7 +2373,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.90",
         "attacker_mac": "de:ad:be:ef:00:90",
         "attacker_seen_as": "ip",
@@ -2389,7 +2389,7 @@
       },
       {
         "attack": "brute_force",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.91",
         "attacker_mac": "de:ad:be:ef:00:91",
         "attacker_seen_as": "ip",
@@ -2405,7 +2405,7 @@
       },
       {
         "attack": "dns_tunnel",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.92",
         "attacker_mac": "de:ad:be:ef:00:92",
         "attacker_seen_as": "ip",
@@ -2420,7 +2420,7 @@
       },
       {
         "attack": "web_attack",
-        "layer": "L7 Application",
+        "layer": "Application",
         "attacker_ip": "192.168.1.93",
         "attacker_mac": "de:ad:be:ef:00:93",
         "attacker_seen_as": "ip",

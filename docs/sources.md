@@ -1,8 +1,8 @@
 # Sources
 
-Every statement about Suricata, Snort, Zeek, the papers or the law in `docs/research/`
+Every statement about Suricata, Snort, Zeek, the papers or the law in the docs
 cites one of these numbers, e.g. **[7]**. Statements we **measured ourselves** are marked
-**(our experiment)** instead and point to a file in `results/`.
+**(our test)** instead; the data is in `results/`.
 
 **How the Suricata documentation was read.** The official site `docs.suricata.io` answered
 our automated download with a Cloudflare "Just a moment..." check (HTTP 429), so we could not
@@ -61,7 +61,7 @@ contributors. Documentation licence: CC BY-NC 4.0 [1].
 
 | # | Title | URL | What we used |
 |---|---|---|---|
-| 28 | OISF/suricata Security Advisories | https://github.com/OISF/suricata/security/advisories (read via the GitHub REST API `GET /repos/OISF/suricata/security-advisories`; snapshot saved as `docs/research/data/suricata_advisories_2026-11-25.json`) | list, severity and affected versions of published advisories |
+| 28 | OISF/suricata Security Advisories | https://github.com/OISF/suricata/security/advisories (read via the GitHub REST API `GET /repos/OISF/suricata/security-advisories`; snapshot saved as `experiments/suricata/advisories_2026-11-25.json`) | list, severity and affected versions of published advisories |
 | 29 | OISF/suricata Releases | https://github.com/OISF/suricata/releases | latest release = `suricata-8.0.8`, published 2026-10-29 |
 
 ## C. Research papers

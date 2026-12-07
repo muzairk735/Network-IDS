@@ -13,30 +13,41 @@ It does **not** block anything; it only alerts.
 and every alert says which layer it belongs to.
 
 ## The 12 attacks LayerGuard detects (exactly these: 3 per layer)
-Layer names (layerguard/layers.py): "L2 Data Link", "L3 Network", "L4 Transport", "L7 Application".
+Layer names (layerguard/layers.py): "Data Link", "Network", "Transport", "Application".
+Never use the short labels L2/L3/L4/L7 anywhere (code, docs, dashboard, reports).
 
 | Layer | Attack (config section) | Rule in one line |
 |---|---|---|
-| L2 | ARP spoofing (`arp_spoof`) | one IP claimed by >1 MAC in 300 s (first-seen MAC = owner) |
-| L2 | MAC flooding (`mac_flood`) | >50 different source MACs in 10 s (attacker unknown) |
-| L2 | ARP scan (`arp_scan`) | one MAC asks ARP for >20 different IPs in 10 s |
-| L3 | Ping sweep (`ping_sweep`) | one source pings >10 different hosts in 10 s |
-| L3 | ICMP flood (`icmp_flood`) | >50 pings to one target in 5 s |
-| L3 | Smurf (`smurf`) | >2 pings to a broadcast IP (from `local_networks`) with the same forged sender in 10 s; attacker = MAC |
-| L4 | Port scan (`port_scan`) | >15 distinct ports (non-ACK TCP) from one source to one target in 10 s |
-| L4 | SYN flood (`syn_flood`) | >100 half-open to one IP:port in 5 s; `syn_flood.distributed` if >=10 sources and none sent half |
-| L4 | Stealth scan (`stealth_scan`) | >5 NULL / FIN-only / Xmas (FPU) packets to one target in 10 s; reports the types |
-| L7 | Brute-force login (`brute_force`) | >10 SSH connections, or failed HTTP logins (ports 80, 8080), in 60 s |
-| L7 | DNS tunneling (`dns_tunnel`) | >5 suspicious names (name>100, label>40, or label>=30 chars with entropy>4.3) or >100 queries, per source in 60 s |
-| L7 | Web attack (`web_attack`) | HTTP request (ports 80/8080) containing a pattern from rules.yaml (SQLi/XSS), after URL-decoding + lower-casing |
+| Data Link | ARP spoofing (`arp_spoof`) | one IP claimed by >1 MAC in 300 s (first-seen MAC = owner) |
+| Data Link | MAC flooding (`mac_flood`) | >50 different source MACs in 10 s (attacker unknown) |
+| Data Link | ARP scan (`arp_scan`) | one MAC asks ARP for >20 different IPs in 10 s |
+| Network | Ping sweep (`ping_sweep`) | one source pings >10 different hosts in 10 s |
+| Network | ICMP flood (`icmp_flood`) | >50 pings to one target in 5 s |
+| Network | Smurf (`smurf`) | >2 pings to a broadcast IP (from `local_networks`) with the same forged sender in 10 s; attacker = MAC |
+| Transport | Port scan (`port_scan`) | >15 distinct ports (non-ACK TCP) from one source to one target in 10 s |
+| Transport | SYN flood (`syn_flood`) | >100 half-open to one IP:port in 5 s; `syn_flood.distributed` if >=10 sources and none sent half |
+| Transport | Stealth scan (`stealth_scan`) | >5 NULL / FIN-only / Xmas (FPU) packets to one target in 10 s; reports the types |
+| Application | Brute-force login (`brute_force`) | >10 SSH connections, or failed HTTP logins (ports 80, 8080), in 60 s |
+| Application | DNS tunneling (`dns_tunnel`) | >5 suspicious names (name>100, label>40, or label>=30 chars with entropy>4.3) or >100 queries, per source in 60 s |
+| Application | Web attack (`web_attack`) | HTTP request (ports 80/8080) containing a pattern from rules.yaml (SQLi/XSS), after URL-decoding + lower-casing |
 
 A stealth scan of >15 ports also (correctly) raises a port scan alert.
 
 Status: all phases are done: 1 (detector, synthetic PCAPs, tests), 2 (Streamlit dashboard, replay
 mode, one-command demo), 2.5 (12 attacks, DB fix, scripted loopback live demo `livedemo/`),
-3 (comparison with Suricata 8.0.3: `experiments/`, `results/`, `docs/research/`) and the final
+3 (comparison with Suricata 8.0.3: `experiments/`, `results/`, `docs/`) and the final
 phase (two separate Word reports in `reports/`, one per course; neither mentions the other course).
 Alerts live in SQLite; detectors are modular; outputs are "sinks".
+
+**Docs (one file per purpose, plain English, course concepts, no deep technical detail):**
+README.md (install/run), docs/layerguard.md (the IDS), docs/modes.md (modes + live capture
+from another computer), docs/comparison.md (vs Suricata, working + results),
+docs/suricata_networks.md (CN view), docs/suricata_security.md (IS view), docs/testing.md
+(method, reproduce), docs/sources.md. Don't add new scattered result/explanation files.
+
+**Dashboard:** 5 tabs (Overview, Timeline, Alerts, Attackers, Attack guide), always the newest
+run, no sidebar; filters only on the Alerts tab. Files: app.py, charts.py, style.py,
+attack_guide.py, queries.py. Alert "explanation" texts are short plain-English sentences.
 
 **One alert database:** `data/alerts.db` inside the project (`layerguard/paths.py: DB_PATH`).
 Every mode (pcap, replay, live), `./demo.sh` and the dashboard use it; relative `--db` paths

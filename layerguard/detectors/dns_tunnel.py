@@ -93,22 +93,20 @@ class DnsTunnelDetector(Detector):
         if odd > self.max_suspicious:
             rule = (f"dns_tunnel.suspicious_names: more than {self.max_suspicious} "
                     f"long/random names within {self.window_seconds}s")
-            count, finding = odd, f"{odd} suspicious DNS names"
+            count, finding = odd, f"{odd} very long or random-looking DNS look-ups"
         elif total > self.max_queries:
             rule = (f"dns_tunnel.query_rate: more than {self.max_queries} queries "
                     f"within {self.window_seconds}s")
-            count, finding = total, f"{total} DNS queries"
+            count, finding = total, f"{total} DNS look-ups (far more than normal)"
         else:
             return []
-        example = name if len(name) <= 70 else name[:67] + "..."
-        detail = f" (latest: {reason})" if reason else ""
         return [self.make_alert(
             packet, severity="high" if count >= self.high_queries else "medium",
             source_ip=src, source_mac=packet.src_mac, target=packet.dst_ip, count=count,
             rule=rule,
-            explanation=f"{src} sent {finding} in {self.window_seconds} s, e.g. "
-                        f"\"{example}\" under {base_domain(name)}{detail}. Data may be "
-                        f"hidden in DNS names (DNS tunnel).")]
+            explanation=f"{src} sent {finding} for {base_domain(name)} in "
+                        f"{self.window_seconds} seconds. Data may be secretly smuggled "
+                        f"out hidden inside them.")]
 
     def cleanup(self, now):
         self.queries.cleanup(now)

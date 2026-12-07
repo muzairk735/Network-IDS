@@ -30,6 +30,10 @@ from ..tracker import SlidingWindow
 from .base import Detector
 
 
+# How each pattern group from rules.yaml is named in alert texts
+ATTACK_NAMES = {"sql_injection": "SQL injection", "xss": "cross-site scripting"}
+
+
 def normalise(text: str) -> str:
     """URL-decode, lower-case, and squeeze spaces: 'id=1%27+OR++1%3D1' -> "id=1' or 1=1"."""
     return re.sub(r"\s+", " ", unquote_plus(text).lower())
@@ -65,17 +69,16 @@ class WebAttackDetector(Detector):
             self.matches.add(key, packet.timestamp, (category, pattern))
         seen = self.matches.distinct_values(key, packet.timestamp)
         requests = len({t for t, _ in self.matches.events(key, packet.timestamp)})
-        listed = ", ".join(f"{pattern!r} ({category.replace('_', ' ')})"
-                           for category, pattern in seen)
-        line = f"{packet.http_method} {packet.http_path}"
-        line = line if len(line) <= 80 else line[:77] + "..."
+        kinds = ", ".join(dict.fromkeys(ATTACK_NAMES.get(c, c) for c, _ in seen))
         return [self.make_alert(
             packet, severity="high" if requests >= self.high_requests else "medium",
             source_ip=packet.src_ip, source_mac=packet.src_mac, target=target, count=requests,
             rule=f"web_attack.patterns: HTTP request contains a known attack pattern "
                  f"(first match: {found[0][1]!r})",
-            explanation=f"{packet.src_ip} sent {requests} HTTP request(s) with attack "
-                        f"patterns to {target}: {listed}. Latest: \"{line}\".")]
+            explanation=f"{packet.src_ip} sent {requests} web "
+                        f"{'request' if requests == 1 else 'requests'} to {target} "
+                        f"with hidden attack code ({kinds}), trying to break into the "
+                        f"website or its database.")]
 
     def cleanup(self, now):
         self.matches.cleanup(now)

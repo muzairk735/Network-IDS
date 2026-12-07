@@ -6,8 +6,8 @@
 
 ARP records in eve.json: 113
 Alerts in eve.json: 6  (signatures below; none is about ARP)
-      5    [9900201] LG-EQ L4 Port scan (A): >15 SYNs from one source to one target in 10s
-      1    [9900203] LG-EQ L4 SYN flood: >100 SYNs to one target in 5s
+      5    [9900201] LG-EQ Port scan (A): >15 SYNs from one source to one target in 10s
+      1    [9900203] LG-EQ SYN flood: >100 SYNs to one target in 5s
 
 ARP replies grouped by 'IP is-at MAC' (count):
      16 192.168.1.20 is-at de:ad:be:ef:00:66

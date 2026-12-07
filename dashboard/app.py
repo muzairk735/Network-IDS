@@ -6,398 +6,290 @@ Start it from the project folder:
 Then open http://localhost:8501 in a browser.
 
 How it works: Streamlit runs this script top to bottom and turns every
-`st.something(...)` call into a part of the web page. The data part of the
-page is wrapped in a "fragment" that Streamlit re-runs every few seconds,
-so new alerts appear without pressing refresh.
+`st.something(...)` call into a part of the web page. The page has five tabs
+(Overview, Timeline, Alerts, Attackers, Attack guide). Everything below the
+banner is a "fragment" that Streamlit re-runs every few seconds, so new alerts
+appear without pressing refresh. It always shows the newest analysis run.
 
 The dashboard only READS the SQLite database (via dashboard/queries.py).
 All detection happens in LayerGuard's engine, never here.
+Small helper files: style.py (colours, CSS), charts.py (charts),
+attack_guide.py (plain-language attack explanations).
 """
 import argparse
 import sys
 from datetime import datetime
 from pathlib import Path
 
-import altair as alt
 import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))   # lets Streamlit find the layerguard/ and dashboard/ packages
+from dashboard import charts  # noqa: E402
 from dashboard import queries as q  # noqa: E402
+from dashboard.attack_guide import ATTACK_INFO  # noqa: E402
+from dashboard.style import (LAYER_BLURBS, LAYER_COLOURS, LAYER_ICONS, PAGE_CSS,  # noqa: E402
+                             SEVERITY_COLOURS, SEVERITY_LABELS, esc, layer_chip, slug)
 from layerguard.config import load_config  # noqa: E402
 from layerguard.paths import DB_PATH, in_project, short  # noqa: E402
 
-# One colour per layer, used the same way in every chart (taken from a palette
-# that is checked for colour-blind readers). Layer names are always written
-# next to the colour too, so colour is never the only clue.
-LAYER_COLOURS = {
-    "L2 Data Link": "#2a78d6",      # blue
-    "L3 Network": "#eb6834",        # orange
-    "L4 Transport": "#1baf7a",      # aqua
-    "L7 Application": "#eda100",    # yellow
-}
-SEVERITY_LABELS = {"high": "🔴 High", "medium": "🟠 Medium", "low": "🟡 Low"}
-INK, MUTED, GRID = "#0b0b0b", "#898781", "#e1e0d9"
-
-# Plain-language text for the info panel: (what the attack is, rule as text).
-# The rule text is filled in from config/rules.yaml, so it always shows the
-# thresholds that are really in use. (The dashboard only READS the rules file to
-# explain it; all detection happens in LayerGuard's engine.)
-ATTACK_INFO = {
-    "arp_spoof": ("Devices find each other on the local network with ARP (\"who has "
-                  "192.168.1.1?\"). Nobody checks the answers, so an attacker can claim to be "
-                  "the router and secretly sit in the middle of the traffic.",
-                  lambda c: "One IP address claimed by more than "
-                            f"{c['arp_spoof']['max_macs_per_ip']} MAC address."),
-    "mac_flood": ("A switch remembers which device (MAC address) is behind each of its "
-                  "ports. Flooding it with thousands of fake MACs fills that memory, and "
-                  "many switches then send everyone's traffic everywhere.",
-                  lambda c: f"More than {c['mac_flood']['max_new_macs']} different source "
-                            f"MACs in {c['mac_flood']['window_seconds']} s."),
-    "arp_scan": ("Asking ARP \"who has this IP?\" for every address of the network quickly "
-                 "lists all devices that are switched on, even firewalled ones.",
-                 lambda c: f"One device asks for more than {c['arp_scan']['max_distinct_ips']} "
-                           f"different IPs in {c['arp_scan']['window_seconds']} s."),
-    "ping_sweep": ("Pinging every address of a network one after the other shows which "
-                   "computers are alive: the first step before attacking them.",
-                   lambda c: f"One source pings more than "
-                             f"{c['ping_sweep']['max_distinct_hosts']} different hosts in "
-                             f"{c['ping_sweep']['window_seconds']} s."),
-    "icmp_flood": ("Sending pings as fast as possible: the victim must answer each one, "
-                   "which eats its bandwidth and time.",
-                   lambda c: f"More than {c['icmp_flood']['max_echo_requests']} pings to one "
-                             f"target in {c['icmp_flood']['window_seconds']} s."),
-    "smurf": ("Pings to the \"everyone\" (broadcast) address with the victim's address "
-              "forged as sender: every host replies to the victim at once.",
-              lambda c: f"More than {c['smurf']['max_broadcast_pings']} pings to a broadcast "
-                        f"address in {c['smurf']['window_seconds']} s."),
-    "port_scan": ("Before attacking, an attacker knocks on many \"doors\" (ports) of a "
-                  "computer to find which services are running.",
-                  lambda c: f"One source tries more than {c['port_scan']['max_distinct_ports']} "
-                            f"different ports on one target in "
-                            f"{c['port_scan']['window_seconds']} s."),
-    "syn_flood": ("Every TCP connection starts with a 3-step handshake. A SYN flood starts "
-                  "thousands of handshakes and never finishes them, so the server runs out "
-                  "of room. A distributed flood spreads this over many senders.",
-                  lambda c: f"More than {c['syn_flood']['max_half_open']} unfinished "
-                            f"handshakes to one service in {c['syn_flood']['window_seconds']} s "
-                            f"(distributed: from {c['syn_flood']['distributed_min_sources']}+ "
-                            f"sources)."),
-    "stealth_scan": ("A port scan using TCP flag combinations that normal programs never "
-                     "send (NULL, FIN, Xmas), hoping simple filters won't notice.",
-                     lambda c: f"More than {c['stealth_scan']['max_odd_packets']} NULL/FIN/Xmas "
-                               f"packets to one target in "
-                               f"{c['stealth_scan']['window_seconds']} s."),
-    "brute_force": ("A program guesses passwords over and over against a login service such "
-                    "as SSH or a website's login page.",
-                    lambda c: "More than "
-                              f"{c['brute_force']['services'][0]['max_attempts']} SSH "
-                              "connections, or failed web logins, in "
-                              f"{c['brute_force']['services'][0]['window_seconds']} s."),
-    "dns_tunnel": ("Hiding data inside the names of DNS look-ups, to sneak it past firewalls "
-                   "(almost every network lets DNS through).",
-                   lambda c: f"More than {c['dns_tunnel']['max_suspicious_queries']} very "
-                             f"long/random names, or more than {c['dns_tunnel']['max_queries']} "
-                             f"queries, "
-                             f"from one source in {c['dns_tunnel']['window_seconds']} s."),
-    "web_attack": ("Typing database commands (SQL injection) or JavaScript (XSS) into a "
-                   "web address or form, to steal data or attack other visitors.",
-                   lambda c: "A web request containing a known attack pattern, e.g. "
-                             + ", ".join(f"\"{p}\"" for p in
-                                         c["web_attack"]["patterns"]["sql_injection"][:2]
-                                         + c["web_attack"]["patterns"]["xss"][:1]) + "."),
-}
+TABS = ["🏠 Overview", "⏱️ Timeline", "🚨 Alerts", "🎯 Attackers", "📚 Attack guide"]
+MAX_TABLE_ROWS = 50   # the alert table shows the newest 50 (tiles and charts use all)
+LATEST_CARDS = 5      # newest alerts shown as cards on the overview
 
 
-def default_db_path() -> str:
+def database_path() -> Path:
     """The database given after `--` on the command line, else LayerGuard's one
-    fixed database (data/alerts.db inside the project, see layerguard/paths.py).
-
-    Shown relative to the project folder when possible (e.g. "data/alerts.db"), which is
-    shorter and doesn't reveal your home folder name in screenshots.
-    """
+    fixed database (data/alerts.db inside the project, see layerguard/paths.py)."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", default=str(DB_PATH))
     args, _ = parser.parse_known_args(sys.argv[1:])
-    return short(in_project(args.db))
+    return in_project(args.db)
 
 
-def resolve_db(path_text: str) -> Path:
-    """Relative paths are taken from the project folder, wherever Streamlit was started."""
-    return in_project(path_text)
-
-
-def local_time(ts: float) -> datetime:
-    """Unix time -> this computer's local time (naive, so charts show it as-is)."""
-    return datetime.fromtimestamp(ts)
-
-
-TZ_NAME = datetime.now().astimezone().strftime("%Z")
+def section(title: str):
+    st.markdown(f"<div class='lg-section'>{title}</div>", unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------
-# Sidebar: where to read from, filters, refresh
+# Top of the page
 # --------------------------------------------------------------------------
-def sidebar() -> dict:
-    st.sidebar.header("Data")
-    db_text = st.sidebar.text_input("Alert database", value=default_db_path(),
-                                    help="The SQLite file LayerGuard writes alerts into "
-                                         "(relative to the project folder).")
-    db_path = resolve_db(db_text)
-    runs = q.list_runs(db_path)
-    choices = ["Latest run", "All runs"] + [r["run_id"] for r in runs]
-    labels = {r["run_id"]: f"{r['run_id'][:19].replace('T', ' ')} UTC · {r['input_source']} "
-                           f"({r['alerts']})" for r in runs}
-    run_choice = st.sidebar.selectbox("Analysis run", choices,
-                                      format_func=lambda c: labels.get(c, c),
-                                      help="Each LayerGuard run (one PCAP, replay or live "
-                                           "capture) is stored separately.")
-
-    st.sidebar.header("Filters")
-    st.sidebar.caption("Filters apply to the whole page.")
-    layers = st.sidebar.multiselect("Network layer", q.LAYER_ORDER)
-    attacks = st.sidebar.multiselect("Attack type", q.ATTACK_ORDER,
-                                     format_func=lambda a: q.ATTACK_TITLES[a])
-    severities = st.sidebar.multiselect("Severity", q.SEVERITY_ORDER,
-                                        format_func=lambda s: SEVERITY_LABELS[s])
-    source = st.sidebar.text_input("Source contains", placeholder="e.g. 192.168.1.70 or de:ad",
-                                   help="Part of the attacker's IP or MAC address.")
-
-    st.sidebar.header("Refresh")
-    auto = st.sidebar.toggle("Auto-refresh", value=True)
-    every = st.sidebar.select_slider("Every (seconds)", [2, 3, 5, 10], value=3, disabled=not auto)
-    return {"db_path": db_path, "db_text": db_text, "runs": runs, "run_choice": run_choice, "layers": layers,
-            "attacks": attacks, "severities": severities, "source": source.strip(),
-            "auto": auto, "every": every}
+def banner():
+    chips = "".join(layer_chip(layer) for layer in q.LAYER_ORDER)
+    st.markdown(f"""<div class="lg-hero">
+        <div class="lg-hero-title">🛡️ LayerGuard</div>
+        <div class="lg-hero-sub">Watches network traffic and raises an alert when it spots
+        one of 12 attacks, sorted by the network layer each attack abuses.
+        It only warns; it never blocks anything.</div>
+        <div>{chips}</div></div>""", unsafe_allow_html=True)
 
 
-def selected_run(settings):
-    if settings["run_choice"] == "All runs":
-        return None, "all runs"
-    if settings["run_choice"] == "Latest run":
-        runs = q.list_runs(settings["db_path"])   # re-read: a new run may have started
-        if not runs:
-            return None, "latest run"
-        return runs[0]["run_id"], f"latest run ({runs[0]['input_source']})"
-    run = next((r for r in settings["runs"] if r["run_id"] == settings["run_choice"]), None)
-    return settings["run_choice"], f"run {settings['run_choice'][:19]} ({run['input_source'] if run else '?'})"
+def refresh_settings() -> str | None:
+    """A small settings menu. Returns how often to refresh, e.g. "3s", or None (off)."""
+    with st.popover("⚙️ Refresh", width="stretch"):
+        auto = st.toggle("Update automatically", value=True)
+        every = st.select_slider("Every (seconds)", [2, 3, 5, 10], value=3, disabled=not auto)
+    return f"{every}s" if auto else None
+
+
+def status_line(run):
+    """What is being analysed right now, and when the page last updated."""
+    now = f"{datetime.now():%H:%M:%S} {charts.TZ_NAME}"
+    if run:
+        text = (f"<span class='lg-dot'></span><b>Analysing:</b> {esc(run['input_source'])}"
+                f"<span class='lg-muted'>· updated {now}</span>")
+    else:
+        text = (f"<span class='lg-dot idle'></span><b>Waiting for LayerGuard to start</b>"
+                f"<span class='lg-muted'>· updated {now}</span>")
+    st.markdown(f"<div class='lg-status'>{text}</div>", unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------
-# Charts
+# Tab 1: Overview
 # --------------------------------------------------------------------------
-LAYER_SCALE = alt.Scale(domain=q.LAYER_ORDER, range=[LAYER_COLOURS[l] for l in q.LAYER_ORDER])
+def summary_tiles(alerts):
+    s = q.summarize(alerts)
+    tiles = [("kpi_total", "Total alerts", s["total"], None),
+             ("kpi_attackers", "Distinct attackers", s["distinct_attackers"],
+              "Counted by IP address, or by MAC address for attacks seen only on the "
+              "local network. Attacks that use only fake addresses (MAC flood, "
+              "distributed SYN flood) have no known attacker.")]
+    tiles += [(f"kpi_{sev}", SEVERITY_LABELS[sev], s["per_severity"][sev], None)
+              for sev in q.SEVERITY_ORDER]
+    for col, (key, label, value, help_text) in zip(st.columns(5), tiles):
+        with col.container(key=key):
+            st.metric(label, value, help=help_text)
 
 
-def layer_chart(alerts):
-    """One bar per attack (12), coloured by layer, Application at the top."""
-    data = pd.DataFrame(q.counts_by_attack(alerts))
-    data["label"] = data["layer"].str.split(" ").str[0] + "  ·  " + data["attack"]
-    label_order = list(reversed(data["label"]))          # L7 attacks at the top
-    y = alt.Y("label:N", sort=label_order, title=None,
-              axis=alt.Axis(labelLimit=320, labelFontSize=13, labelColor=INK, ticks=False,
-                            domain=False, labelPadding=10))
-    bars = alt.Chart(data).mark_bar(cornerRadiusEnd=4, height=18).encode(
-        x=alt.X("alerts:Q", title="Alerts", axis=alt.Axis(tickMinStep=1, format="d",
-                                                          gridColor=GRID, labelColor=MUTED,
-                                                          titleColor=MUTED)),
-        y=y,
-        # no legend: every label starts with its layer (L2/L3/L4/L7), and the
-        # coloured layer names above the tiles act as the colour key
-        color=alt.Color("layer:N", scale=LAYER_SCALE, legend=None),
-        tooltip=[alt.Tooltip("layer:N", title="Layer"), alt.Tooltip("attack:N", title="Attack"),
-                 alt.Tooltip("alerts:Q", title="Alerts")])
-    labels = alt.Chart(data).mark_text(align="left", dx=6, fontSize=13, color=INK).encode(
-        x="alerts:Q", y=y, text="alerts:Q")
-    return (bars + labels).properties(height=alt.Step(30))   # 30 px per attack row
+def layer_cards(alerts):
+    """One coloured card per layer, with that layer's 3 attacks inside."""
+    s = q.summarize(alerts)
+    for col, layer in zip(st.columns(4), q.LAYER_ORDER):
+        total = sum(s["per_attack"][a] for a in q.attacks_in(layer))
+        with col.container(key=f"layer_{slug(layer)}"):
+            st.markdown(f"""<div class="lg-layer-head">
+                <span class="lg-layer-name" style="color:{LAYER_COLOURS[layer]}">
+                {LAYER_ICONS[layer]} {layer}</span>
+                <span class="lg-layer-total">{total} alert{'' if total == 1 else 's'}</span></div>
+                <div class="lg-layer-blurb">{LAYER_BLURBS[layer]}</div>""",
+                        unsafe_allow_html=True)
+            for attack in q.attacks_in(layer):
+                st.metric(q.ATTACK_TITLES[attack], s["per_attack"][attack])
 
 
-def row_label(attack: str) -> str:
-    """"L4 · SYN flood": the layer number and the attack name."""
-    return f"{q.LAYER_OF[attack].split(' ')[0]} · {q.ATTACK_TITLES[attack]}"
+def alert_card(alert) -> str:
+    """One alert as a small coloured card. All database text goes through esc()."""
+    colour = SEVERITY_COLOURS.get(alert["severity"], "#6366f1")
+    repeats = f" · repeated {alert['repeat_count']}×" if alert["repeat_count"] > 1 else ""
+    return f"""<div class="lg-card" style="border-left-color:{colour}">
+        <div class="lg-card-top">
+            <span class="lg-card-title">{esc(q.ATTACK_TITLES.get(alert['attack'], alert['attack']))}
+            {layer_chip(alert['layer'])}</span>
+            <span class="lg-muted">{charts.local_time(alert['timestamp']):%H:%M:%S}
+            · {esc(SEVERITY_LABELS.get(alert['severity'], alert['severity']))}</span></div>
+        <div class="lg-card-text">{esc(alert['explanation'])}</div>
+        <div class="lg-card-meta">Attacker <b>{esc(alert['attacker'])}</b> → target
+            <b>{esc(alert['target'])}</b>{repeats}</div></div>"""
 
 
-ROWS_TOP_DOWN = [row_label(a) for a in reversed(q.ATTACK_ORDER)]
-
-
-def timeline_chart(alerts):
-    rows = [{"Layer": a["layer"], "Attack": q.ATTACK_TITLES[a["attack"]],
-             "Row": row_label(a["attack"]),
-             "Start": local_time(a["timestamp"]),
-             "End": local_time(a["last_seen"] or a["timestamp"]),
-             "Source": a["attacker"], "Target": a["target"],
-             "Severity": SEVERITY_LABELS.get(a["severity"], a["severity"]),
-             "Repeats": a["repeat_count"], "What happened": a["explanation"]} for a in alerts]
-    data = pd.DataFrame(rows)
-    # one row per attack (all 12, even without alerts), Application at the top
-    y = alt.Y("Row:N", sort=ROWS_TOP_DOWN, scale=alt.Scale(domain=ROWS_TOP_DOWN), title=None,
-              axis=alt.Axis(labelFontSize=12, labelColor=INK, ticks=False, domain=False,
-                            labelLimit=220, labelPadding=8))
-    x = alt.X("Start:T", title=f"Time ({TZ_NAME})",
-              axis=alt.Axis(format="%H:%M:%S", gridColor=GRID, labelColor=MUTED, titleColor=MUTED))
-    colour = alt.Color("Layer:N", scale=LAYER_SCALE, legend=None)
-    tooltip = ["Attack", "Layer", alt.Tooltip("Start:T", format="%H:%M:%S", title="First alert"),
-               alt.Tooltip("End:T", format="%H:%M:%S", title="Last repeat"),
-               "Source", "Target", "Severity", "Repeats", "What happened"]
-    # a line from the first alert to the last repeat shows how long the attack lasted
-    spans = alt.Chart(data).mark_rule(strokeWidth=3, strokeCap="round").encode(
-        x=x, x2="End:T", y=y, color=colour, tooltip=tooltip)
-    dots = alt.Chart(data).mark_circle(size=140, opacity=1, stroke="white", strokeWidth=2).encode(
-        x=x, y=y, color=colour, tooltip=tooltip)
-    return (spans + dots).properties(height=360)
+def overview_tab(alerts):
+    summary_tiles(alerts)
+    section("Alerts by network layer")
+    layer_cards(alerts)
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        section("Alerts per attack")
+        st.altair_chart(charts.attacks_bar_chart(alerts), width="stretch")
+    with right:
+        section("How serious?")
+        st.altair_chart(charts.severity_donut(alerts), width="stretch")
+    if alerts:
+        section("Latest alerts")
+        newest = list(reversed(alerts))[:LATEST_CARDS]
+        st.markdown("".join(alert_card(a) for a in newest), unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------
-# Tables
+# Tab 2: Timeline
 # --------------------------------------------------------------------------
-MAX_TABLE_ROWS = 50   # the alert table shows the newest 50 (charts and tiles use all)
+def timeline_tab(alerts):
+    section("When did each attack happen?")
+    st.caption("Each dot is an alert; the line behind it shows how long the attack kept "
+               "going. Hover over a dot for details.")
+    st.altair_chart(charts.timeline_chart(alerts), width="stretch")
 
 
+# --------------------------------------------------------------------------
+# Tab 3: Alerts (with filters)
+# --------------------------------------------------------------------------
 def keep_together(text: str) -> str:
     """Non-breaking spaces stop a short label from wrapping onto several lines."""
-    return text.replace(" ", "\u00a0")
+    return text.replace(" ", " ")
 
 
-def short_layer(layer: str) -> str:
-    return layer.split(" ")[0]          # "L4 Transport" -> "L4"
-
-
-def alerts_table(alerts):
+def alerts_tab(db_path, run_id):
+    section("All alerts, newest first")
+    c1, c2 = st.columns(2)
+    layers = c1.pills("Layer", q.LAYER_ORDER, selection_mode="multi", key="f_layer",
+                      format_func=lambda l: f"{LAYER_ICONS[l]} {l}")
+    severities = c2.pills("Severity", q.SEVERITY_ORDER, selection_mode="multi", key="f_sev",
+                          format_func=lambda s: SEVERITY_LABELS[s])
+    c3, c4 = st.columns(2)
+    attacks = c3.multiselect("Attack", q.ATTACK_ORDER, key="f_attack",
+                             format_func=lambda a: q.ATTACK_TITLES[a], placeholder="All attacks")
+    source = c4.text_input("Attacker", key="f_source", placeholder="🔍 part of an IP or MAC address")
+    alerts = q.load_alerts(db_path, run_id=run_id, layers=layers, attacks=attacks,
+                           severities=severities, source=source.strip())
     newest_first = list(reversed(alerts))[:MAX_TABLE_ROWS]
-    rows = [{"Time": f"{local_time(a['timestamp']):%H:%M:%S}",
+    rows = [{"Time": f"{charts.local_time(a['timestamp']):%H:%M:%S}",
              "Severity": keep_together(SEVERITY_LABELS.get(a["severity"], a["severity"])),
-             "Attack (layer)": keep_together(f"{q.ATTACK_TITLES[a['attack']]} ({short_layer(a['layer'])})"),
-             "Source": a["attacker"],
+             "Attack": keep_together(q.ATTACK_TITLES[a["attack"]]),
+             "Layer": keep_together(a["layer"]),
+             "Attacker": a["attacker"],
              "Target": a["target"],
              "What happened": a["explanation"],
-             "Repeats": a["repeat_count"],
-             # "\u200b" is an invisible "you may break the line here" mark, so long
-             # rule names like brute_force.http-login can wrap after the dot
-             "Rule that fired": a["rule"].replace(".", ".\u200b", 1)}
-            for a in newest_first]
-    # st.table wraps long text, so the plain-English explanation is always fully visible.
-    # Give the explanation a minimum width (pandas "Styler", part of pandas).
-    styled = pd.DataFrame(rows).style.set_properties(subset=["What happened"],
-                                                    **{"min-width": "260px"})
-    st.table(styled, hide_index=True, border="horizontal")
-    if len(alerts) > MAX_TABLE_ROWS:
-        st.caption(f"Showing the newest {MAX_TABLE_ROWS} of {len(alerts)} alerts. "
-                   "Use the filters to narrow down.")
+             "Repeats": a["repeat_count"]} for a in newest_first]
+    shown = (f"newest {MAX_TABLE_ROWS} of {len(alerts)}" if len(alerts) > MAX_TABLE_ROWS
+             else str(len(alerts)))
+    st.caption(f"Showing {shown} alert(s). \"Repeats\" = the same alert seen again, "
+               "grouped into one line.")
+    if rows:
+        # st.table wraps long text, so "What happened" is always fully visible
+        styled = pd.DataFrame(rows).style.set_properties(subset=["What happened"],
+                                                        **{"min-width": "320px"})
+        st.table(styled, hide_index=True, border="horizontal")
 
 
-def attackers_table(alerts):
-    rows = [{"Attacker": t["attacker"], "Alerts": t["alerts"],
-             "Attacks (layer)": ", ".join(
-                 f"{q.ATTACK_TITLES[attack]} ({short_layer(q.LAYER_OF[attack])})"
-                 for attack in t["attacks"]),
-             "Worst": SEVERITY_LABELS[t["worst_severity"]],
-             "Active": f"{local_time(t['first_seen']):%H:%M:%S}–{local_time(t['last_seen']):%H:%M:%S}"}
-            for t in q.top_attackers(alerts)]
-    st.table(pd.DataFrame(rows), hide_index=True, border="horizontal")
+# --------------------------------------------------------------------------
+# Tab 4: Attackers
+# --------------------------------------------------------------------------
+def attacker_card(t) -> str:
+    colour = SEVERITY_COLOURS[t["worst_severity"]]
+    chips = "".join(f"<span class='lg-chip' style='background:{LAYER_COLOURS[q.LAYER_OF[a]]}'>"
+                    f"{esc(q.ATTACK_TITLES[a])}</span>" for a in t["attacks"])
+    active = (f"{charts.local_time(t['first_seen']):%H:%M:%S} – "
+              f"{charts.local_time(t['last_seen']):%H:%M:%S}")
+    return f"""<div class="lg-card" style="border-left-color:{colour}">
+        <div class="lg-card-top"><span class="lg-card-title">{esc(t['attacker'])}</span>
+            <span><span class="lg-big" style="color:{colour}">{t['alerts']}</span>
+            <span class="lg-muted"> alert{'' if t['alerts'] == 1 else 's'}</span></span></div>
+        <div>{chips}</div>
+        <div class="lg-card-meta">Worst: {esc(SEVERITY_LABELS[t['worst_severity']])}
+            · active {active}</div></div>"""
+
+
+def attackers_tab(alerts):
+    section("Who is attacking?")
+    st.caption("The sources with the most alerts. Coloured labels show which attacks each "
+               "one carried out.")
+    top = q.top_attackers(alerts)
+    for col, half in zip(st.columns(2), (top[0::2], top[1::2])):
+        col.markdown("".join(attacker_card(t) for t in half), unsafe_allow_html=True)
+
+
+# --------------------------------------------------------------------------
+# Tab 5: Attack guide
+# --------------------------------------------------------------------------
+def guide_tab():
+    section("The twelve attacks, in plain language")
+    st.caption("Three attacks for each network layer, and the moment LayerGuard raises "
+               "an alert for each one.")
+    config = load_config()
+    for layer in q.LAYER_ORDER:
+        with st.container(key=f"guide_{slug(layer)}"):
+            st.markdown(f"<span class='lg-layer-name' style='color:{LAYER_COLOURS[layer]}'>"
+                        f"{LAYER_ICONS[layer]} {layer} layer</span>"
+                        f"<div class='lg-layer-blurb'>{LAYER_BLURBS[layer]}</div>",
+                        unsafe_allow_html=True)
+            for col, attack in zip(st.columns(3), q.attacks_in(layer)):
+                what, rule = ATTACK_INFO[attack]
+                col.markdown(f"""<div class="lg-card" style="border-left-color:{LAYER_COLOURS[layer]}">
+                    <div class="lg-guide-title">{q.ATTACK_TITLES[attack]}</div>
+                    <div class="lg-guide-text">{esc(what)}</div>
+                    <div class="lg-guide-rule">🚨 Alert when {esc(rule(config))}</div></div>""",
+                             unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------
 # Page
 # --------------------------------------------------------------------------
-def summary_tiles(alerts):
-    s = q.summarize(alerts)
-    cols = st.columns(5)
-    cols[0].metric("Total alerts", s["total"], border=True)
-    cols[1].metric("Distinct attackers", s["distinct_attackers"], border=True,
-                   help="Counted by IP address, or by MAC address for ARP/Smurf attacks. "
-                        "Attacks with forged addresses only (MAC flood, distributed "
-                        "SYN flood) have no known attacker.")
-    for col, sev in zip(cols[2:], q.SEVERITY_ORDER):
-        col.metric(SEVERITY_LABELS[sev], s["per_severity"][sev], border=True)
-    # one column per layer, with that layer's 3 attacks underneath
-    for col, layer in zip(st.columns(4), q.LAYER_ORDER):
-        with col:
-            st.markdown(layer_badge(layer), unsafe_allow_html=True)
-            for attack in q.attacks_in(layer):
-                st.metric(q.ATTACK_TITLES[attack], s["per_attack"][attack], border=True,
-                          help=f"Layer: {layer}")
-
-
-def layer_badge(layer: str) -> str:
-    """A small coloured square + the layer name. Static text written by us (never
-    database content), so the HTML is safe."""
-    return (f"<span style='display:inline-block;width:10px;height:10px;border-radius:2px;"
-            f"background:{LAYER_COLOURS[layer]};margin-right:6px'></span><b>{layer}</b>")
-
-
-def info_panel():
-    st.subheader("The twelve attacks, in plain language")
-    st.caption("Three attacks per network layer. Rules are read from config/rules.yaml.")
-    config = load_config()
-    for col, layer in zip(st.columns(4), q.LAYER_ORDER):
-        with col:
-            st.markdown(layer_badge(layer), unsafe_allow_html=True)
-            for attack in q.attacks_in(layer):
-                what, rule = ATTACK_INFO[attack]
-                with st.container(border=True):
-                    st.markdown(f"**{q.ATTACK_TITLES[attack]}**")
-                    st.write(what)
-                    st.caption(f"Rule: {rule(config)}")
-
-
-def render(settings):
-    run_id, run_text = selected_run(settings)
-    alerts = q.load_alerts(settings["db_path"], run_id=run_id, layers=settings["layers"],
-                           attacks=settings["attacks"], severities=settings["severities"],
-                           source=settings["source"])
-    refresh = f"auto-refresh every {settings['every']} s" if settings["auto"] else "auto-refresh off"
-    st.caption(f"Showing **{run_text}** from `{settings['db_text']}` · "
-               f"updated {datetime.now():%H:%M:%S} {TZ_NAME} · {refresh}")
-    if "replay:" in run_text and "@1x" not in run_text:
-        st.caption("⏩ Sped-up replay: alert times follow the recording's own clock, "
-                   "which runs faster than the real clock.")
-
-    summary_tiles(alerts)
-    if not alerts:
-        st.info("No alerts to show yet. Start an analysis (for example "
-                "`python -m layerguard --replay data/pcaps/mixed.pcap`) and they will "
-                "appear here automatically.")
-
-    left, right = st.columns([1, 1], gap="large")
-    with left:
-        st.subheader("Alerts by network layer")
-        st.caption("Each detector watches one layer of the network stack. "
-                   "Application (L7) is at the top, Data Link (L2) at the bottom.")
-        st.altair_chart(layer_chart(alerts), width="stretch")
-    with right:
-        st.subheader("Top attackers")
-        st.caption("Sources with the most alerts.")
-        if alerts:
-            attackers_table(alerts)
-        else:
-            st.write("None yet.")
-
-    st.subheader("Timeline")
-    st.caption("Each dot is an alert; the line shows how long the attack kept repeating. "
-               "One row per attack, coloured by layer. Hover for details.")
-    if alerts:
-        st.altair_chart(timeline_chart(alerts), width="stretch")
-    else:
-        st.write("Nothing to plot yet.")
-
-    st.subheader(f"Alerts ({len(alerts)})")
-    st.caption("Newest first. \"Repeats\" = identical alerts grouped into one to avoid spam.")
-    if alerts:
-        alerts_table(alerts)
+def render(db_path):
+    """Everything below the banner. Re-run on the refresh timer."""
+    run = q.latest_run(db_path)          # re-read each time: a new run may have started
+    run_id = run["run_id"] if run else None
+    alerts = q.load_alerts(db_path, run_id=run_id)
+    status_line(run)
+    overview, timeline, table, attackers, guide = st.tabs(TABS, key="tab", on_change="rerun")
+    # Only the open tab is drawn, which keeps each refresh quick.
+    if overview.open:
+        with overview:
+            overview_tab(alerts)
+    if timeline.open:
+        with timeline:
+            timeline_tab(alerts)
+    if table.open:
+        with table:
+            alerts_tab(db_path, run_id)
+    if attackers.open:
+        with attackers:
+            attackers_tab(alerts)
+    if guide.open:
+        with guide:
+            guide_tab()
 
 
 def main():
-    st.set_page_config(page_title="LayerGuard dashboard", page_icon="🛡️", layout="wide")
-    st.title("🛡️ LayerGuard")
-    st.markdown("**Layer-aware, rule-based network intrusion detection.** "
-                "LayerGuard only watches and alerts; it never blocks traffic.")
-    settings = sidebar()
-    # Only this part re-runs on the timer; the sidebar keeps its state.
-    run_every = f"{settings['every']}s" if settings["auto"] else None
-    st.fragment(run_every=run_every)(render)(settings)
-    st.divider()
-    info_panel()
+    st.set_page_config(page_title="LayerGuard", page_icon="🛡️", layout="wide")
+    st.markdown(PAGE_CSS, unsafe_allow_html=True)
+    db_path = database_path()
+    st.session_state["db_path"] = short(db_path)   # which file is read (checked by the tests)
+    left, right = st.columns([7, 1], vertical_alignment="bottom")
+    with left:
+        banner()
+    with right:
+        run_every = refresh_settings()
+    st.fragment(run_every=run_every)(render)(db_path)
 
 
 main()

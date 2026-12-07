@@ -17,18 +17,18 @@ from .stealth_scan import StealthScanDetector
 from .syn_flood import SynFloodDetector
 from .web_attack import WebAttackDetector
 
-# config section name -> detector class (in stack order: L2, L3, L4, L7)
+# config section name -> detector class (in stack order: Data Link, Network, Transport, Application)
 DETECTOR_CLASSES = {
-    L.ARP_SPOOF: ArpSpoofDetector,          # L2 Data Link
+    L.ARP_SPOOF: ArpSpoofDetector,          # Data Link
     L.MAC_FLOOD: MacFloodDetector,
     L.ARP_SCAN: ArpScanDetector,
-    L.PING_SWEEP: PingSweepDetector,        # L3 Network
+    L.PING_SWEEP: PingSweepDetector,        # Network
     L.ICMP_FLOOD: IcmpFloodDetector,
     L.SMURF: SmurfDetector,
-    L.PORT_SCAN: PortScanDetector,          # L4 Transport
+    L.PORT_SCAN: PortScanDetector,          # Transport
     L.SYN_FLOOD: SynFloodDetector,
     L.STEALTH_SCAN: StealthScanDetector,
-    L.BRUTE_FORCE: BruteForceDetector,      # L7 Application
+    L.BRUTE_FORCE: BruteForceDetector,      # Application
     L.DNS_TUNNEL: DnsTunnelDetector,
     L.WEB_ATTACK: WebAttackDetector,
 }

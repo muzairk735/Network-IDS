@@ -58,10 +58,9 @@ class SmurfDetector(Detector):
             count=count,
             rule=f"smurf.broadcast_pings: more than {self.max_pings} pings to a broadcast "
                  f"address within {self.window_seconds}s",
-            explanation=f"{count} pings were sent to the broadcast address {packet.dst_ip} "
-                        f"in the last {self.window_seconds} s with the forged sender "
-                        f"{victim}, so every host will reply to {victim}. Real sender MAC: "
-                        f"{packet.src_mac}.")]
+            explanation=f"Someone sent {count} pings to the whole network ({packet.dst_ip}) "
+                        f"while pretending to be {victim}. Every device will answer "
+                        f"{victim} at the same time and flood it.")]
 
     def cleanup(self, now):
         self.pings.cleanup(now)

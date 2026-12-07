@@ -1,6 +1,6 @@
 """Count the published Suricata security advisories that affect one version.
 
-Reads the saved snapshot docs/research/data/suricata_advisories_2026-11-25.json
+Reads the saved snapshot experiments/suricata/advisories_2026-11-25.json
 (source [28]) and prints how many advisories list a vulnerable range that
 contains the given version (default 8.0.3, the version Ubuntu 26.04 ships).
 
@@ -19,7 +19,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-SNAPSHOT = Path(__file__).resolve().parent.parent / "docs/research/data/suricata_advisories_2026-11-25.json"
+SNAPSHOT = Path(__file__).resolve().parent.parent / "experiments/suricata/advisories_2026-11-25.json"
 
 
 def as_tuple(text):

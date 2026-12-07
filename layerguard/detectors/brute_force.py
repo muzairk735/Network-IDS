@@ -18,7 +18,7 @@ server and service within `window_seconds`.
 """
 from ..layers import BRUTE_FORCE
 from ..tracker import SlidingWindow
-from .base import Detector
+from .base import Detector, how_long
 
 
 class BruteForceDetector(Detector):
@@ -49,7 +49,7 @@ class BruteForceDetector(Detector):
         if packet.dst_port != service["port"] or not packet.is_connection_start:
             return []
         return self._count_attempt(service, packet, client=packet.src_ip,
-                                   server=packet.dst_ip, what="SSH connection attempts",
+                                   server=packet.dst_ip, what="SSH login attempts",
                                    client_mac=packet.src_mac)
 
     def _check_http(self, service, packet):
@@ -69,7 +69,7 @@ class BruteForceDetector(Detector):
                 _, path = pending
                 return self._count_attempt(
                     service, packet, client=packet.dst_ip, server=packet.src_ip,
-                    what=f"failed logins (POST {path} answered {packet.http_status})",
+                    what="failed website logins",
                     client_mac=packet.dst_mac)
         return []
 
@@ -87,8 +87,8 @@ class BruteForceDetector(Detector):
             source_ip=client, source_mac=client_mac, target=target, count=count,
             rule=f"brute_force.{service['name']}: more than {service['max_attempts']} "
                  f"attempts within {service['window_seconds']}s",
-            explanation=f"{client} made {count} {what} to {target} ({service['name']}) "
-                        f"in {seconds:.0f} seconds.")]
+            explanation=f"{client} made {count} {what} on {target} in "
+                        f"{how_long(seconds)}: someone is probably guessing passwords.")]
 
     def cleanup(self, now):
         for window in self.attempts.values():

@@ -11,20 +11,20 @@ DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "rules
 
 # section name -> settings that must exist in that section
 REQUIRED_SETTINGS = {
-    # L2 Data Link
+    # Data Link
     "arp_spoof": ["window_seconds", "max_macs_per_ip", "severity"],
     "mac_flood": ["window_seconds", "max_new_macs", "severity"],
     "arp_scan": ["window_seconds", "max_distinct_ips", "high_severity_ips"],
-    # L3 Network
+    # Network
     "ping_sweep": ["window_seconds", "max_distinct_hosts", "high_severity_hosts"],
     "icmp_flood": ["window_seconds", "max_echo_requests", "high_severity_echo_requests"],
     "smurf": ["window_seconds", "max_broadcast_pings", "local_networks", "severity"],
-    # L4 Transport
+    # Transport
     "port_scan": ["window_seconds", "max_distinct_ports", "high_severity_ports"],
     "syn_flood": ["window_seconds", "max_half_open", "high_severity_half_open",
                   "distributed_min_sources"],
     "stealth_scan": ["window_seconds", "max_odd_packets", "high_severity_packets"],
-    # L7 Application
+    # Application
     "brute_force": ["services", "high_severity_attempts"],
     "dns_tunnel": ["dns_port", "window_seconds", "max_name_length", "max_label_length",
                    "entropy_min_label_length", "max_label_entropy",

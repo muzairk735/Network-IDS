@@ -19,6 +19,14 @@ def network_24(ip: str) -> str:
     return str(ipaddress.ip_network(f"{ip}/24", strict=False))
 
 
+def how_long(seconds: float) -> str:
+    """A time span in words for alert texts: 0.4 -> "under a second", 5.1 -> "5 seconds"."""
+    if seconds < 1:
+        return "under a second"
+    whole = round(seconds)
+    return "1 second" if whole == 1 else f"{whole} seconds"
+
+
 class Detector:
     attack = ""      # set by each detector, e.g. "port_scan"
 

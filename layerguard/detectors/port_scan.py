@@ -16,7 +16,7 @@ different ports of ONE target within `window_seconds`.
 """
 from ..layers import PORT_SCAN
 from ..tracker import SlidingWindow
-from .base import Detector
+from .base import Detector, how_long
 
 
 class PortScanDetector(Detector):
@@ -44,8 +44,9 @@ class PortScanDetector(Detector):
             target=packet.dst_ip, count=len(ports),
             rule=f"port_scan.distinct_ports: more than {self.max_ports} ports "
                  f"within {self.window_seconds}s",
-            explanation=f"{packet.src_ip} tried {len(ports)} different ports on "
-                        f"{packet.dst_ip} in {seconds:.1f} seconds.")]
+            explanation=f"{packet.src_ip} knocked on {len(ports)} different ports of "
+                        f"{packet.dst_ip} in {how_long(seconds)}, looking for open "
+                        f"services to attack.")]
 
     def cleanup(self, now):
         self.ports_tried.cleanup(now)

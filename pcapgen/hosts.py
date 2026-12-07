@@ -47,22 +47,22 @@ DEAD_SERVER = Host("offline", "10.10.0.99")  # never answers
 # --- attackers --------------------------------------------------------------
 # Every attacker is just a different (fake) address written into the packets.
 # Nothing is ever sent anywhere: the packets only go into PCAP files.
-# L2 Data Link
+# Data Link
 ARP_ATTACKER = Host("arp-attacker", "192.168.1.66", "de:ad:be:ef:00:66")
 MAC_FLOODER = Host("mac-flooder", "192.168.1.67", "de:ad:be:ef:00:67")
 ARP_SCANNER = Host("arp-scanner", "192.168.1.68", "de:ad:be:ef:00:68")
-# L3 Network
+# Network
 PING_SWEEPER = Host("ping-sweeper", "192.168.1.71", "de:ad:be:ef:00:71")
 ICMP_FLOODER = Host("icmp-flooder", "192.168.1.72", "de:ad:be:ef:00:72")
 SMURF_ATTACKER = Host("smurf-attacker", "192.168.1.73", "de:ad:be:ef:00:73")
-# L4 Transport
+# Transport
 SCANNER = Host("scanner", "192.168.1.70", "de:ad:be:ef:00:70")
 FLOODER = Host("flooder", "192.168.1.80", "de:ad:be:ef:00:80")
 STEALTH_SCANNER = Host("stealth-scanner", "192.168.1.75", "de:ad:be:ef:00:75")
 # The distributed SYN flood uses many forged ("spoofed") senders from this
 # private range; they look like far-away internet hosts behind the router.
 SPOOFED_PREFIX = "10.20."
-# L7 Application
+# Application
 SSH_BRUTER = Host("ssh-bruteforcer", "192.168.1.90", "de:ad:be:ef:00:90")
 WEB_BRUTER = Host("web-bruteforcer", "192.168.1.91", "de:ad:be:ef:00:91")
 DNS_TUNNELER = Host("dns-tunneler", "192.168.1.92", "de:ad:be:ef:00:92")

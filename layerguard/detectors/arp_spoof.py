@@ -49,8 +49,9 @@ class ArpSpoofDetector(Detector):
             return [self.make_alert(
                 packet, severity=self.severity, target=ip, source_mac=mac, count=2,
                 rule=f"arp_spoof.trusted_binding: {ip} must be {trusted_mac}",
-                explanation=f"{mac} claims to own {ip}, but the trusted MAC for {ip} is "
-                            f"{trusted_mac}. Someone may be impersonating {ip}.")]
+                explanation=f"Device {mac} is pretending to be {ip}, but {ip} officially "
+                            f"belongs to device {trusted_mac}. Traffic meant for {ip} "
+                            f"could be secretly redirected to the impostor.")]
 
         macs = self.claims.distinct_values(ip, packet.timestamp)
         if len(macs) <= self.max_macs:
@@ -67,9 +68,9 @@ class ArpSpoofDetector(Detector):
             packet, severity=self.severity, target=ip, source_mac=suspect, count=len(macs),
             rule=f"arp_spoof.ip_mac_conflict: more than {self.max_macs} MAC per IP "
                  f"within {self.window_seconds}s",
-            explanation=f"{ip} was claimed by {len(macs)} different MACs within "
-                        f"{self.window_seconds} s: {original} (seen first) and {suspect}. "
-                        f"{suspect} may be impersonating {ip}.")]
+            explanation=f"Device {suspect} is pretending to be {ip}, an address that already "
+                        f"belongs to device {original}. Traffic meant for {ip} could be "
+                        f"secretly redirected to the impostor.")]
 
     def cleanup(self, now):
         self.claims.cleanup(now)

@@ -161,7 +161,7 @@ def random_private_ip(tr, prefix="172.16.") -> str:
     return f"{prefix}{tr.rng.randint(0, 255)}.{tr.rng.randint(1, 254)}"
 
 
-# --- L2 Data Link ------------------------------------------------------------
+# --- Data Link ------------------------------------------------------------
 def mac_flood(tr, start: float):
     """Like the tool "macof": 2000 frames in 10 s, each with a NEW random source MAC
     (and random fake IPs/ports inside), to fill up the switch's MAC table."""
@@ -200,7 +200,7 @@ def arp_scan(tr, start: float):
                   addresses=254)]
 
 
-# --- L3 Network ----------------------------------------------------------------
+# --- Network ----------------------------------------------------------------
 def ping_sweep(tr, start: float):
     """Like "nmap -sn 10.10.0.0/24" / "fping -g": one ping to every address of the
     pretend-internet network behind the router, 50 per second. The servers that
@@ -253,7 +253,7 @@ def smurf(tr, start: float):
                   broadcast_pings=20)]
 
 
-# --- L4 Transport ----------------------------------------------------------------
+# --- Transport ----------------------------------------------------------------
 def syn_flood_distributed(tr, start: float):
     """1500 SYNs in 5 s to the web server's port 80 from 60 different forged
     source IPs (25 each): no single sender looks like a flood on its own."""
@@ -306,7 +306,7 @@ def stealth_scan(tr, start: float):
     ]
 
 
-# --- L7 Application ----------------------------------------------------------------
+# --- Application ----------------------------------------------------------------
 def dns_tunnel(tr, start: float):
     """Like iodine/dnscat2: 150 DNS queries in 60 s from one laptop, each name
     carrying ~80 characters of encoded data under the attacker's domain."""

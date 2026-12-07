@@ -71,21 +71,23 @@ class SynFloodDetector(Detector):
             rule = (f"syn_flood.distributed: more than {self.max_half_open} half-open "
                     f"connections from at least {self.min_sources} sources within "
                     f"{self.window_seconds}s")
-            origin = (f"a DISTRIBUTED flood from {len(sources)} different source IPs, "
-                      f"none sending more than {top_count}")
+            origin = (f"a distributed attack: {len(sources)} different senders, "
+                      f"each sending only a few")
         else:
             rule = (f"syn_flood.half_open: more than {self.max_half_open} half-open "
                     f"connections within {self.window_seconds}s")
-            origin = (f"{top_count} of them from {top_ip}" if attacker
-                      else f"from {len(sources)} different source IPs, possibly spoofed")
+            origin = (f"mostly from {top_ip}" if attacker
+                      else f"from {len(sources)} different senders, probably with fake "
+                           f"addresses")
         return [self.make_alert(
             packet, severity="high" if count >= self.high_half_open else "medium",
             source_ip=attacker, target=target_text, count=count,
             source_mac=packet.src_mac if packet.src_ip == attacker else None,
             rule=rule,
-            explanation=f"{count} half-open TCP connections to {target_text} in the last "
-                        f"{self.window_seconds} s ({origin}); the handshakes were never "
-                        f"completed.")]
+            explanation=f"{target_text} received {count} connection requests in "
+                        f"{self.window_seconds} seconds that were never completed "
+                        f"({origin}). This fills up the server so real users can't "
+                        f"connect.")]
 
     def cleanup(self, now):
         self.half_open.cleanup(now)
