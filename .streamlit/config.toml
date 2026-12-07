@@ -14,4 +14,7 @@ toolbarMode = "minimal"  # hide developer menus for a cleaner demo
 
 [theme]
 base = "light"
-primaryColor = "#2a78d6"
+primaryColor = "#8b5e3c"             # brown (palette: navy, cream, sage, brown)
+backgroundColor = "#fbf6ec"          # light cream page
+secondaryBackgroundColor = "#f3e4c9" # cream (inputs, table headers)
+textColor = "#0a2947"                # navy text

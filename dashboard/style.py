@@ -11,12 +11,13 @@ passed through `esc()` before it is placed inside HTML.
 """
 import html
 
+# The palette: navy #0a2947, cream #f3e4c9, sage #d3d4c0, brown #8b5e3c.
 # One colour per network layer, used the same way in every chart and card.
 LAYER_COLOURS = {
-    "Data Link": "#6366f1",     # indigo
-    "Network": "#0ea5e9",       # sky blue
-    "Transport": "#10b981",     # emerald green
-    "Application": "#d946ef",   # pink-purple
+    "Data Link": "#0a2947",     # navy
+    "Network": "#3d6e8f",       # steel blue
+    "Transport": "#6b7a45",     # olive (a darker sage)
+    "Application": "#8b5e3c",   # brown
 }
 # A short, plain description of each layer (shown on the overview and the guide)
 LAYER_BLURBS = {
@@ -27,9 +28,10 @@ LAYER_BLURBS = {
 }
 LAYER_ICONS = {"Data Link": "🔌", "Network": "🌐", "Transport": "🚚", "Application": "💻"}
 
-SEVERITY_COLOURS = {"high": "#ef4444", "medium": "#f97316", "low": "#eab308"}
+SEVERITY_COLOURS = {"high": "#b3341f", "medium": "#d9822b", "low": "#c9a227"}
 SEVERITY_LABELS = {"high": "🔴 High", "medium": "🟠 Medium", "low": "🟡 Low"}
-INK, MUTED, GRID = "#1f2340", "#6b7194", "#e6e8f2"
+INK, MUTED, GRID = "#0a2947", "#6b6a5c", "#e4dccb"
+NAVY, CREAM, SAGE, BROWN = "#0a2947", "#f3e4c9", "#d3d4c0", "#8b5e3c"
 
 
 def esc(text) -> str:
@@ -54,7 +56,7 @@ def _layer_css() -> str:
     for layer, colour in LAYER_COLOURS.items():
         rules.append(f"""
         .st-key-layer_{slug(layer)} {{
-            background: linear-gradient(180deg, {colour}1f 0%, #ffffff 55%);
+            background: linear-gradient(180deg, {colour}24 0%, #fffdf8 60%);
             border: 1px solid {colour}55; border-top: 6px solid {colour};
             border-radius: 18px; padding: 14px 14px 10px 14px;
             box-shadow: 0 4px 14px {colour}22;
@@ -62,18 +64,18 @@ def _layer_css() -> str:
         .st-key-layer_{slug(layer)} [data-testid="stMetricValue"] {{ color: {colour}; }}
         .st-key-guide_{slug(layer)} {{
             border-left: 6px solid {colour}; border-radius: 14px;
-            background: linear-gradient(90deg, {colour}14 0%, #ffffff 40%);
+            background: linear-gradient(90deg, {colour}18 0%, #fffdf8 45%);
             padding: 10px 16px 14px 16px;
         }}""")
     return "\n".join(rules)
 
 
 KPI_GRADIENTS = {
-    "kpi_total": "linear-gradient(135deg, #6366f1, #8b5cf6)",
-    "kpi_attackers": "linear-gradient(135deg, #0ea5e9, #6366f1)",
-    "kpi_high": "linear-gradient(135deg, #f43f5e, #ef4444)",
-    "kpi_medium": "linear-gradient(135deg, #fb923c, #f97316)",
-    "kpi_low": "linear-gradient(135deg, #facc15, #eab308)",
+    "kpi_total": "linear-gradient(135deg, #0a2947, #1f4a70)",
+    "kpi_attackers": "linear-gradient(135deg, #8b5e3c, #a8774f)",
+    "kpi_high": "linear-gradient(135deg, #9c2c19, #c2412a)",
+    "kpi_medium": "linear-gradient(135deg, #c4701f, #e0913d)",
+    "kpi_low": "linear-gradient(135deg, #a8861c, #c9a227)",
 }
 
 
@@ -81,7 +83,7 @@ def _kpi_css() -> str:
     return "\n".join(f"""
         .st-key-{key} {{
             background: {gradient}; border-radius: 18px; padding: 16px 20px;
-            box-shadow: 0 6px 18px rgba(31, 35, 64, 0.15);
+            box-shadow: 0 6px 18px rgba(10, 41, 71, 0.18);
         }}
         .st-key-{key} [data-testid="stMetricLabel"] p,
         .st-key-{key} [data-testid="stMetricValue"],
@@ -95,13 +97,14 @@ PAGE_CSS = """
 
 /* --- banner at the top --- */
 .lg-hero {
-    background: linear-gradient(120deg, #4338ca 0%, #7c3aed 45%, #db2777 100%);
-    border-radius: 22px; padding: 22px 28px; color: #ffffff;
-    box-shadow: 0 10px 30px rgba(67, 56, 202, 0.25);
+    background: linear-gradient(120deg, #0a2947 0%, #173d63 60%, #2c5277 100%);
+    border-bottom: 6px solid #8b5e3c;
+    border-radius: 22px; padding: 22px 28px; color: #f3e4c9;
+    box-shadow: 0 10px 30px rgba(10, 41, 71, 0.25);
 }
 .lg-hero-title { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.5px; }
 .lg-hero-sub { font-size: 1.02rem; opacity: 0.92; margin-top: 2px; }
-.lg-hero .lg-chip { border: 1px solid rgba(255,255,255,0.55); }
+.lg-hero .lg-chip { border: 1px solid rgba(243,228,201,0.6); }
 
 /* --- small coloured labels --- */
 .lg-chip {
@@ -110,51 +113,52 @@ PAGE_CSS = """
 }
 .lg-status {
     display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    background: #ffffff; border: 1px solid #e6e8f2; border-radius: 999px;
-    padding: 6px 16px; font-size: 0.9rem; color: #1f2340; margin: 4px 0 6px 0;
+    background: #fffdf8; border: 1px solid #d3d4c0; border-radius: 999px;
+    padding: 6px 16px; font-size: 0.9rem; color: #0a2947; margin: 4px 0 6px 0;
 }
-.lg-dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981;
-          box-shadow: 0 0 0 4px #10b98133; display: inline-block; }
-.lg-dot.idle { background: #9ca3af; box-shadow: 0 0 0 4px #9ca3af33; }
-.lg-muted { color: #6b7194; }
+.lg-dot { width: 10px; height: 10px; border-radius: 50%; background: #6b7a45;
+          box-shadow: 0 0 0 4px #6b7a4533; display: inline-block; }
+.lg-dot.idle { background: #a3a28f; box-shadow: 0 0 0 4px #a3a28f33; }
+.lg-muted { color: #6b6a5c; }
 
 /* --- tabs --- */
 .stTabs [data-baseweb="tab-list"] { gap: 6px; }
 .stTabs [data-baseweb="tab"] {
     font-size: 1.02rem; font-weight: 600; padding: 8px 16px;
-    border-radius: 12px 12px 0 0;
+    border-radius: 12px 12px 0 0; color: #0a2947;
 }
+.stTabs [data-baseweb="tab"][aria-selected="true"] { background: #f3e4c9; color: #8b5e3c; }
 
 /* --- section titles and layer headers --- */
-.lg-section { font-size: 1.25rem; font-weight: 750; color: #1f2340; margin: 18px 0 4px 0; }
+.lg-section { font-size: 1.25rem; font-weight: 750; color: #0a2947; margin: 18px 0 4px 0; }
 .lg-layer-head { display: flex; justify-content: space-between; align-items: baseline; }
 .lg-layer-name { font-size: 1.15rem; font-weight: 750; }
-.lg-layer-total { font-size: 0.85rem; color: #6b7194; }
-.lg-layer-blurb { font-size: 0.83rem; color: #6b7194; margin: 2px 0 8px 0; min-height: 2.4em; }
+.lg-layer-total { font-size: 0.85rem; color: #6b6a5c; }
+.lg-layer-blurb { font-size: 0.83rem; color: #6b6a5c; margin: 2px 0 8px 0; min-height: 2.4em; }
 [class*="st-key-layer_"] [data-testid="stVerticalBlock"] { gap: 0.45rem; }
 [class*="st-key-layer_"] [data-testid="stMetric"] {
-    background: #ffffffd9; border-radius: 12px; padding: 4px 12px;
+    background: #fffdf8e6; border-radius: 12px; padding: 4px 12px;
 }
 [class*="st-key-layer_"] [data-testid="stMetricValue"] { font-size: 1.7rem; font-weight: 700; }
 [class*="st-key-kpi_"] [data-testid="stMetricValue"] { font-size: 2.3rem; font-weight: 800; }
 
 /* --- alert and attacker cards --- */
 .lg-card {
-    background: #ffffff; border: 1px solid #e6e8f2; border-left: 6px solid #6366f1;
+    background: #fffdf8; border: 1px solid #d3d4c0; border-left: 6px solid #0a2947;
     border-radius: 14px; padding: 12px 16px; margin-bottom: 10px;
-    box-shadow: 0 2px 8px rgba(31, 35, 64, 0.06);
+    box-shadow: 0 2px 8px rgba(10, 41, 71, 0.07);
 }
 .lg-card-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.lg-card-title { font-weight: 700; font-size: 1.02rem; color: #1f2340; }
-.lg-card-text { margin-top: 4px; color: #1f2340; font-size: 0.95rem; }
-.lg-card-meta { margin-top: 6px; font-size: 0.82rem; color: #6b7194; }
+.lg-card-title { font-weight: 700; font-size: 1.02rem; color: #0a2947; }
+.lg-card-text { margin-top: 4px; color: #0a2947; font-size: 0.95rem; }
+.lg-card-meta { margin-top: 6px; font-size: 0.82rem; color: #6b6a5c; }
 .lg-big { font-size: 1.8rem; font-weight: 800; line-height: 1; }
 
 /* --- attack guide --- */
 .lg-guide-title { font-weight: 700; font-size: 1.02rem; margin-bottom: 4px; }
-.lg-guide-text { font-size: 0.93rem; color: #1f2340; }
+.lg-guide-text { font-size: 0.93rem; color: #0a2947; }
 .lg-guide-rule {
-    margin-top: 8px; font-size: 0.85rem; background: #f5f7ff; border-radius: 10px;
-    padding: 6px 10px; color: #1f2340;
+    margin-top: 8px; font-size: 0.85rem; background: #f3e4c9; border-radius: 10px;
+    padding: 6px 10px; color: #0a2947;
 }
 """ + _kpi_css() + _layer_css() + "\n</style>"

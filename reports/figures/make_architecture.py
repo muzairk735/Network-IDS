@@ -11,12 +11,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyBboxPatch  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "architecture.png"
-INK, MUTED, EDGE, FILL = "#1c2333", "#5a6170", "#8a93a3", "#f3f5f8"
+INK, MUTED, EDGE, FILL = "#0a2947", "#6b6a5c", "#a3a28f", "#f6eedd"   # palette: navy, sage, cream
 # Same layer colours as the dashboard (dashboard/style.py)
-LAYERS = [("Application", "#d946ef", "Brute-force login · DNS tunneling\nWeb attack"),
-          ("Transport", "#10b981", "Port scan · SYN flood\nStealth scan"),
-          ("Network", "#0ea5e9", "Ping sweep · ICMP flood\nSmurf attack"),
-          ("Data Link", "#6366f1", "ARP spoofing · MAC flooding\nARP scan")]
+LAYERS = [("Application", "#8b5e3c", "Brute-force login · DNS tunneling\nWeb attack"),
+          ("Transport", "#6b7a45", "Port scan · SYN flood\nStealth scan"),
+          ("Network", "#3d6e8f", "Ping sweep · ICMP flood\nSmurf attack"),
+          ("Data Link", "#0a2947", "ARP spoofing · MAC flooding\nARP scan")]
 
 
 def box(ax, x, y, w, h, title, sub=None, fill=FILL, size=11):

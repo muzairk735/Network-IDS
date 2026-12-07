@@ -120,7 +120,7 @@ def layer_cards(alerts):
 
 def alert_card(alert) -> str:
     """One alert as a small coloured card. All database text goes through esc()."""
-    colour = SEVERITY_COLOURS.get(alert["severity"], "#6366f1")
+    colour = SEVERITY_COLOURS.get(alert["severity"], "#0a2947")
     repeats = f" · repeated {alert['repeat_count']}×" if alert["repeat_count"] > 1 else ""
     return f"""<div class="lg-card" style="border-left-color:{colour}">
         <div class="lg-card-top">
