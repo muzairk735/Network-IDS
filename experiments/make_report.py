@@ -43,8 +43,9 @@ def load():
 
 
 # ---------------------------------------------------------------------------
-COLORS = {"layerguard": "#2a78d6", "suricata_default": "#eb6834", "suricata_tuned": "#1baf7a"}
-INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+# Project palette: navy #0a2947, cream #f3e4c9, sage #d3d4c0, brown #8b5e3c
+COLORS = {"layerguard": "#0a2947", "suricata_default": "#8b5e3c", "suricata_tuned": "#6b7a45"}
+INK, MUTED, GRID = "#0a2947", "#6b6a5c", "#e4dccb"
 
 
 def style(ax):
@@ -84,9 +85,9 @@ def charts(res_by_key, perf_by_key):
     fig.savefig(CHARTS / "detection_by_layer.png")
     plt.close(fig)
 
-    # 2. evasion results as a labelled grid (one hue, light -> dark = missed -> detected)
+    # 2. evasion results as a labelled grid (light -> dark = missed -> detected)
     truth = common.load_json(common.DATA / "ground_truth_evasion.json")
-    shade = {"Detected": "#1c5fae", "Partial": "#8ab6ea", "Missed": "#eef3fa", None: "#ffffff"}
+    shade = {"Detected": "#0a2947", "Partial": "#d3d4c0", "Missed": "#f3e4c9", None: "#ffffff"}
     text_color = {"Detected": "#ffffff", "Partial": INK, "Missed": MUTED, None: MUTED}
     names = list(truth)
     fig, ax = plt.subplots(figsize=(8, 0.45 * len(names) + 1.2), dpi=150)
